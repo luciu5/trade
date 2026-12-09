@@ -467,3 +467,14 @@ test_that("trade respecification rejects nonportable demand and Cournot transiti
   expect_error(update(specified), "requires a fit created by calibrate")
   expect_equal(fit@model@slopes, fit@model@slopes, tolerance = 0)
 })
+
+test_that("plain trade fits expose the policy baseline while simulations keep a post state", {
+  x <- trade_fit_data()
+  fit <- calibrate("logit", "bertrand", prices = x$prices, quantities = x$quantities,
+                   margins = x$margins, owner = x$owner)
+  expect_equal(antitrust::calcShares(fit, revenue = TRUE),
+               calcShares(fit@model, TRUE, revenue = TRUE))
+  expect_equal(antitrust::calcMargins(fit, level = TRUE),
+               calcMargins(fit@model, TRUE, level = TRUE))
+  expect_error(antitrust::calcPrices(fit, FALSE), "simulate")
+})

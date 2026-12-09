@@ -4,7 +4,8 @@ Calibrate tariff/quota models, specify structural parameters, or apply policy
 changes to an existing fitted game through the antitrust structural-fit lifecycle.
 `calibrate()` estimates from observed inputs; `specify()` uses supplied parameters;
 `as_trade_fit()` promotes a compatible fit without recalibration; `simulate()`
-solves a policy scenario. `supportedModels()` lists implemented model operations.
+solves a policy scenario. For example, `antitrust::calcMargins(fit)` reads the
+baseline margins of a calibrated trade fit. `supportedModels()` lists implemented model operations.
 
 ## Install
 

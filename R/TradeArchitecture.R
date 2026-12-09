@@ -4,6 +4,13 @@
 #' The wrapped object remains the implementation of the economic model; the
 #' wrapper marks its calibrated baseline before a particular policy scenario.
 #'
+#' A calibrated or specified TradeFit exposes baseline prices, shares,
+#' quantities, revenues, costs, margins and producer surplus through the
+#' corresponding antitrust methods supported by its economic model. Use
+#' simulate() for the post-policy state. Promoted TariffGameFit results
+#' retain their own pre- and post-policy accounts.
+#'
+#' @aliases calcPrices,TradeFit-method calcMargins,TradeFit-method calcMC,TradeFit-method calcShares,TradeFit-method calcQuantities,TradeFit-method calcRevenues,TradeFit-method calcProducerSurplus,TradeFit-method
 #' @importClassesFrom antitrust StructuralFit
 #' @importFrom antitrust simulate
 #' @importFrom antitrust simulate_steps
@@ -938,3 +945,20 @@ setMethod("respecify", "TradeFit", function(object, demand = NULL,
   }
   result
 })
+
+.trade_baseline_reader <- function(reader) {
+  force(reader)
+  function(object, preMerger = TRUE, ...) {
+    if (!identical(preMerger, TRUE)) {
+      stop("TradeFit represents a baseline. Use simulate(fit, counterfactual(...)) to inspect a policy scenario.", call. = FALSE)
+    }
+    reader(object@model, preMerger = TRUE, ...)
+  }
+}
+setMethod("calcPrices", "TradeFit", .trade_baseline_reader(calcPrices))
+setMethod("calcMargins", "TradeFit", .trade_baseline_reader(calcMargins))
+setMethod("calcMC", "TradeFit", .trade_baseline_reader(calcMC))
+setMethod("calcShares", "TradeFit", .trade_baseline_reader(calcShares))
+setMethod("calcQuantities", "TradeFit", .trade_baseline_reader(calcQuantities))
+setMethod("calcRevenues", "TradeFit", .trade_baseline_reader(calcRevenues))
+setMethod("calcProducerSurplus", "TradeFit", .trade_baseline_reader(calcProducerSurplus))

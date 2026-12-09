@@ -1,6 +1,13 @@
 \name{trade-architecture}
 \alias{trade-architecture}
 \alias{TradeFit-class}
+\alias{calcPrices,TradeFit-method}
+\alias{calcMargins,TradeFit-method}
+\alias{calcMC,TradeFit-method}
+\alias{calcShares,TradeFit-method}
+\alias{calcQuantities,TradeFit-method}
+\alias{calcRevenues,TradeFit-method}
+\alias{calcProducerSurplus,TradeFit-method}
 \alias{calibrate}
 \alias{specify}
 \alias{simulate,TradeFit-method}
@@ -8,6 +15,12 @@
 \alias{validate_counterfactual,TradeFit-method}
 \title{Calibrate, specify, and simulate trade models}
 \description{
+A calibrated or specified TradeFit exposes baseline prices, shares,
+quantities, revenues, costs, margins and producer surplus through the
+corresponding antitrust methods supported by its economic model. Use
+simulate() for the post-policy state. Promoted TariffGameFit results
+retain their own pre- and post-policy accounts.
+
   The trade architecture separates construction of a baseline structural
   model from policy counterfactual simulation.  Existing trade S4 objects
   remain the economic implementation and are returned by \code{simulate}.
