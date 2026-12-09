@@ -17,5 +17,6 @@ A one-step `Counterfactual`.
 `Counterfactual` objects into one simultaneous `CounterfactualStep`,
 erroring if any field is supplied with conflicting values. Combining
 multi-step `Counterfactual` objects is ambiguous and is rejected
-explicitly; use `add_step()` to sequence changes instead.
+explicitly; use `add_step()` to sequence changes instead. Supplied step
+labels are combined by antitrust.
 }

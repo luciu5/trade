@@ -42,7 +42,10 @@ the four native coordination classes
 \item{tariffPost}{A scalar or product vector of finite consumer-price tariff
 fractions less than one, or a \code{Counterfactual}.}
 \item{quotaPost}{Unsupported for this initial tariff wrapper.}
-\item{ownerPost}{A post-policy product-to-firm vector.}
+\item{ownerPost}{A full post-policy product-to-firm vector or a named partial
+update of selected active products. Omitted owners retain their current firm
+IDs. A complete vector includes inactive products and is matched by label
+when named.}
 \item{leadersPost}{Post-policy Stackelberg leader firm IDs. Required for a
 Stackelberg ownership change.}
 \item{corePost}{Post-policy Core-Fringe core firm IDs. Required for a
@@ -72,11 +75,14 @@ portfolios. Baseline retention must be compatible with the fitted source.
 Sequential \code{Counterfactual} paths instead advance each solved market
 before applying the next step. Physical cost shocks compound, omitted tariffs
 persist at their current absolute levels, and exits are cumulative. Paths can
-be resumed using \code{simulate(path, counterfactual(...))}. An entrant's
+be resumed using \code{simulate(path, counterfactual(...))}.
+Pass an existing proposal to \code{add_step()} to append its steps. A step's
+optional label can be used with \code{result_at()}. An entrant's
 physical cost is converted to effective cost exactly once. Tariff precedence
 is a simultaneous tariff field, the entrant's tariff extra, then the fit's
 \code{entrant_tariff} default. Entry is implemented only for supported ordinary
-output models, and pre-entry output is zero. Native coordination paths require
+output models, and pre-entry output is zero. A newly entered product can
+receive a named ownership update on the same step. Native coordination paths require
 explicit leader/core roles when ownership changes; native entry, quota policies
 and re-estimation remain unsupported. \code{calcMC()} reports physical costs, while
 \code{calcMargins(level = TRUE)} reports physical net unit profit and

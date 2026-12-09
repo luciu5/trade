@@ -16,15 +16,20 @@
 #' built with `add_step()` instead advance the solved market between steps;
 #' physical proportional shocks compound, tariffs are absolute levels, and
 #' exits persist. Multi-step results are `CounterfactualPath` objects and can
-#' be resumed with `simulate(path, counterfactual(...))`.
+#' be resumed with `simulate(path, counterfactual(...))`. Pass an existing
+#' proposal to `add_step()` to append all of its steps. A proposal's `label`
+#' can be used to retrieve the solved step with `result_at()`.
 #'
 #' Entry reuses antitrust's implemented concrete-model transitions. Entrant
 #' costs are physical production costs. Tariff precedence is a simultaneous
 #' `tariff` field, then `entrant(..., tariff = value)`, then the fit's
 #' `entrant_tariff` default (zero unless explicitly supplied). Existing product
-#' labels and positions remain stable. Ownership changes supply one firm ID
-#' for every current stored product, including entrants and inactive products;
-#' named vectors are matched to labels. Each entrant starts as a new firm.
+#' labels and positions remain stable. Supply a full ownership vector or
+#' update selected active products by name, for example
+#' `counterfactual(ownership = c(Prod2 = "A"))`. Omitted owners retain their
+#' current firm IDs. A complete vector includes inactive products and is
+#' matched by label when named. Each entrant starts as a new firm and can
+#' receive a named ownership change on the same step.
 #' Pre-step entrant output is zero. Native Stackelberg and CoreFringe games
 #' support paths but require explicit `leader` or `core` IDs when ownership
 #' changes and do not support entry. Standard Logit auctions retain the
@@ -162,17 +167,11 @@ setClass(
   as.numeric(value)
 }
 
-.trade_game_owner <- function(object, preMerger = TRUE) {
+.trade_game_owner <- function(object, preMerger = TRUE, recorded = NULL) {
   field <- if (preMerger) "firmOwnerPre" else "firmOwnerPost"
   value <- .trade_game_slot(object, field)
   if (!is.null(value)) return(as.character(value))
   .trade_game_validate_ownership_matrix(object, preMerger)
-  ## Coordination and newer antitrust classes expose ownerToVec() publicly;
-  ## this fallback also handles older matrix-only model objects.
-  value <- try(antitrust::ownerToVec(object, preMerger = preMerger), silent = TRUE)
-  if (!inherits(value, "try-error") && !is.matrix(value) && length(value)) {
-    return(as.character(value))
-  }
   field <- if (preMerger) "ownerPre" else "ownerPost"
   value <- .trade_game_slot(object, field)
   if (is.null(value)) {
@@ -180,9 +179,14 @@ setClass(
                       "the fitted game does not expose product ownership")
   }
   if (!is.matrix(value)) return(as.character(value))
-  ## Binary ownership matrices are sufficient for ordinary antitrust fits.
-  key <- apply(value, 1L, function(row) paste(which(row > 0), collapse = ":"))
-  match(key, unique(key))
+
+  ## Preserve the fitted firm IDs if they describe the same ownership blocks.
+  if (is.atomic(recorded) && is.null(dim(recorded)) && length(recorded) == nrow(value) &&
+      !anyNA(recorded) && all(nzchar(recorded)) &&
+      isTRUE(all(value == outer(recorded, recorded, "==")))) {
+    return(as.character(recorded))
+  }
+  as.character(antitrust::ownerToVec(object, preMerger = preMerger))
 }
 
 .trade_game_roles <- function(object, preMerger = TRUE) {
@@ -245,27 +249,33 @@ setClass(
   stats::setNames(as.numeric(value), labels)
 }
 
-.trade_game_normalize_owner <- function(value, default, n, name = "ownerPost", labels = NULL) {
-  if (is.null(value)) return(as.character(default))
-  if (is.matrix(value) || is.array(value) || is.list(value) || length(value) != n) {
+.trade_game_normalize_owner <- function(value, current, labels, active) {
+  if (is.null(value)) return(as.character(current))
+  products <- names(value)
+  if (!is.atomic(value) || !is.null(dim(value)) || !length(value) ||
+      (is.null(products) && length(value) != length(labels))) {
     .trade_game_error("trade_tariff_invalid_ownership",
-                      paste0("'", name, "' must be a length-k firm-ID vector"))
-  }
-  value_names <- names(value)
-  if (!is.null(value_names)) {
-    if (is.null(labels) || anyNA(value_names) || anyDuplicated(value_names) ||
-        !setequal(value_names, labels)) {
-      .trade_game_error("trade_tariff_invalid_ownership",
-                        "named ownership must name every current product exactly once")
-    }
-    value <- value[match(labels, value_names)]
+      "'ownerPost' must be a full firm-ID vector or a named partial update")
   }
   value <- as.character(value)
   if (anyNA(value) || any(!nzchar(value))) {
     .trade_game_error("trade_tariff_invalid_ownership",
-                      paste0("'", name, "' must contain non-empty firm IDs"))
+      "'ownerPost' must contain non-empty firm IDs")
   }
-  value
+  if (is.null(products)) return(value)
+  if (anyNA(products) || any(!nzchar(products)) || anyDuplicated(products) ||
+      any(!products %in% labels)) {
+    .trade_game_error("trade_tariff_invalid_ownership",
+      "named ownership must use unique current product labels")
+  }
+  positions <- match(products, labels)
+  if (length(positions) < length(labels) && any(!active[positions])) {
+    .trade_game_error("trade_tariff_invalid_ownership",
+      "partial ownership references inactive product(s)")
+  }
+  owner <- as.character(current)
+  owner[positions] <- value
+  owner
 }
 
 .trade_game_uniform_tariff <- function(tariff, owner, when = "post-policy") {
@@ -439,7 +449,8 @@ setClass(
                               source_fit = NULL, spec = NULL) {
   n <- length(kappa)
   labels <- .trade_game_labels(model, n)
-  owner <- .trade_game_owner(source_model, TRUE)
+  recorded <- if (!is.null(source_fit)) source_fit@observed$ownerPre
+  owner <- .trade_game_owner(source_model, recorded = recorded)
   roles <- .trade_game_roles(source_model, TRUE)
   if (length(owner) != n) {
     .trade_game_error("trade_tariff_invalid_ownership",
@@ -717,8 +728,6 @@ setClass(
     if (is.null(tariffPost)) state$tariffPost else tariffPost,
     n, state$labels, "tariffPost"
   )
-  owner <- .trade_game_normalize_owner(ownerPost, state$ownerPost, n, labels = state$labels)
-  owner_changed <- !identical(owner, state$ownerPost)
   subset <- if (is.null(subset)) state$subsetPost else subset
   if (!is.logical(subset) || length(subset) != n || anyNA(subset) || !any(subset)) {
     if (is.numeric(subset) || is.character(subset)) {
@@ -728,6 +737,8 @@ setClass(
                         "'subset' must retain at least one product")
     }
   }
+  owner <- .trade_game_normalize_owner(ownerPost, state$ownerPost, state$labels, subset)
+  owner_changed <- !identical(owner, state$ownerPost)
   delta_physical <- .trade_game_normalize_delta(
     if (is.null(mcDelta)) state$mcDeltaPhysical else mcDelta,
     n, state$labels

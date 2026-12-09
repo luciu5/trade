@@ -12,9 +12,12 @@
 #' environment, bundled as the single `CounterfactualStep` of a
 #' `Counterfactual`. Demand, conduct, and model variants are deliberately
 #' not counterfactual fields; use `update()` or `respecify()` for those
-#' changes. Use `add_step()` to append further, sequential steps.
+#' changes. Use `add_step()` to append further, sequential steps, including
+#' steps from a previously constructed proposal.
 #'
-#' @param ownership Ownership changes, unsupported unless registered.
+#' @param ownership For a `TariffGameFit`, a full vector of firm IDs or a
+#'   named update for selected active products. Legacy trade fits do not
+#'   support ownership changes.
 #' @param costs Cost changes, unsupported unless registered.
 #' @param exit Products to remove, or a logical active-product vector.
 #' @param capacity Capacity changes, unsupported unless registered.
@@ -37,7 +40,8 @@
 #'   unsupported. Entrant extra `tariff` overrides the fit's `entrant_tariff`
 #'   default, and a simultaneous `tariff` field overrides both.
 #' @param core Core-firm IDs for native CoreFringe tariff games.
-#' @param ... Reserved; model specification fields are rejected.
+#' @param ... Optional `label` for display and lookup by `result_at()`,
+#'   passed to antitrust. Model specification fields are rejected.
 #' @return A `Counterfactual` object with exactly one `CounterfactualStep`.
 #' @export
 counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
@@ -61,31 +65,14 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
 #' `Counterfactual` objects into one simultaneous `CounterfactualStep`,
 #' erroring if any field is supplied with conflicting values. Combining
 #' multi-step `Counterfactual` objects is ambiguous and is rejected
-#' explicitly; use `add_step()` to sequence changes instead.
+#' explicitly; use `add_step()` to sequence changes instead. Supplied step
+#' labels are combined by antitrust.
 #'
 #' @param ... `Counterfactual` objects, each with exactly one step.
 #' @return A one-step `Counterfactual`.
 #' @export
 combine_counterfactuals <- function(...) {
-    objects <- list(...)
-    if (!length(objects) || !all(vapply(objects, methods::is, logical(1), "Counterfactual"))) {
-        stop("all arguments must be Counterfactual objects")
-    }
-    if (any(vapply(objects, function(object) length(object@steps) != 1L, logical(1)))) {
-        stop("combine_counterfactuals() only combines single-step Counterfactual objects; use add_step() to sequence multi-step Counterfactuals")
-    }
-    result <- list()
-    for (object in objects) {
-        step_changes <- object@steps[[1L]]@changes
-        for (name in names(step_changes)) {
-            if (!is.null(result[[name]]) &&
-                !isTRUE(all.equal(result[[name]], step_changes[[name]]))) {
-                stop("conflicting values supplied for counterfactual field '", name, "'")
-            }
-            result[[name]] <- step_changes[[name]]
-        }
-    }
-    new("Counterfactual", steps = list(new("CounterfactualStep", changes = result)))
+    antitrust::combine_counterfactuals(...)
 }
 
 .counterfactual_subset <- function(exit, n, labels = NULL) {

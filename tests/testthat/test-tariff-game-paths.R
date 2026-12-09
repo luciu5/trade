@@ -128,6 +128,45 @@ test_that("A: resume across entry and exit preserves current cost stocks and pol
   .path_expect_foc(final_result(resumed))
 })
 
+test_that("A: named ownership follows current firms through entry, exit and resume", {
+  fit <- .path_fit()
+  merger <- counterfactual(ownership = c(c = "A"), label = "Merger")
+  entry <- counterfactual(entry = antitrust::entrant("e", 1, .9),
+    ownership = c(e = "B"), exit = "d", label = "Entry and exit")
+  acquisition <- combine_counterfactuals(
+    counterfactual(ownership = c(e = "A"), label = "Acquisition"),
+    counterfactual(tariff = c(a = .1, b = 0, c = 0, d = 0, e = .2), label = "Tariff")
+  )
+
+  single <- simulate(fit, merger)
+  full_single <- simulate(fit, ownerPost = c(d = "C", c = "A", b = "A", a = "A"))
+  expect_equal(trade::tariff_accounts(single), trade::tariff_accounts(full_single),
+               tolerance = 1e-8)
+
+  prefix <- simulate(fit, merger |> add_step(entry))
+  resumed <- simulate(prefix, acquisition)
+  positional <- counterfactual(ownership = c("A", "A", "A", "C")) |>
+    add_step(entry = antitrust::entrant("e", 1, .9), exit = "d",
+             ownership = c("A", "A", "A", "C", "B")) |>
+    add_step(ownership = c("A", "A", "A", "C", "A"),
+             tariff = c(a = .1, b = 0, c = 0, d = 0, e = .2))
+  reference <- simulate(fit, positional)
+  expect_identical(result_at(resumed, "Entry and exit")@tariff_state$ownerPost,
+                   c("A", "A", "A", "C", "B"))
+  acquired <- result_at(resumed, "Acquisition + Tariff")
+  expect_identical(acquired@tariff_state$ownerPost, c("A", "A", "A", "C", "A"))
+  expect_equal(trade::tariff_accounts(acquired), trade::tariff_accounts(final_result(reference)),
+               tolerance = 1e-8)
+  .path_expect_foc(acquired)
+
+  expect_error(simulate(prefix, counterfactual(ownership = c(d = "A"))), "inactive")
+  expect_error(simulate(fit, counterfactual(ownership = c(d = "A"), exit = "d")), "inactive")
+  expect_error(simulate(fit, counterfactual(ownership = c(c = "A", c = "B"))),
+               "unique current product labels")
+  expect_error(simulate(fit, counterfactual(ownership = c(absent = "A"))),
+               "unique current product labels")
+})
+
 test_that("A: entry policy precedence and pre-entry accounts cannot invent prior entrant output", {
   fit <- .path_fit(entrant_tariff = .31)
   default <- simulate(fit, counterfactual(entry = antitrust::entrant("e", 1, .9, 2)))
@@ -172,8 +211,10 @@ test_that("A: native core roles can change through the public path API and resum
     margins = rep(NA_real_, 4), ownerPre = c("A", "A", "B", "C"),
     corePre = c("A", "B"), alpha = 1.5, insideSize = 100)
   fit <- trade::as_trade_fit(source, entrant_tariff = .2)
-  cf <- add_step(counterfactual(ownership = c("A", "A", "A", "C"), core = "A"),
-                 tariff = .12)
+  partial <- stats::setNames("A", fit@tariff_state$labels[3])
+  expect_error(simulate(fit, counterfactual(ownership = partial)),
+               class = "trade_tariff_roles_required")
+  cf <- add_step(counterfactual(ownership = partial, core = "A"), tariff = .12)
   prefix <- suppressWarnings(simulate(fit, cf))
   resumed <- suppressWarnings(simulate(prefix, counterfactual(tariff = .2)))
   full <- suppressWarnings(simulate(fit, add_step(cf, tariff = .2)))
@@ -243,7 +284,7 @@ test_that("A: auction paths carry cumulative cost-relative win probabilities and
   fit <- trade::as_trade_fit(source, entrant_tariff = .1)
   cf <- counterfactual(entry = antitrust::entrant("E", log(.05 / outside), .9, 2),
     tariff = .1, costs = c(P1 = .1))
-  cf <- add_step(cf, ownership = c("A", "A", "B", "C", "D", "E"), costs = c(P1 = .05))
+  cf <- add_step(cf, ownership = c(P2 = "F1"), costs = c(P1 = .05))
   cf <- add_step(cf, tariff = .2)
   cf <- add_step(cf, exit = "P5")
   result <- final_result(suppressWarnings(simulate(fit, cf)))

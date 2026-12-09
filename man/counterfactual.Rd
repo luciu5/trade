@@ -21,7 +21,9 @@ counterfactual(
 )
 }
 \arguments{
-\item{ownership}{Ownership changes, unsupported unless registered.}
+\item{ownership}{For a `TariffGameFit`, a full vector of firm IDs or a
+named update for selected active products. Legacy trade fits do not
+support ownership changes.}
 
 \item{costs}{Cost changes, unsupported unless registered.}
 
@@ -56,7 +58,8 @@ default, and a simultaneous `tariff` field overrides both.}
 
 \item{core}{Core-firm IDs for native CoreFringe tariff games.}
 
-\item{...}{Reserved; model specification fields are rejected.}
+\item{...}{Optional `label` for display and lookup by `result_at()`,
+passed to antitrust. Model specification fields are rejected.}
 }
 \value{
 A `Counterfactual` object with exactly one `CounterfactualStep`.
@@ -66,5 +69,6 @@ A `Counterfactual` object with exactly one `CounterfactualStep`.
 environment, bundled as the single `CounterfactualStep` of a
 `Counterfactual`. Demand, conduct, and model variants are deliberately
 not counterfactual fields; use `update()` or `respecify()` for those
-changes. Use `add_step()` to append further, sequential steps.
+changes. Use `add_step()` to append further, sequential steps, including
+steps from a previously constructed proposal.
 }
