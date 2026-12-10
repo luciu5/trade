@@ -7,6 +7,8 @@ changes to an existing fitted game through the antitrust structural-fit lifecycl
 solves a policy scenario. For example, `antitrust::calcMargins(fit)` reads the
 baseline margins of a calibrated trade fit. `supportedModels()` lists implemented model operations.
 
+[Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/trade/issues/new?template=bug_report.yml)
+
 ## Install
 
 Install the current compatible public stack, including trade's dependencies:
