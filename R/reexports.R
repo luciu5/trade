@@ -17,6 +17,10 @@
 #' @param ... Additional arguments passed to the underlying \pkg{antitrust}
 #'   method.
 #'
+#' @details Use \code{\link[antitrust]{checkEquilibrium}} to check stored tariff
+#' and quota outcomes. The basic checks include tariff retention or capacity
+#' and complementarity as applicable. The full check also differentiates
+#' retained portfolio profits for supported Bertrand models.
 #' @name antitrust-reexports
 NULL
 
@@ -84,3 +88,8 @@ antitrust::result_at
 #' @export
 #' @importFrom antitrust add_step
 antitrust::add_step
+
+#' @rdname antitrust-reexports
+#' @importFrom antitrust checkEquilibrium
+#' @export
+antitrust::checkEquilibrium

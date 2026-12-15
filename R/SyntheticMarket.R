@@ -539,7 +539,7 @@
             reference_margin_residual = reference_residual,
             share_residual = share_residual, cost_residual = cost_residual,
             foc_residual = foc_residual, equilibrium_status = "verified",
-            equilibrium_check = TRUE,
+            foc_tolerance = 1e-6, foc_status = "verified", equilibrium_check = TRUE,
             foc_rank = foc_diagnostics$foc_rank,
             foc_condition_number = foc_diagnostics$foc_condition_number,
             curvature_residual = foc_diagnostics$curvature_residual,
@@ -588,11 +588,13 @@
             nrow(model@ownerPre) == n && length(implied_markup) == n) {
             revenue <- calcShares(model, preMerger = TRUE, revenue = TRUE)
             elasticity <- elast(model, preMerger = TRUE)
-            margin_prop <- implied_markup / as.numeric(model@pricePre)
-            out_sign <- if (isTRUE(model@output)) -1 else 1
+            # Check actual effective costs rather than substituting the
+            # solved markup back into the equation that defines it.
+            margin_prop <- 1 - model@mcPre / model@pricePre
+            retained <- antitrust::getRetention(model, TRUE) * revenue
             foc_matrix <- t(elasticity) * model@ownerPre
-            foc <- foc_matrix %*% (margin_prop * revenue) -
-                out_sign * revenue * diag(model@ownerPre)
+            foc <- foc_matrix %*% (margin_prop * retained) +
+                retained * diag(model@ownerPre)
             foc_residual <- max(abs(foc))
         }
     }
@@ -609,9 +611,10 @@
         foc = unname(foc),
         foc_residual = foc_residual,
         foc_tolerance = 1e-8,
-        foc_status = if (foc_supported) "verified" else "unavailable",
+        foc_status = if (!is.finite(foc_residual)) "unavailable" else if (
+            foc_residual <= 1e-8) "verified" else "failed",
         equilibrium_check = if (foc_supported) {
-            foc_residual < 1e-8
+            foc_residual <= 1e-8
         } else {
             NA
         }

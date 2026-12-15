@@ -9,6 +9,12 @@ baseline margins of a calibrated trade fit. `supportedModels()` lists implemente
 
 [Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/trade/issues/new?template=bug_report.yml)
 
+Use `checkEquilibrium()` on a fit, a solved policy or a path. Inspect the
+status of each check. Tariff models check retention, and Logit quotas
+check feasibility and complementarity. Only `pass` confirms a check.
+The full option also tests own-profit gradients and curvature for
+supported unconstrained Bertrand models. This requires antitrust 1.0.1.
+
 ## Install
 
 Install the current compatible public stack, including trade's dependencies:
@@ -38,6 +44,7 @@ policy_fit <- as_trade_fit(source_fit, tariffPre = 0,
   cost_basis = "effective", margin_basis = "net_revenue")
 # tau is a fraction of consumer price: statutory25% corresponds to tau=.20.
 scenario <- simulate(policy_fit, tariffPost = c(.20, .20, 0, 0))
+checkEquilibrium(scenario, level = "full")
 accounts <- tariff_accounts(scenario)
 accounts[, c("product", "price", "q", "producer_profit", "government_revenue")]
 stopifnot(max(abs(accounts$producer_profit + accounts$government_revenue -

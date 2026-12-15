@@ -1,3 +1,9 @@
+# trade 0.9.1
+
+- Check retained profits, tariff wedges and quota complementarity with `checkEquilibrium()` from antitrust 1.0.1.
+- Carry CES expenditure shares through demand translation and verify them at the target outside price.
+- Use retained revenue and effective costs for synthetic tariff residuals and distinguish failed checks from unavailable ones.
+
 # trade 0.9.0
 
 - Add a self-contained tariff accounting example and the shared compatible-cohort installer.

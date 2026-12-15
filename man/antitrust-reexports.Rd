@@ -10,6 +10,7 @@
 \alias{elast}
 \alias{diversion}
 \alias{calcDiagnostics}
+\alias{checkEquilibrium}
 \alias{ownerToMatrix}
 \alias{ownerToVec}
 \alias{final_result}
@@ -72,6 +73,10 @@ method.}
 
 \item{i}{A single step index, for `result_at()`.}
 }
+\details{Use \code{\link[antitrust]{checkEquilibrium}} to check stored tariff
+and quota outcomes. The basic checks include tariff retention or capacity
+and complementarity as applicable. The full check also differentiates
+retained portfolio profits for supported Bertrand models.}
 \description{
 These functions are implemented in \pkg{antitrust} and re-exported by
 \pkg{trade} because they are useful for inspecting calibrated tariff and

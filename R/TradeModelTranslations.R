@@ -215,9 +215,12 @@
     conduct_arguments
   ))
   if (target$demand == "ces" && .trade_has_slot(result@model, "mktSize")) {
-    result@model@mktSize <- inside_size / sum(calcShares(
-      result@model, preMerger = TRUE, revenue = TRUE
-    ))
+    # CES uses expenditure at its own outside price, including when the
+    # source Logit outside good was free. Keep all baseline slots consistent.
+    shares <- calcShares(result@model, preMerger = TRUE, revenue = TRUE)
+    result@model@shares <- shares
+    result@model@shareInside <- sum(shares)
+    result@model@mktSize <- inside_size / sum(shares)
   }
   validObject(result@model)
   result
@@ -250,6 +253,14 @@
     revenue = identical(target$demand, "ces")
   ))
   target_q <- as.numeric(calcQuantities(target_fit@model, preMerger = TRUE))
+  # Check the final model against the source purchases, independently
+  # of the intermediate antitrust translation.
+  expected_shares <- state$quantity_shares
+  if (target$demand == "ces") {
+    spending <- state$prices * expected_shares
+    outside <- if (state$has_outside_quantity) 1 - sum(expected_shares) else 0
+    expected_shares <- spending / (sum(spending) + outside * target_fit@model@priceOutside)
+  }
   source_j <- state$elasticity * outer(state$quantities, 1 / state$prices)
   target_j <- target_e * outer(target_q, 1 / state$prices)
   e_diff <- target_e - state$elasticity
@@ -273,7 +284,7 @@
         abs(target_q - state$quantities), na.rm = TRUE
       ),
       baseline_share_discrepancy = max(
-        abs(target_shares - translated$shares), na.rm = TRUE
+        abs(target_shares - expected_shares), na.rm = TRUE
       ),
       required_arguments = transition$required_arguments,
       derived_parameters = translated$parameters,

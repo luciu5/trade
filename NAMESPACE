@@ -97,3 +97,6 @@ importFrom(antitrust,simulate)
 importFrom(antitrust,simulate_steps)
 importFrom(antitrust,validate_counterfactual)
 importFrom(utils,modifyList)
+
+export(checkEquilibrium)
+importFrom(antitrust,checkEquilibrium)

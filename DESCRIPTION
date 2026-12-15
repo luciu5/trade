@@ -1,7 +1,7 @@
 Package: trade
 Type: Package
 Title: Tools for Trade Practitioners
-Version: 0.9.0
+Version: 0.9.1
 Date: 2026-11-01
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+trader@gmail.com",
                   role = c("aut", "cre"))
@@ -10,9 +10,9 @@ Author: Charles Taragin [aut, cre]
 Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
-Imports: antitrust (>= 0.99.43), coordination (>= 0.1.0), methods, stats
+Imports: antitrust (>= 1.0.1), coordination (>= 0.1.0), methods, stats
 Suggests: MASS, BB, competitiontoolbox, rmarkdown, knitr, testthat, numDeriv
-Remotes: luciu5/antitrust@a941cf145353c1941e906e173d82b05bc199a6bb,
+Remotes: luciu5/antitrust@1972337392273fa2145434acf409ae860561974e,
     luciu5/coordination@fbb5343042a5b1564927fbe9839e3696e0c5d651
 Config/testthat/edition: 3
 VignetteBuilder: knitr
