@@ -71,6 +71,24 @@ making a price increase more attractive. Miller raises both prices by
 about 4%. When a customer switches between its brands, Miller keeps
 the sale. Bud raises its price by less than 1%.
 
+The gap widens as the statutory rate rises. Each line averages the
+percentage price changes across brands in that group, giving each brand
+equal weight.
+
+```{r incidence-curve, fig.width=7, fig.height=3.7, fig.alt="Import prices rise much faster than domestic prices as the tariff increases."}
+rates <- seq(0, .40, .025)
+effects <- vapply(rates, function(rate) {
+  policy <- simulate(duty, tariffPost = imports * rate / (1 + rate))
+  change <- 100 * calcPriceDelta(policy)
+  c(Imported = mean(change[imports]), Domestic = mean(change[!imports]))
+}, numeric(2))
+cols <- c("#008575", "#CB612A")
+matplot(100 * rates, t(effects), type = "l", lwd = 2, col = cols,
+        xlab = "Statutory tariff (%)", ylab = "Mean buyer price change (%)",
+        las = 1, bty = "l")
+legend("topleft", rownames(effects), col = cols, lty = 1:2, lwd = 2, bty = "n")
+```
+
 ## Follow the money
 
 The seller keeps `(1 - tau) * price` per unit. Subtract physical unit
@@ -95,7 +113,7 @@ negative. The package does not infer nationality or calculate national
 welfare for you.
 
 ```{r checks, include=FALSE}
-checks <- checkEquilibrium(taxed@model, level = "full")
+checks <- checkEquilibrium(taxed, level = "full")
 stopifnot(all(c("pre", "post") %in% checks$stage), all(checks$status == "pass"),
   max(abs(post$producer_profit + post$government_revenue -
           (post$price - post$physical_cost) * post$q)) < 1e-8,

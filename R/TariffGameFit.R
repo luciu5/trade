@@ -918,6 +918,25 @@ setMethod("respecify", "TariffGameFit", function(object, demand = NULL,
 
 #' @rdname antitrust-reexports
 #' @export
+setMethod("checkEquilibrium", "TariffGameFit",
+  function(object, level = c("basic", "full"), tolerance = 1e-6) {
+    if (identical(object@diagnostics$route, "tariff_reuse_promote")) {
+      return(callNextMethod())
+    }
+    level <- match.arg(level)
+    checks <- antitrust::checkEquilibrium(object@model, level, tolerance)
+    # Entry changes the product set. The last solved market is the
+    # pre-step equilibrium, including only products present at that time.
+    previous <- object@tariff_state$previous_model
+    if (is.null(previous)) return(checks)
+    before <- antitrust::checkEquilibrium(previous, level, tolerance)
+    before <- before[before$stage == "post", , drop = FALSE]
+    before$stage <- "pre"
+    rbind(before, checks[checks$stage == "post", , drop = FALSE])
+  })
+
+#' @rdname antitrust-reexports
+#' @export
 setMethod("calcPrices", "TariffGameFit", function(object, preMerger = TRUE, ...) {
   if (preMerger && !is.null(object@tariff_state$baseline_prices)) {
     return(object@tariff_state$baseline_prices)

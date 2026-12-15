@@ -11,6 +11,7 @@
 \alias{diversion}
 \alias{calcDiagnostics}
 \alias{checkEquilibrium}
+\alias{checkEquilibrium,TariffGameFit-method}
 \alias{ownerToMatrix}
 \alias{ownerToVec}
 \alias{final_result}
@@ -42,6 +43,8 @@ diversion(object, ...)
 
 calcDiagnostics(object, ...)
 
+\S4method{checkEquilibrium}{TariffGameFit}(object, level = c("basic", "full"), tolerance = 1e-6)
+
 ownerToMatrix(object, ...)
 
 ownerToVec(object, ...)
@@ -54,6 +57,11 @@ add_step(object, ...)
 }
 \arguments{
 \item{object}{An instance of a supported simulation class.}
+
+\item{level}{Use \code{"basic"} for equilibrium checks or \code{"full"} to
+include numerical profit derivatives where supported.}
+
+\item{tolerance}{Positive residual tolerance for equilibrium checks.}
 
 \item{levels}{If TRUE, report changes in levels. If FALSE, report
 proportional changes.}
@@ -77,10 +85,10 @@ method.}
 and quota outcomes. The basic checks include tariff retention or capacity
 and complementarity as applicable. The full check also differentiates
 retained portfolio profits for supported Bertrand models.
-On a \code{\link{TariffGameFit}}, the shared fit check covers the baseline.
-For the single-step beer example in \code{\link{as_trade_fit}}, use
-\code{checkEquilibrium(taxed@model, level = "full")} to inspect both
-stages of the underlying game. Examine the stage and status columns.
+A newly promoted \code{\link{TariffGameFit}} checks the baseline only.
+After simulation, \code{checkEquilibrium(taxed, level = "full")} checks
+both the baseline and the policy outcome. For a path step the baseline
+is the preceding market. Examine the stage and status columns.
 For price effects use \code{calcPriceDelta(taxed)} on the wrapper so
 that any step-specific baseline is respected.}
 \description{

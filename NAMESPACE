@@ -100,4 +100,5 @@ importFrom(antitrust,validate_counterfactual)
 importFrom(utils,modifyList)
 
 export(checkEquilibrium)
+exportMethods(checkEquilibrium)
 importFrom(antitrust,checkEquilibrium)

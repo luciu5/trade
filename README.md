@@ -67,8 +67,8 @@ Both fitted routes preserve the original calibration. Apply
 `calcPriceDelta()` to a solved scenario. Use `calcDiagnostics()` to
 assess calibration and inspect the stages and statuses reported by
 `checkEquilibrium()`. Only `pass` confirms a check. For the
-single tariff above, `checkEquilibrium(taxed@model, level = "full")`
-checks both stages of the pricing game. Checking the fit alone covers
+single tariff above, `checkEquilibrium(taxed, level = "full")`
+checks both stages of the pricing game. Checking `duty` before simulation covers
 the baseline.
 
 See the [model equations](doc/tariff_game_math.md) and

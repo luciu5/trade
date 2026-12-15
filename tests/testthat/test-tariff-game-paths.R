@@ -353,3 +353,16 @@ test_that("price changes follow step baselines and exclude entrants and exits", 
   expect_equal(calcPriceDelta(second, party = TRUE),
                sum(p1[party] * q) / sum(p0[party] * q) - 1)
 })
+
+test_that("a failed tariff equilibrium cannot hide behind a passing baseline", {
+  fit <- .path_fit()
+  expect_identical(unique(checkEquilibrium(fit)$stage), "pre")
+  taxed <- simulate(fit, tariffPost = c(.1, .1, .2, .2))
+  checks <- checkEquilibrium(taxed, "full")
+  expect_identical(unique(checks$stage), c("pre", "post"))
+  expect_true(all(checks$status == "pass"))
+  taxed@model@pricePost[1] <- NA_real_
+  checks <- antitrust::checkEquilibrium(taxed)
+  expect_true(any(checks$status[checks$stage == "post"] == "fail"))
+  expect_false(any(checks$status[checks$stage == "pre"] == "fail"))
+})

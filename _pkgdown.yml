@@ -1,3 +1,4 @@
+url: https://luciu5.github.io/trade/
 destination: .scratch/pkgdown
 template:
   bootstrap: 5
@@ -6,9 +7,20 @@ news:
   cran_dates: false
 navbar:
   structure:
-    left: [get_started, reference, articles]
+    left: [get_started, reference, articles, ioverse]
     right: [search, github]
   components:
+    ioverse:
+      text: ioverse
+      menu:
+      - text: antitrust
+        href: https://luciu5.github.io/antitrust/
+      - text: coordination
+        href: https://luciu5.github.io/coordination/
+      - text: trade
+        href: https://luciu5.github.io/trade/
+      - text: vertical
+        href: https://luciu5.github.io/vertical/
     get_started:
       text: Get started
       href: articles/Reference.html
