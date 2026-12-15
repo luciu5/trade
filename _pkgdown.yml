@@ -1,4 +1,9 @@
 destination: .scratch/pkgdown
+template:
+  bootstrap: 5
+  math-rendering: mathjax
+news:
+  cran_dates: false
 navbar:
   structure:
     left: [get_started, reference, articles]
@@ -14,3 +19,49 @@ articles:
   - Reference
   - quotas
   - cournot-tariffs
+reference:
+- title: Start with a market
+  contents:
+  - trade-package
+  - trade-model-registry
+  - trade-architecture
+  - as_trade_fit
+  - synthetic_market
+- title: Tariff incidence and welfare
+  contents:
+  - TariffGameFit
+  - tariff_accounts
+  - tariff_welfare
+  - antitrust-reexports
+  - summary-methods
+  - ps-methods
+- title: Quotas and capacity
+  contents:
+  - bertrand_quota
+  - Quota-classes
+- title: Tariffs under different forms of competition
+  contents:
+  - bertrand_tariff
+  - logit_cournot_tariff
+  - cournot_tariff
+  - monopolistic_competition_tariff
+  - auction2nd_tariff
+  - bargaining_tariff
+  - Sim-Functions
+- title: Compare policies and change assumptions
+  contents:
+  - counterfactual
+  - combine_counterfactuals
+  - update.TradeFit
+  - respecify
+  - defineMarketTools-methods
+- title: Model classes and specialized methods
+  contents:
+  - Tariff-classes
+  - TariffCournot-methods
+  - TariffMonComRUM-methods
+  - initialize-methods
+- title: Earlier interfaces
+  contents:
+  - trade-deprecated
+  - trade_shiny-deprecated

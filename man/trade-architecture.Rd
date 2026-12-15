@@ -95,4 +95,4 @@ specify(demand, conduct = NULL, prices, parameters,
   calibrated S4 model object, structural parameters, observed inputs, and
   calibration diagnostics.
 }
-\seealso{\code{\link{model_spec}}, \code{\link{supportedModels}}}
+\seealso{\code{\link{trade-package}}, \code{\link{as_trade_fit}}, \code{\link{model_spec}}, \code{\link{supportedModels}}}

@@ -1417,3 +1417,22 @@ Currently, `cournot` allows users to specify that product demand is either linea
 ````
 
 </details>
+
+## The value of relaxing a quota
+
+Consider a single-product importer with constant marginal cost $c$,
+a binding upper limit on sales and differentiable demand $q(p)$.
+Hold rival prices fixed. The local profit gain per additional unit of
+permitted sales is
+
+$$
+\lambda = \frac{d[(p-c)q]}{dq} = p-c + \frac{q}{q'(p)}.
+$$
+
+For flat Logit, $q'(p)=\alpha q(1-q/M)$, where $M$ is potential market
+size and $\alpha<0$. Use the derivative of unrestricted demand at the
+constrained price. A binding ceiling can have zero slack and a positive
+shadow value. An unconstrained seller at an interior optimum has zero
+shadow value. For a multiproduct firm, account for the other products'
+profits and constraints. This local derivative describes neither the
+equilibrium response when rivals adjust nor government license revenue.

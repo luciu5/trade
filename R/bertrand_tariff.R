@@ -5,10 +5,10 @@
 #' @param demand A character vector indicating which demand system to use. Currently allows logit (default), ces, or aids.
 #' @param prices  A length k vector product prices. Default is missing, in which case demand intercepts are not calibrated.
 #' @param quantities A length k vector of product quantities.
-#' @param margins A length k vector of product margins. All margins must be either be between 0 and 1, or NA.
+#' @param margins A length k vector of product margins. All margins must be between 0 and 1, or NA.
 #' @param owner Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff OR a k x k matrix of pre-tariff ownership shares.
 #' @param diversions  A k x k matrix of diversion ratios with diagonal elements equal to -1. Default is missing, in which case diversion according to revenue share is assumed.
-#' @param mktElast A negative number equal to the industry pre-merger price elasticity. Default is NA .
+#' @param mktElast A negative number equal to the industry baseline price elasticity. Default is NA .
 #' @param tariffPre  A vector of length k where each element equals the \strong{current} \emph{ad valorem} tariff
 #' (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.
 #' @param tariffPost  A vector of length k where each element equals the \strong{new}  \emph{ad valorem} tariff
@@ -29,7 +29,7 @@
 #' Let k denote the number of products produced by all firms.
 #' Using price, and quantity, information for all products
 #'in each market, as well as margin information for at least
-#' one products in each market, \code{bertrand_tariff} is able to
+#' one product in each market, \code{bertrand_tariff} is able to
 #' recover the slopes and intercepts of either a Logit, CES, or AIDS demand
 #' system. These parameters are then used to simulate the price
 #' effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a
@@ -41,32 +41,13 @@
 #' @references Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,
 #' Journal of Public Economics, Volume 81, Issue 2, 2001, Pages 173-192.
 #' @examples
-#' \donttest{
-#' ## Calibration and simulation results from a 10% tariff on non-US beers "OTHER-LITE"
-#' ## and "OTHER-REG"
-#' ## Source: Epstein/Rubenfeld 2004, pg 80
-#'
-#' prodNames <- c("BUD","OLD STYLE","MILLER","MILLER-LITE","OTHER-LITE","OTHER-REG")
-#' owner <-c("BUD","OLD STYLE","MILLER","MILLER","OTHER-LITE","OTHER-REG")
-#' price    <- c(.0441,.0328,.0409,.0396,.0387,.0497)
-#' quantities   <- c(.066,.172,.253,.187,.099,.223)*100
-#' margins <- c(.3830,.5515,.5421,.5557,.4453,.3769)
-#' tariff <- c(0,0,0,0,.1,.1)
-#'
-#' names(price) <-
-#'  names(quantities) <-
-#'  names(margins) <-
-#'  prodNames
-#'
-#'
-#' result.logit <- bertrand_tariff(demand = "logit",prices=price,quantities=quantities,
-#'                                 margins = margins,owner=owner,
-#'                                  tariffPost = tariff, labels=prodNames)
-#'
-#' print(result.logit)           # return predicted price change
-#' summary(result.logit)         # summarize merger simulation
-#' calcDiagnostics(result.logit) # compare calibrated and observed inputs
-#' }
+#' b <- antitrust::beer
+#' # Treat the two OTHER categories as imports under a statutory 25 percent duty.
+#' tau <- .20 * (b$product %in% c("OTHER-LITE", "OTHER-REG"))
+#' result <- with(b, bertrand_tariff(demand = "logit", prices = prices,
+#'   quantities = 100 * shares, margins = margins, owner = ownerPre,
+#'   tariffPost = tau, labels = product))
+#' 100 * calcPriceDelta(result, levels = FALSE)
 #' @include ps-methods.R summary-methods.R
 #' @export
 

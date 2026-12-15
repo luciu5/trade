@@ -925,6 +925,48 @@ setMethod("calcPrices", "TariffGameFit", function(object, preMerger = TRUE, ...)
   .trade_game_prices(object@model, preMerger)
 })
 
+#' @rdname TariffGameFit
+#' @export
+setMethod("calcPriceDelta", "TariffGameFit",
+  function(object, levels = FALSE, market = FALSE, party = FALSE,
+           isMax = FALSE, index = c("paasche", "laspeyres"), ...) {
+    index <- match.arg(index)
+    state <- object@tariff_state
+    # A path step can have a different baseline and product set from the
+    # embedded model. Use the two stored policy states, including their masks.
+    pre <- calcPrices(object, preMerger = TRUE)
+    post <- calcPrices(object, preMerger = FALSE)
+    common <- state$subsetPre & state$subsetPost & is.finite(pre) & is.finite(post)
+    if (!market && !party) {
+      delta <- rep(NA_real_, length(pre))
+      if (levels) {
+        delta[common] <- post[common] - pre[common]
+      } else {
+        valid <- common & pre > 0
+        delta[valid] <- post[valid] / pre[valid] - 1
+      }
+      return(stats::setNames(delta, state$labels))
+    }
+
+    # Party membership follows changes in common ownership, even when
+    # canonical owner IDs are renumbered. A duty alone has no merging parties.
+    if (party) {
+      before <- outer(state$ownerPre, state$ownerPre, "==")
+      after <- outer(state$ownerPost, state$ownerPost, "==")
+      common <- common & rowSums(before != after) > 0
+    }
+    if (!any(common)) return(NA_real_)
+    q <- .trade_game_account_quantities(object, preMerger = index == "laspeyres")
+    if (levels) {
+      # As in antitrust, a subset contributes its share of the whole market.
+      if (sum(q) <= 0) return(NA_real_)
+      return(sum(q[common] * (post[common] - pre[common])) / sum(q))
+    }
+    base <- sum(q[common] * pre[common])
+    if (base <= 0) return(NA_real_)
+    sum(q[common] * post[common]) / base - 1
+  })
+
 #' @rdname antitrust-reexports
 #' @export
 setMethod("calcShares", "TariffGameFit", function(object, preMerger = TRUE, ...) {
@@ -1113,6 +1155,18 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
 #' @return A data frame with consumer prices, quantities, tariff fractions,
 #'   gross and net revenue, effective and physical costs, producer profit, and
 #'   government revenue.
+#' @examples
+#' b <- antitrust::beer
+#' imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
+#' fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+#'   shares = shares, margins = margins, ownerPre = ownerPre,
+#'   labels = product, insideSize = 100))
+#' duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+#'                      margin_basis = "net_revenue")
+#' tau <- .25 / 1.25
+#' taxed <- simulate(duty, tariffPost = tau * imports)
+#' accounts <- tariff_accounts(taxed)
+#' accounts[, c("product", "q", "producer_profit", "government_revenue")]
 #' @export
 tariff_accounts <- function(object, preMerger = FALSE) {
   if (!methods::is(object, "TariffGameFit")) {
@@ -1162,6 +1216,20 @@ tariff_accounts <- function(object, preMerger = FALSE) {
 #'
 #' @param object A `TariffGameFit` with a solved post state.
 #' @return A named list containing the separate changes and their sum.
+#' @examples
+#' b <- antitrust::beer
+#' imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
+#' fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+#'   shares = shares, margins = margins, ownerPre = ownerPre,
+#'   labels = product, insideSize = 100))
+#' duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+#'                      margin_basis = "net_revenue")
+#' tau <- .25 / 1.25
+#' taxed <- simulate(duty, tariffPost = tau * imports)
+#' # Positive variation is compensation owed. A negative monetary change is a loss.
+#' w <- tariff_welfare(taxed)
+#' unlist(w[c("physical_producer_surplus_delta", "importing_government_revenue_delta",
+#'            "monetary_consumer_change")])
 #' @export
 tariff_welfare <- function(object) {
   if (!methods::is(object, "TariffGameFit")) {

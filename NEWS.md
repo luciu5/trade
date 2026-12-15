@@ -1,5 +1,7 @@
 # trade 0.9.1
 
+- Compare tariffs, quotas and Cournot competition on the antitrust beer market. The tariff guide also covers a strategic core and an importing fringe.
+- Use calcPriceDelta() on TariffGameFit results, including step-specific baselines and quantity-weighted price indices.
 - Check retained profits, tariff wedges and quota complementarity with `checkEquilibrium()` from antitrust 1.0.1.
 - Carry CES expenditure shares through demand translation and verify them at the target outside price.
 - Use retained revenue and effective costs for synthetic tariff residuals and distinguish failed checks from unavailable ones.

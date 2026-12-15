@@ -25,4 +25,19 @@ established antitrust convention, in which a positive value is compensation
 required for a price increase. No nationality is inferred and no CES-specific
 quasilinear welfare measure is introduced.
 }
-\seealso{\code{\link{TariffGameFit}}, \code{\link{tariff_accounts}}}
+\examples{
+b <- antitrust::beer
+imports <- b$product \%in\% c("OTHER-LITE", "OTHER-REG")
+fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre,
+  labels = product, insideSize = 100))
+duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+                     margin_basis = "net_revenue")
+tau <- .25 / 1.25
+taxed <- simulate(duty, tariffPost = tau * imports)
+# Positive variation is compensation owed. A negative monetary change is a loss.
+w <- tariff_welfare(taxed)
+unlist(w[c("physical_producer_surplus_delta", "importing_government_revenue_delta",
+           "monetary_consumer_change")])
+}
+\seealso{\code{\link{as_trade_fit}}, \code{\link{TariffGameFit}}, \code{\link{tariff_accounts}}}

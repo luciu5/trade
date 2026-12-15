@@ -25,7 +25,7 @@ as_trade_fit(object, policy = "tariff", ...)
 \S4method{as_trade_fit}{CoreFringeCES}(object, policy = "tariff", ...)
 }
 \arguments{
-\item{object}{A fitted \code{AntitrustFit}, or a \code{StructuralFit} for the
+\item{object}{A fitted \code{AntitrustFit}, a supported Stackelberg or core-fringe object, or a \code{StructuralFit} for the
 fallback error method.}
 
 \item{policy}{The registered trade policy family, currently \code{"tariff"}
@@ -39,16 +39,19 @@ initialized to the same value. The explicit tariff-reuse route also accepts
 products that do not declare their own tariff.}
 }
 \value{
-A \code{TradeFit} containing the copied source model and policy state.
+A \code{TradeFit} for quotas or ordinary tariff promotion. Supplying a
+cost basis, margin basis or entrant tariff for a compatible ordinary game
+selects \code{\link{TariffGameFit}}. Supported \pkg{coordination} role
+games also return a \code{TariffGameFit}.
 }
 \description{
-\code{as_trade_fit()} creates a policy-aware \linkS4class{TradeFit} from a
-fitted \link[antitrust:AntitrustFit-class]{AntitrustFit}. The demand and
-conduct state is copied from the source fit. Promotion does not recalibrate
-demand or solve an equilibrium.
+\code{as_trade_fit()} adds a tariff or quota to a compatible fitted
+market from \pkg{antitrust}. Role games from \pkg{coordination} support tariffs only.
+The original demand, costs and ownership are preserved without refitting
+or solving a new equilibrium.
 }
 \details{
-Eligibility requires the exact normalized demand, conduct, and variant in
+For ordinary fits the demand, conduct and variant must match entries in
 both packages' \code{supportedModels()} registries, under the requested
 trade policy. Source parameters, fitted model slots, integration state,
 ownership, and baseline equilibrium are preserved. Post-policy slots are
@@ -77,15 +80,24 @@ two values.  Tariffs use the consumer-price fraction convention, must be
 finite and less than one. Relative to saved source retention, baseline
 retention may change only by a constant within each active strategic
 firm.  Physical-cost basis is not supported in this initial route.  Calls
-without either contract flag retain the historical promotion behavior.
+without these optional arguments retain the historical promotion behavior.
+
+Both routes support \code{calcPriceDelta()} on the simulated result.
+For itemized government receipts and physical profits use the explicit
+tariff route in the example. Only that route supports
+\code{\link{tariff_accounts}} and \code{\link{tariff_welfare}}.
+For quotas use \code{policy = "quota"} on the original fitted market.
+A post-policy limit of 0.8 permits sales of 80 percent of baseline output.
 }
 \examples{
-source_fit <- antitrust::specify(
-  "logit", "bertrand", prices = c(2, 2.2, 2.5),
-  parameters = list(alpha = -1.5, meanval = c(1, 0.8, 1.2)),
-  ownerPre = diag(3), insideSize = 100
-)
-policy_fit <- as_trade_fit(source_fit, tariffPre = 0)
-policy_fit@model@pricePre
-source_fit@model@pricePre
+b <- antitrust::beer
+imports <- b$product \%in\% c("OTHER-LITE", "OTHER-REG")
+fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre,
+  labels = product, insideSize = 100))
+duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+                     margin_basis = "net_revenue")
+tau <- .25 / 1.25
+taxed <- simulate(duty, tariffPost = tau * imports)
+100 * calcPriceDelta(taxed)
 }

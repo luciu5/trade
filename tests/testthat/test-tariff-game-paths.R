@@ -337,3 +337,19 @@ test_that("A: extended native and ordinary game paths preserve role and policy s
     }
   }
 })
+
+test_that("price changes follow step baselines and exclude entrants and exits", {
+  proposal <- counterfactual(entry = antitrust::entrant("e", 1, .9, 2), exit = "d")
+  path <- simulate(.path_fit(), add_step(proposal, ownership = c("A", "A", "A", "C", "e")))
+  first <- result_at(path, 1)
+  expect_true(all(is.na(calcPriceDelta(first)[c("d", "e")])))
+  second <- result_at(path, 2)
+  p0 <- tariff_accounts(first)$price
+  p1 <- tariff_accounts(second)$price
+  active <- c(1, 2, 3, 5)
+  expect_equal(unname(calcPriceDelta(second)[active]), p1[active] / p0[active] - 1)
+  party <- 1:3
+  q <- tariff_accounts(second)$q[party]
+  expect_equal(calcPriceDelta(second, party = TRUE),
+               sum(p1[party] * q) / sum(p0[party] * q) - 1)
+})

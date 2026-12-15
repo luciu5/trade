@@ -5,7 +5,7 @@
 #' @param demand A character vector indicating which demand system to use. Currently allows ``logit" or ``ces" .
 #' @param prices  A length k vector product prices. Default is missing, in which case demand intercepts are not calibrated.
 #' @param quantities A length k vector of product quantities.
-#' @param margins A length k vector of product margins. All margins must be either be between 0 and 1, or NA.
+#' @param margins A length k vector of product margins. All margins must be between 0 and 1, or NA.
 #' @param mktElast A negative number no greater than -1 equal to the industry pre-tariff price elasticity. Default is NA .
 #' @param mktSize  A positive number equal to the industry pre-tariff market size. Market size equals total quantity sold,\emph{including sales to the outside good}.
 #' @param tariffPre  A vector of length k where each element equals the \strong{current} \emph{ad valorem} tariff
@@ -20,7 +20,7 @@
 #' Let k denote the number of products produced by all firms.
 #' Using price, and quantity, information for all products
 #'in each market, as well as margin information for at least
-#' one products in each market, \code{monopolistic_competition_tariff} is able to
+#' one product in each market, \code{monopolistic_competition_tariff} is able to
 #' recover the slopes and intercepts of a Logit demand
 #' system. These parameters are then used to simulate the price
 #' effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a monopolisitcally competitive pricing game
@@ -33,36 +33,15 @@
 #' Journal of Public Economics, Volume 81, Issue 2, 2001, Pages 173-192.
 #' Anderson, Simon P., and Andre De Palma. Economic distributions and primitive distributions in monopolistic competition. Centre for Economic Policy Research, 2015.
 #' @examples
-#' ## Calibration and simulation results from a 10% tariff on non-US beers "OTHER-LITE"
-#' ## and "OTHER-REG"
-#' ## Source: Epstein/Rubenfeld 2004, pg 80
-#'
-#' prodNames <- c("BUD","OLD STYLE","MILLER","MILLER-LITE","OTHER-LITE","OTHER-REG")
-#' price    <- c(.0441,.0328,.0409,.0396,.0387,.0497)
-#' quantities   <- c(.066,.172,.253,.187,.099,.223)*100
-#' margins <- c(.3830,.5515,.5421,.5557,.4453,.3769)
-#' tariff <- c(0,0,0,0,.1,.1)
-#'
-#' names(price) <-
-#'  names(quantities) <-
-#'  names(margins) <-
-#'  prodNames
-#'
-#'
-#' result.logit <- monopolistic_competition_tariff(demand = "logit",prices=price,quantities=quantities,
-#'                                 margins = margins,
-#'                                  tariffPost = tariff, labels=prodNames)
-#'
-#' print(result.logit)           # return predicted price change
-#' summary(result.logit)         # summarize merger simulation
-#'
-#' result.ces <- monopolistic_competition_tariff(demand = "ces",prices=price,quantities=quantities,
-#'                                 margins = margins,
-#'                                  tariffPost = tariff, labels=prodNames)
-#'
-#' print(result.ces)           # return predicted price change
-#' summary(result.ces)         # summarize merger simulation
-#'
+#' b <- antitrust::beer
+#' # Treat the two OTHER categories as imports under a statutory 25 percent duty.
+#' tau <- .20 * (b$product %in% c("OTHER-LITE", "OTHER-REG"))
+#' for (model in c("logit", "ces")) {
+#'   result <- with(b, monopolistic_competition_tariff(demand = model,
+#'     prices = prices, quantities = 100 * shares, margins = margins,
+#'     tariffPost = tau, labels = product))
+#'   print(100 * calcPriceDelta(result))
+#' }
 #' @include ps-methods.R summary-methods.R
 #' @export
 

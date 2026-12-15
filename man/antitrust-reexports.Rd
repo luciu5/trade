@@ -76,7 +76,13 @@ method.}
 \details{Use \code{\link[antitrust]{checkEquilibrium}} to check stored tariff
 and quota outcomes. The basic checks include tariff retention or capacity
 and complementarity as applicable. The full check also differentiates
-retained portfolio profits for supported Bertrand models.}
+retained portfolio profits for supported Bertrand models.
+On a \code{\link{TariffGameFit}}, the shared fit check covers the baseline.
+For the single-step beer example in \code{\link{as_trade_fit}}, use
+\code{checkEquilibrium(taxed@model, level = "full")} to inspect both
+stages of the underlying game. Examine the stage and status columns.
+For price effects use \code{calcPriceDelta(taxed)} on the wrapper so
+that any step-specific baseline is respected.}
 \description{
 These functions are implemented in \pkg{antitrust} and re-exported by
 \pkg{trade} because they are useful for inspecting calibrated tariff and

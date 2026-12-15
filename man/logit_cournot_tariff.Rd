@@ -133,20 +133,11 @@ Cournot competition with plant-level quantities, this function models
 differentiated products with Logit demand.
 }
 \examples{
-\donttest{
-prodNames <- c("BUD","OLD STYLE","MILLER","MILLER-LITE","OTHER-LITE","OTHER-REG")
-owner <- c("BUD","OLD STYLE","MILLER","MILLER","OTHER-LITE","OTHER-REG")
-price <- c(.0441,.0328,.0409,.0396,.0387,.0497)
-quantities <- c(.066,.172,.253,.187,.099,.223) * 100
-margins <- c(.3830,.5515,.5421,.5557,.4453,.3769)
-tariff <- c(0,0,0,0,.1,.1)
-
-result <- logit_cournot_tariff(prices = price, quantities = quantities,
-                               margins = margins, owner = owner,
-                               tariffPost = tariff, labels = prodNames)
-
-print(result)
-summary(result)
-calcDiagnostics(result)
-}
+b <- antitrust::beer
+# Treat the two OTHER categories as imports under a statutory 25 percent duty.
+tau <- .20 * (b$product \%in\% c("OTHER-LITE", "OTHER-REG"))
+result <- with(b, logit_cournot_tariff(prices = prices,
+  quantities = 100 * shares, margins = margins, owner = ownerPre,
+  tariffPost = tau, labels = product))
+100 * calcPriceDelta(result, levels = FALSE)
 }

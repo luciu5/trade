@@ -1,8 +1,8 @@
 ---
-title: "Tariffs when firms choose quantities"
+title: "How does quantity competition change tariff incidence?"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Tariffs when firms choose quantities}
+  %\VignetteIndexEntry{How does quantity competition change tariff incidence?}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,88 +11,83 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Quantity competition has two different data layouts in trade: differentiated
-products with Logit demand, and plants producing homogeneous products. This guide
-uses **trade 0.9.0** with compatible antitrust/coordination dependencies and
-illustrative deterministic data. Prices are currency per unit and outputs are
-units. See the [tariff starter](Reference.html) ([source](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd)) for net-revenue margins and CV signs.
+Do buyers face the same price increases if firms choose quantities
+instead of prices? Start with the [tariff guide](Reference.html)'s
+six products. Then look at a market where all plants sell an identical
+good and buyers pay one price.
 
-## Differentiated Logit products
+## The same tariff under two forms of competition
 
-Each product has its own demand and price. Firms choose their portfolio's
-quantities. The Miller portfolio below contains two products.
+Treat OTHER-LITE and OTHER-REG as imported and hold ownership fixed.
+Use the same 25% statutory tariff in both cases. As in the first guide,
+the government receives 20% of the buyer's price.
 
-```{r logit-cournot}
+```{r bertrand}
 library(trade)
-products <- c("BUD", "OLD STYLE", "MILLER", "MILLER-LITE",
-              "OTHER-LITE", "OTHER-REG")
-owner <- c("BUD", "OLD STYLE", "MILLER", "MILLER", "OTHER-LITE", "OTHER-REG")
-price <- c(.0441, .0328, .0409, .0396, .0387, .0497)
-quantities <- c(.066, .172, .253, .187, .099, .223) * 100
-margins <- c(.3830, .5515, .5421, .5557, .4453, .3769)
-tariff <- c(0, 0, 0, 0, .1, .1)
-fit <- logit_cournot_tariff(prices = price, quantities = quantities,
-  margins = margins, owner = owner, tariffPost = tariff, labels = products)
-product_results <- data.frame(product = products,
-  price_pre = antitrust::calcPrices(fit, TRUE),
-  price_post = antitrust::calcPrices(fit, FALSE),
-  q_pre = antitrust::calcQuantities(fit, TRUE),
-  q_post = antitrust::calcQuantities(fit, FALSE))
-knitr::kable(product_results, digits = 4)
+b <- antitrust::beer
+imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
+fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre,
+  labels = product, insideSize = 100))
+duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+                     margin_basis = "net_revenue")
+tau <- .25 / 1.25
+taxed <- simulate(duty, tariffPost = tau * imports)
 ```
 
-Compare OTHER-LITE's quantity and price before/after with Miller's portfolio.
-These columns are levels. The tariff `.1` is 10% of consumer price, equivalent
-to a producer-value statutory rate `.1/.9`; it is not a statutory 10% rate.
-With quantities converted to shares summing to one, the default standard route
-uses an inside normalization product; it does not observe a positive outside
-share just because quantities were supplied.
+Under Bertrand competition firms set prices. Under Cournot competition
+they set output and prices adjust to clear the market. We recalibrate
+the second model with the same observations. The quantity vector
+contains units sold, so we multiply unit shares by 100.
 
-```{r logit-diagnostics}
-calcDiagnostics(fit)
-fitted_margin <- antitrust::calcMargins(fit, preMerger = TRUE)
-margin_fit <- data.frame(product = products, observed_margin = margins,
-  fitted_margin = as.numeric(fitted_margin),
-  relative_discrepancy_pct = 100 * (1 - margins / as.numeric(fitted_margin)))
-knitr::kable(margin_fit, digits = 4)
+```{r quantities}
+cournot <- with(b, logit_cournot_tariff(prices = prices,
+  quantities = 100 * shares, margins = margins, owner = ownerPre,
+  tariffPost = tau * imports, labels = product))
+changes <- data.frame(product = b$product,
+  bertrand_pct = 100 * calcPriceDelta(taxed),
+  cournot_pct = 100 * calcPriceDelta(cournot),
+  units_before = 100 * b$shares,
+  cournot_units = antitrust::calcQuantities(cournot, FALSE))
+knitr::kable(changes, digits = 2, row.names = FALSE)
 ```
 
-The diagnostic convention is `100 * (1 - observed/fitted)`, a relative
-calibration discrepancy, not a percentage-point margin difference. BUD's
-observed margin is `r sprintf("%.4f", margins[1])`, while its fitted margin is
-`r sprintf("%.5f", fitted_margin[1])`; the reported discrepancy is approximately
-`r sprintf("%.2f", margin_fit$relative_discrepancy_pct[1])`%, not a negative
-margin of that magnitude. These illustrative observations fit this Cournot
-specification **poorly on margins**, even though prices and quantities reproduce
-the baseline closely. Treat this as a calibration warning before drawing
-empirical conclusions. Diagnostics are not confidence intervals for the tariff
-effect.
+OTHER-LITE's price rises about 14.4% under Bertrand and 10.1% under
+Cournot. In this Cournot specification the first product anchors the
+price scale and there is no outside share. Domestic output expands
+without an increase in domestic prices. That pattern depends on the
+demand specification and normalization.
 
-## An unobserved outside share
+**How credible is the comparison?** Both models reproduce the starting
+prices, but the inferred price sensitivities and costs can differ.
+Compare the margins implied by each model with the observations.
 
-The ALM alternative uses additional aggregate elasticity information to estimate
-the outside share. This is a different calibration assumption, not a change of
-units or a mere solver setting.
-
-```{r alm-cournot}
-alm <- logit_cournot_tariff(prices = price, quantities = quantities,
-  margins = margins, owner = owner, mktElast = -1.5,
-  calibration = "alm", tariffPost = tariff, labels = products)
-knitr::kable(data.frame(product = products,
-  standard_price = antitrust::calcPrices(fit, FALSE),
-  alm_price = antitrust::calcPrices(alm, FALSE)), digits = 4)
+```{r margins}
+fitted <- antitrust::calcMargins(cournot, preMerger = TRUE)
+knitr::kable(data.frame(product = b$product, observed = b$margins,
+  bertrand = antitrust::calcMargins(fit), cournot = fitted),
+  digits = 3, row.names = FALSE)
 ```
 
-The supplied market elasticity is negative. Differences between the two columns
-reflect different calibrated demand assumptions; they are not statistical
-uncertainty bands.
+For Bud the Cournot margin is only `r round(100 * fitted[1], 1)`%
+against an observed 38.3%. The poor fit gives us reason to question
+the size of the predicted effect. The difference between the columns
+reflects both conduct and recalibration. With independent information
+on aggregate demand elasticity, `?logit_cournot_tariff` also describes
+how to estimate an outside share.
 
-## Plants producing one homogeneous product
+## Can domestic plants replace lost imports?
 
-All plants below sell the same product at a common price. A quantity matrix has
-one row per plant and one column per product. We construct baseline observations
-from linear inverse demand and quadratic plant costs, then impose a statutory
-25% tariff on plant 1 using the consumer-price fraction `.20`.
+Five independently owned plants supply one good. Plant 1 imports and
+plants 2 through 5 produce domestically. When imports fall, the common
+price rises. How far will domestic suppliers expand if their marginal
+costs rise with output?
+
+Use inverse demand $P=10-0.25Q$ and plant marginal cost $q_i/k_i$.
+The parameter $k_i$ controls cost curvature. A physical capacity limit
+would instead use `capacitiesPre` or `capacitiesPost`. To give the
+calibration consistent inputs, first solve the untaxed Cournot conditions
+$P-0.25 q_i=q_i/k_i$. Each plant occupies one row in a one-column matrix.
 
 ```{r plant-cournot}
 n <- 5
@@ -117,37 +112,18 @@ c(price_pre = antitrust::calcPrices(plant, TRUE),
   price_post = antitrust::calcPrices(plant, FALSE))
 ```
 
-`capacity_parameter` controls the curvature of cost (`MC=q/capacity_parameter`);
-it is not a hard capacity limit. Actual plant capacity constraints use the
-constructor's `capacitiesPre`/`capacitiesPost` arguments. Compare the foreign
-plant's response with the other four plants while remembering the product price
-is common to all plants.
-
-```{r plant-baseline-check, include=FALSE}
+```{r checks, include=FALSE}
 stopifnot(max(abs(as.numeric(plant_q_pre) - q0)) < 1e-3,
-          all(is.finite(plant_q_post)), all(plant_q_post >= 0))
+          all(plant_q_post >= 0), plant_q_post[1] < q0[1],
+          all(plant_q_post[-1] > q0[-1]), sum(plant_q_post) < sum(q0),
+          max(abs(antitrust::calcPrices(cournot, TRUE) - b$prices)) < 1e-6)
 ```
 
-## Ownership and solver limits
+Plant 1 cuts output from 2.34 to 1.93. The four domestic plants expand
+by about 0.13 units together, replacing only part of the 0.41 units
+lost. Total sales fall and the common price rises from 6.43 to 6.50.
+The downward-sloping market demand here lets buyers reduce purchases.
 
-| Model | Input layout | Relevant constraint |
-|---|---|---|
-| `logit_cournot_tariff()` | Product vectors | Valid interior solution for active differentiated products |
-| `cournot_tariff()` | Plant × product matrices | Nonnegative output and plant capacity complementarity |
-
-For commonly owned plants, marginal revenue includes the retained revenue from
-all owned output affected by a quantity change. Unequal tariffs within that
-portfolio require the corresponding product/plant retention weights. Ownership
-itself remains the actual ownership matrix. Do not add the policy wedge a second
-time as a physical cost shock or copy a universal ownership-row scaling recipe.
-
-The homogeneous solver can handle output corners; differentiated mixed-retention
-support does not imply automatic selection of zero-output products. Exit must be
-specified through the supported route. Compare demand/cost specifications and
-input sensitivity when applying either model; a solved toy example does not
-establish the assumptions for an empirical market.
-
-See `?logit_cournot_tariff`, `?cournot_tariff`, `trade::supportedModels()` and the
-[mathematical reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md).
-The reference separates retained-revenue equations from effective-cost shortcuts
-and preserves the longer demand and calibration background.
+See `?cournot_tariff` for shared plant ownership and the
+[model reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md)
+for the retained-revenue equations.

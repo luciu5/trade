@@ -37,9 +37,9 @@ bargaining_tariff(
 
 \item{owner}{Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff OR a k x k matrix of pre-tariff ownership shares.}
 
-\item{mktElast}{A negative number equal to the industry pre-merger price elasticity. Default is NA .}
+\item{mktElast}{A negative number equal to the industry baseline price elasticity. Default is NA .}
 
-\item{insideSize}{An integer equal to total pre-merger units sold.
+\item{insideSize}{An integer equal to total baseline units sold.
 If shares sum to one, this also equals the size of the market.}
 
 \item{diversions}{A k x k matrix of diversion ratios with diagonal elements equal to -1. Default is missing, in which case diversion according to revenue share is assumed.}
@@ -65,8 +65,7 @@ NA and an outside good is assumed to exist.}
 
 \item{priceOutside}{price of the outside good. Equals 0 for logit and 1 for ces. Not used for aids.}
 
-\item{priceStart}{For aids, a vector of length k who elements equal to an initial guess of the proportional change in price caused by the merger.
-The default is to draw k random elements from a [0,1] uniform distribution. For ces and logit, the default is prices.}
+\item{priceStart}{Initial price guesses for the policy equilibrium. Defaults to the supplied prices.}
 
 \item{control.slopes}{A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer (typically the \code{calcSlopes} method).}
 

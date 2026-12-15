@@ -24,7 +24,7 @@ monopolistic_competition_tariff(
 
 \item{quantities}{A length k vector of product quantities.}
 
-\item{margins}{A length k vector of product margins. All margins must be either be between 0 and 1, or NA.}
+\item{margins}{A length k vector of product margins. All margins must be between 0 and 1, or NA.}
 
 \item{mktElast}{A negative number no greater than -1 equal to the industry pre-tariff price elasticity. Default is NA .}
 
@@ -50,42 +50,21 @@ Simulate the effect of tariffs when firms play a Monopolistic Competition game a
 Let k denote the number of products produced by all firms.
 Using price, and quantity, information for all products
 in each market, as well as margin information for at least
-one products in each market, \code{monopolistic_competition_tariff} is able to
+one product in each market, \code{monopolistic_competition_tariff} is able to
 recover the slopes and intercepts of a Logit demand
 system. These parameters are then used to simulate the price
 effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a monopolisitcally competitive pricing game
 }
 \examples{
-## Calibration and simulation results from a 10\% tariff on non-US beers "OTHER-LITE"
-## and "OTHER-REG"
-## Source: Epstein/Rubenfeld 2004, pg 80
-
-prodNames <- c("BUD","OLD STYLE","MILLER","MILLER-LITE","OTHER-LITE","OTHER-REG")
-price    <- c(.0441,.0328,.0409,.0396,.0387,.0497)
-quantities   <- c(.066,.172,.253,.187,.099,.223)*100
-margins <- c(.3830,.5515,.5421,.5557,.4453,.3769)
-tariff <- c(0,0,0,0,.1,.1)
-
-names(price) <-
- names(quantities) <-
- names(margins) <-
- prodNames
-
-
-result.logit <- monopolistic_competition_tariff(demand = "logit",prices=price,quantities=quantities,
-                                margins = margins,
-                                 tariffPost = tariff, labels=prodNames)
-
-print(result.logit)           # return predicted price change
-summary(result.logit)         # summarize merger simulation
-
-result.ces <- monopolistic_competition_tariff(demand = "ces",prices=price,quantities=quantities,
-                                margins = margins,
-                                 tariffPost = tariff, labels=prodNames)
-
-print(result.ces)           # return predicted price change
-summary(result.ces)         # summarize merger simulation
-
+b <- antitrust::beer
+# Treat the two OTHER categories as imports under a statutory 25 percent duty.
+tau <- .20 * (b$product \%in\% c("OTHER-LITE", "OTHER-REG"))
+for (model in c("logit", "ces")) {
+  result <- with(b, monopolistic_competition_tariff(demand = model,
+    prices = prices, quantities = 100 * shares, margins = margins,
+    tariffPost = tau, labels = product))
+  print(100 * calcPriceDelta(result))
+}
 }
 \references{
 Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,

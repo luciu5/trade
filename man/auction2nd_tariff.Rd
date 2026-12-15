@@ -33,7 +33,7 @@ auction2nd_tariff(
 
 \item{owner}{Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff OR a k x k matrix of pre-tariff ownership shares.}
 
-\item{mktElast}{A negative number equal to the industry pre-merger price elasticity. Default is NA .}
+\item{mktElast}{A negative number equal to the industry baseline price elasticity. Default is NA .}
 
 \item{diversions}{A k x k matrix of diversion ratios with diagonal elements equal to -1. Default is missing, in which case diversion according to revenue share is assumed.}
 
@@ -44,7 +44,7 @@ auction2nd_tariff(
 (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.}
 
 \item{priceStart}{A vector of length k whose elements equal initial guesses
-for prices. When omitted, valid pre-merger `prices` are used.}
+for prices. When omitted, valid baseline `prices` are used.}
 
 \item{parmStart}{A vector of starting values for demand calibration.}
 
@@ -71,39 +71,21 @@ extension; tariffs may differ across firms.
 Let k denote the number of products produced by all firms.
 Using price, and quantity, information for all products
 in each market, as well as margin information for at least
-one products in each market, \code{auction2nd_tariff} is able to
+one product in each market, \code{auction2nd_tariff} is able to
 recover the slopes and intercepts of a Logit demand system.
 These parameters are then used to simulate the price
 effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a
 2nd score auction.
 }
 \examples{
-\donttest{
-## Calibration and simulation results from a 10\% tariff on non-US beers "OTHER-LITE"
-## and "OTHER-REG"
-## Source: Epstein/Rubenfeld 2004, pg 80
-
-prodNames <- c("BUD","OLD STYLE","MILLER","MILLER-LITE","OTHER-LITE","OTHER-REG")
-owner <-c("BUD","OLD STYLE","MILLER","MILLER","OTHER-LITE","OTHER-REG")
-price    <- c(.0441,.0328,.0409,.0396,.0387,.0497)
-quantities   <- c(.066,.172,.253,.187,.099,.223)*100
-margins <- c(.3830,.5515,.5421,.5557,.4453,.3769) # margins in terms of price
-margins <- margins*price # dollar margins
-tariff <- c(0,0,0,0,.1,.1)
-
-names(price) <-
- names(quantities) <-
- names(margins) <-
- prodNames
-
-
-result.2nd <- auction2nd_tariff(demand = "logit",prices=price,quantities=quantities,
-                                margins = margins,owner=owner,
-                                 tariffPost = tariff, labels=prodNames)
-
-print(result.2nd)           # return predicted price change
-summary(result.2nd)         # summarize merger simulation
-}
+b <- antitrust::beer
+# Treat the two OTHER categories as imports under a statutory 25 percent duty.
+tau <- .20 * (b$product \%in\% c("OTHER-LITE", "OTHER-REG"))
+# Illustrate win frequencies and conditional dollar margins using beer inputs.
+result <- with(b, auction2nd_tariff(demand = "logit", prices = prices,
+  quantities = 100 * shares, margins = margins * prices, owner = ownerPre,
+  tariffPost = tau, labels = product))
+100 * calcPriceDelta(result, levels = FALSE)
 }
 \references{
 Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,

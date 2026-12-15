@@ -11,24 +11,24 @@
 #' values are "moncom" (monopolistic competition), "bertrand" (Nash Bertrand),  "auction2nd"
 #' (2nd score auction), or "bargaining".
 #' @param demand A character string indicating the type of demand system
-#'   to be used in the merger simulation. Supported demand systems are
+#'   to be used in the policy simulation. Supported demand systems are
 #'   logit (\sQuote{Logit}), ces (\sQuote{CES}), BLP, LogitBLP, or CournotBLP.
 #' @param demand.param  See Below.
 #' @param owner Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff
-#' OR a k x k matrix of pre-merger ownership shares.
+#' OR a k x k matrix of baseline ownership shares.
 #' @param tariffPre  A vector of length k where each element equals the \strong{current} \emph{ad valorem} tariff
 #' (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.
 #' @param tariffPost  A vector of length k where each element equals the \strong{new}  \emph{ad valorem} tariff
 #' (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.
-#' @param bargpowerPre A length k vector of pre-merger bargaining power parameters. Values
+#' @param bargpowerPre A length k vector of baseline bargaining power parameters. Values
 #' must be between 0 (sellers have the power) and 1 (buyers the power). Ignored if \sQuote{supply} not equal
 #' to "bargaining".
-#' @param bargpowerPost A length k vector of post-merger bargaining power parameters. Values
+#' @param bargpowerPost A length k vector of post-policy bargaining power parameters. Values
 #' must be between 0 (sellers have the power) and 1 (buyers the power). Default is \sQuote{bargpowerPre}.
 #' Ignored if \sQuote{supply} not equal to "bargaining".
 #' @param subset A vector of length k where each element equals TRUE if
 #'   the product indexed by that element should be included in the
-#'   post-merger simulation and FALSE if it should be excluded.Default is a
+#'   post-policy simulation and FALSE if it should be excluded.Default is a
 #'   length k vector of TRUE.
 #' @param insideSize A length 1 vector equal to total units sold if \sQuote{demand} equals "logit", or total revenues if
 #' \sQuote{demand} equals "ces".
@@ -46,7 +46,7 @@
 #'       optimizer used to solve for equilibrium prices.
 #'
 #' @details Using user-supplied demand parameters,
-#' \code{sim} simulates the effects of a merger in a market where
+#' \code{sim} simulates the effects of a tariff in a market where
 #' firms are playing a differentiated products pricing game.
 #'
 
@@ -80,44 +80,16 @@
 #' \code{\link[antitrust:CES-class]{CES}},
 #' @author Charles Taragin \email{ctaragin+trader@gmail.com}
 #'
-#' @examples ## Calibration and simulation results from a merger between Budweiser and
-#' ## Old Style. Note that the in the following model there is no outside
-#' ## good; BUD's mean value has been normalized to zero.
-#'
-#' ## Source: Epstein/Rubenfeld 2004, pg 80
-#'
-#'
-#' prodNames <- c("BUD","OLD STYLE","MILLER","MILLER-LITE","OTHER-LITE","OTHER-REG")
-#' owner <-c("BUD","OLD STYLE","MILLER","MILLER","OTHER-LITE","OTHER-REG")
-#' tariff <- c(0,0,0,0,.1,.1)
-#'
-#' price    <- c(.0441,.0328,.0409,.0396,.0387,.0497)
-#'
-#' # a list containing price coefficient and mean valuations
-#' demand.param=list(alpha=-48.0457,
-#'                   meanval=c(0,0.4149233,1.1899885,0.8252482,0.1460183,1.4865730)
-#' )
-#'
-#' sim.logit <- sim(price,demand="logit",supply="bertrand", demand.param,
-#'                  owner=owner,tariffPost=tariff,labels=prodNames)
-#'
-#'
-#'
-#' print(sim.logit)           # return predicted price change
-#' summary(sim.logit)         # summarize merger simulation
-#'
-#' elast(sim.logit,TRUE)      # returns premerger elasticities
-#' elast(sim.logit,FALSE)     # returns postmerger elasticities
-#'
-#' diversion(sim.logit,TRUE)  # return premerger diversion ratios
-#' diversion(sim.logit,FALSE) # return postmerger diversion ratios
-#'
-#'
-#' antitrust::cmcr(sim.logit)            #calculate compensating marginal cost reduction
-#' antitrust::upp(sim.logit)             #calculate Upwards Pricing Pressure Index
-#'
-#' CV(sim.logit)                         #calculate representative agent compensating variation
-#'
+#' @examples
+#' b <- antitrust::beer
+#' # Treat the two OTHER categories as imports under a statutory 25 percent duty.
+#' tau <- .20 * (b$product %in% c("OTHER-LITE", "OTHER-REG"))
+#' # Supplied Logit utilities with Bud as the reference product.
+#' parms <- list(alpha = -48.0457,
+#'   meanval = c(0, .4149233, 1.1899885, .8252482, .1460183, 1.4865730))
+#' result <- sim(b$prices, demand = "logit", supply = "bertrand",
+#'   demand.param = parms, owner = b$ownerPre, tariffPost = tau, labels = b$product)
+#' 100 * calcPriceDelta(result)
 #' @include bargaining_tariff.R
 NULL
 

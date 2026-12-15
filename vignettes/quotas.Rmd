@@ -1,8 +1,8 @@
 ---
-title: "A binding import quota"
+title: "When does an import quota bind?"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{A binding import quota}
+  %\VignetteIndexEntry{When does an import quota bind?}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,146 +11,109 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-A quota limits output rather than collecting tariff revenue. Here we compare
-an 80%-of-baseline ceiling with an unconstrained scenario in a differentiated
-Logit Bertrand market. Use **trade 0.9.0** and its compatible antitrust dependency.
-Prices and quantities below are illustrative common units; the beer labels and
-inputs follow the existing package example based on Epstein and Rubinfeld (2004).
+A tariff changes what an importer keeps per unit. A quota limits the
+number of units it can sell. Could the two policies produce the same
+prices? We start with the [tariff guide](Reference.html)'s beer market
+and keep its demand, costs and ownership fixed.
 
-## Fit the constrained scenario
+## Limit sales of the two imported products
 
-`quotaPost = .8` means a ceiling at 80% of the supplied baseline quantity, a
-20% reduction in permitted output. `Inf` means no ceiling. Miller owns two
-products; ownership must describe the whole portfolio.
+As before, we treat the two OTHER categories as imports for illustration.
+Baseline sales total 100 units and buyers choose among the six products.
+The outside share is zero.
 
-```{r quota-scenario}
+```{r baseline}
 library(trade)
-products <- c("BUD", "OLD STYLE", "MILLER", "MILLER-LITE",
-              "OTHER-LITE", "OTHER-REG")
-owner <- c("BUD", "OLD STYLE", "MILLER", "MILLER", "OTHER-LITE", "OTHER-REG")
-price <- c(.0441, .0328, .0409, .0396, .0387, .0497)
-quantities <- c(.066, .172, .253, .187, .099, .223) * 100
-margins <- c(.3830, .5515, .5421, .5557, .4453, .3769)
-quota <- c(Inf, Inf, Inf, Inf, .8, .8)
-tight <- bertrand_quota(prices = price, quantities = quantities,
-  margins = margins, owner = owner, quotaPost = quota, labels = products)
-q_post <- antitrust::calcQuantities(tight, preMerger = FALSE)
-p_post <- antitrust::calcPrices(tight, preMerger = FALSE)
-ceiling <- quota * quantities
-slack <- ceiling - q_post
-tolerance <- 1e-6 * pmax(1, quantities)
-results <- data.frame(product = products, baseline_q = quantities,
-  ceiling = ceiling, post_q = q_post, slack = slack,
-  binding = is.finite(ceiling) & abs(slack) <= tolerance,
-  price_change_pct = 100 * (p_post / price - 1))
-knitr::kable(results, digits = 3)
+b <- antitrust::beer
+imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
+fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre,
+  labels = product, insideSize = 100))
+quota_fit <- as_trade_fit(fit, policy = "quota")
 ```
 
-A finite ceiling binds when the post quantity reaches it within the stated
-numerical tolerance. The slack column is in quantity units; `Inf` indicates an
-unconstrained product. Price changes are percentages relative to supplied
-baseline prices. Inspect the two OTHER products against their ceilings and
-compare their price responses with Miller's two unconstrained products.
+The unchanged-ownership warning is expected here. No firm has merged.
+This route copies the original fit. Calling `bertrand_quota()` directly
+instead fits a capacity model from the observations and can imply a
+different outside share. Changing the calibration as well as the policy
+would make it harder to explain the result.
 
-```{r quota-feasibility, include=FALSE}
-stopifnot(all(slack >= -tolerance), any(results$binding),
-          all(is.finite(q_post)), all(q_post >= 0))
+`quotaPost` is a multiple of each product's baseline quantity. Set
+the two import ceilings to 80% of baseline sales and leave domestic
+producers unconstrained. Solve the unconstrained case too.
+
+```{r limit}
+limits <- ifelse(imports, .8, Inf)
+loose <- simulate(quota_fit, quotaPost = rep(Inf, nrow(b)))
+tight <- simulate(quota_fit, quotaPost = limits)
+q0 <- antitrust::calcQuantities(loose, preMerger = FALSE)
+q1 <- antitrust::calcQuantities(tight, preMerger = FALSE)
+ceiling <- limits * q0
+slack <- ceiling - q1
+tol <- 1e-6 * pmax(1, q0)
+results <- data.frame(product = b$product, before = q0, ceiling, after = q1,
+  at_limit = abs(slack) <= tol, price_pct = 100 * calcPriceDelta(tight))
+knitr::kable(results, digits = 2, row.names = FALSE)
 ```
 
-## What is one more unit of ceiling worth?
+Both ceilings bind. OTHER-LITE sells 7.92 units and OTHER-REG sells 17.84.
+Their prices rise about 13.7% and 10.7%. The 6.44 units displaced from
+imports all go to domestic sellers because total purchases are fixed.
+With an outside option, some buyers could stop buying altogether.
 
-Quantity slack is not the shadow value. The shadow is the firm's marginal profit
-from one additional unit of its own ceiling, holding competitor prices fixed,
-in currency per output unit. It is also different from the full equilibrium
-response to relaxing all ceilings. This route has no public quota-shadow accessor.
+A ceiling above the quantity a seller would choose has no effect.
+A useful check is to inspect feasibility and complementarity. The
+latter checks whether each firm's incentive to expand is consistent
+with its constraint. Only `pass` confirms a check.
 
-For this example only, each constrained OTHER firm owns **one product**, has
-constant marginal cost c, and faces differentiable Logit demand q(p) with
-q'(p)<0. Inverting its own demand while competitor prices stay fixed gives
-
-\[
-\lambda=\frac{d[(p-c)q]}{dq}=p-c+\frac{q}{q'(p)}.
-\]
-
-At a binding upper ceiling this is its local profit value of relaxation. With
-Logit slope alpha and market size M, q'(p)=alpha*q*(1-q/M). The calculation below
-uses the primitive demand and physical cost slots; constrained margin or
-elasticity methods need not report these unrestricted derivatives.
-
-```{r quota-shadow}
-primitive_q <- function(p) {
-  weights <- exp(tight@slopes$meanval +
-                   tight@slopes$alpha * (p - tight@priceOutside))
-  outside <- if (is.na(tight@normIndex)) 1 else 0
-  tight@mktSize * weights / (outside + sum(weights))
-}
-q_primitive <- as.numeric(primitive_q(p_post))
-constrained <- 5:6
-own_derivative <- tight@slopes$alpha * q_primitive *
-  (1 - q_primitive / tight@mktSize)
-shadow <- p_post[constrained] - tight@mcPost[constrained] +
-  q_primitive[constrained] / own_derivative[constrained]
-knitr::kable(data.frame(product = products[constrained],
-  shadow_currency_per_unit = as.numeric(shadow)), digits = 6)
+```{r quota-checks}
+checks <- checkEquilibrium(tight)
+table(checks$check, checks$status)
 ```
 
-Both displayed shadows are positive even though quantity slack is approximately
-zero. They measure local profit per added unit of the respective ceiling, not
-an importing-government receipt. This single-product formula is not a recipe
-for a multi-product constrained portfolio: its other products' profit effects
-and constraint multipliers would also matter.
+## Match the quantities under a tariff
 
-```{r shadow-check, include=FALSE}
-stopifnot(max(abs(q_primitive - q_post)) < 1e-8, all(shadow > 0))
-for (j in constrained) {
-  step <- 1e-7
-  up <- down <- p_post
-  up[j] <- up[j] + step; down[j] <- down[j] - step
-  dq <- (primitive_q(up)[j] - primitive_q(down)[j]) / (2 * step)
-  dprofit <- ((up[j] - tight@mcPost[j]) * primitive_q(up)[j] -
-             (down[j] - tight@mcPost[j]) * primitive_q(down)[j]) / (2 * step)
-  stopifnot(abs(dprofit / dq - shadow[match(j, constrained)]) < 1e-8)
-}
+Return to the original fit. Apply the 25% statutory tariff from the first
+guide. Then set **separate** quotas equal to the resulting import volumes.
+Each policy starts from the same untaxed market.
+
+```{r match}
+duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+                     margin_basis = "net_revenue")
+tau <- .25 / 1.25
+taxed <- simulate(duty, tariffPost = tau * imports)
+under_tax <- tariff_accounts(taxed)
+matched <- ifelse(imports, under_tax$q / q0, Inf)
+limited <- simulate(quota_fit, quotaPost = matched)
+comparison <- data.frame(product = b$product, quota_ratio = matched,
+  tariff_pct = 100 * calcPriceDelta(taxed),
+  quota_pct = 100 * calcPriceDelta(limited))
+knitr::kable(comparison, digits = 2, row.names = FALSE)
 ```
 
-## Compare with a loose ceiling
-
-The next constructor uses exactly the same observations and ownership. Each
-constructor calibrates and solves its own scenario; this comparison does not
-claim to reuse a fitted game without calibration.
-
-```{r loose-quota}
-loose <- bertrand_quota(prices = price, quantities = quantities,
-  margins = margins, owner = owner, quotaPost = rep(Inf, 6), labels = products)
-comparison <- data.frame(product = products,
-  unconstrained_q = antitrust::calcQuantities(loose, preMerger = FALSE),
-  constrained_q = q_post,
-  unconstrained_price = antitrust::calcPrices(loose, preMerger = FALSE),
-  constrained_price = p_post)
-knitr::kable(comparison[5:6, ], digits = 4)
+```{r validate, include=FALSE}
+stopifnot(max(abs(q0 - 100 * b$shares)) < 1e-6,
+  all(slack >= -tol), all(results$at_limit == imports),
+  all(checks$status[checks$check %in% c("capacity", "complementarity")] == "pass"),
+  max(abs(antitrust::calcQuantities(limited, FALSE) - under_tax$q)) < 1e-5,
+  max(abs(comparison$tariff_pct - comparison$quota_pct)) < 1e-4)
 ```
 
-Read a constrained quantity together with its price. An output ceiling can
-raise a seller's price and redirect sales to competitors. Its scarcity rents
-are not automatically importing-government tariff revenue; this calculation
-specifies a quantity constraint, not a quota-license auction or rent allocation.
+The price changes coincide to the displayed precision. Each imported
+product has a separate owner and a binding limit. At the tariff prices
+the untaxed domestic firms already want to sell exactly these quantities.
+This result need not extend to a shared import ceiling or a firm that
+can reallocate sales across several constrained products.
 
-## Scope and numerical interpretation
+## Who gets the scarcity rents?
 
-This public quota constructor supports Logit Bertrand. The quota vector is a
-multiple of baseline **product quantities**, whereas homogeneous Cournot plant
-capacities have a different data layout. `antitrust::calcQuantities()` returns
-market-size-scaled quantity shares, so it avoids manually treating shares as
-units. Calibration and equilibrium approximation can affect reproduction of
-observations; inspect `calcDiagnostics(tight)` before interpreting empirical
-results. The small hidden feasibility check above detects an economically
-material ceiling violation; it is not proof that an equilibrium is globally
-unique.
+The tariff generated `r round(sum(under_tax$government_revenue), 3)` in
+government receipts. The matched quotas give consumers the same prices,
+but the right to sell scarce imports now has value. Free licenses can
+leave that value with license holders. Auctioning licenses could transfer
+some or all of it to government. The quantity constraint alone leaves
+the allocation of rents unspecified.
 
-Do not pass a quota to the fitted tariff wrapper: `TariffGameFit` explicitly
-rejects it. For supported lifecycle routes and exact arguments use
-`?bertrand_quota` and `?as_trade_fit`. The
-[mathematical reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md)
-contains complementarity background. Continue with the
-[tariff accounting guide](Reference.html) ([source](https://github.com/luciu5/trade/blob/master/vignettes/Reference.Rmd)) or
-[quantity-setting policy models](cournot-tariffs.html) ([source](https://github.com/luciu5/trade/blob/master/vignettes/cournot-tariffs.Rmd)).
+For the value of relaxing a binding limit by one unit, see the
+[quota shadow value derivation](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md#the-value-of-relaxing-a-quota).
+For plant capacities see [quantity competition](cournot-tariffs.html).

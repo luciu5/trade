@@ -6,6 +6,7 @@
 \alias{simulate_steps,TariffGameFit-method}
 \alias{validate_counterfactual,TariffGameFit-method}
 \alias{respecify,TariffGameFit-method}
+\alias{calcPriceDelta,TariffGameFit-method}
 \alias{calcPrices,TariffGameFit-method}
 \alias{calcShares,TariffGameFit-method}
 \alias{calcQuantities,TariffGameFit-method}
@@ -16,7 +17,7 @@
 \alias{calcProducerSurplus,TariffGameFit-method}
 \alias{CV,TariffGameFit-method}
 \alias{summary,TariffGameFit-method}
-\title{A fitted tariff reuse wrapper}
+\title{Tariffs on an existing market}
 \description{
 \code{TariffGameFit} preserves a fitted output-market game and records its
 consumer-price tariff fractions, effective costs, recovered physical costs,
@@ -63,6 +64,18 @@ for the sequential extension point.}
 are rejected.}
 }
 \details{
+\code{calcPriceDelta(object)} compares stored consumer prices against
+the current step's baseline. Multiply by 100 for percentage changes.
+Use \code{levels = TRUE} for differences in currency units. Products
+absent at either stage have missing changes. For \code{market = TRUE}
+the price index weights common products by post-policy quantities
+(\code{"paasche"}) or baseline quantities (\code{"laspeyres"}).
+With levels, weights are shares of total quantity at the selected stage.
+\code{party = TRUE} restricts the comparison to products with changed
+common ownership and returns \code{NA} for a pure tariff change.
+See \code{\link{as_trade_fit}} for a worked example.
+
+
 Baseline and post costs must be finite and strictly positive in this initial
 percentage-cost adapter. Zero or negative cost states fail explicitly; retain
 those posterior draw identities when reporting simulation failures.

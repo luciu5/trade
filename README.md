@@ -1,79 +1,79 @@
 # trade
 
-Calibrate tariff/quota models, specify structural parameters, or apply policy
-changes to an existing fitted game through the antitrust structural-fit lifecycle.
-`calibrate()` estimates from observed inputs; `specify()` uses supplied parameters;
-`as_trade_fit()` promotes a compatible fit without recalibration; `simulate()`
-solves a policy scenario. For example, `antitrust::calcMargins(fit)` reads the
-baseline margins of a calibrated trade fit. `supportedModels()` lists implemented model operations.
+How much of a tariff do buyers pay? What happens to domestic rivals?
+Can an import quota produce the same prices? **trade** extends
+[antitrust](https://github.com/luciu5/antitrust) with tariffs, quotas and
+accounts for producer profits and government receipts.
 
 [Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/trade/issues/new?template=bug_report.yml)
 
-Use `checkEquilibrium()` on a fit, a solved policy or a path. Inspect the
-status of each check. Tariff models check retention, and Logit quotas
-check feasibility and complementarity. Only `pass` confirms a check.
-The full option also tests own-profit gradients and curvature for
-supported unconstrained Bertrand models. This requires antitrust 1.0.1.
-
 ## Install
 
-Install the current compatible public stack, including trade's dependencies:
+The [shared installer](https://github.com/luciu5/competitiontoolbox/tree/master/tools)
+installs compatible versions of trade, antitrust and coordination.
 
 ```r
 source("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R")
 install_iovrse(packages = "trade")
 ```
 
-The [installer guide](https://github.com/luciu5/competitiontoolbox/tree/master/tools)
-explains supported options. Ordinary deterministic tariff simulations do not
-require CmdStan, Bayesian fitting, a private repository, or release certification.
+## Start with a market you know
 
-## A tariff on a fitted multi-product game
+Take the beer market from antitrust. Suppose the two OTHER categories
+are imports. We keep the five original owners and impose a 25% tariff
+on the seller's price. That amounts to 20% of the price buyers pay.
 
 ```r
 library(trade)
-
-# Demand and costs are already fitted/specified; promotion does not refit them.
-source_fit <- antitrust::specify(
-  "logit", "bertrand", variant = "standard",
-  prices = c(2, 2.2, 2.4, 2.6), ownerPre = c("A", "A", "B", "C"),
-  insideSize = 100, labels = c("a", "b", "c", "d"),
-  parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2, 1.5))
-)
-policy_fit <- as_trade_fit(source_fit, tariffPre = 0,
-  cost_basis = "effective", margin_basis = "net_revenue")
-# tau is a fraction of consumer price: statutory25% corresponds to tau=.20.
-scenario <- simulate(policy_fit, tariffPost = c(.20, .20, 0, 0))
-checkEquilibrium(scenario, level = "full")
-accounts <- tariff_accounts(scenario)
-accounts[, c("product", "price", "q", "producer_profit", "government_revenue")]
-stopifnot(max(abs(accounts$producer_profit + accounts$government_revenue -
-  (accounts$price - accounts$physical_cost) * accounts$q)) < 1e-8)
-tariff_welfare(scenario)
+b <- antitrust::beer
+imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
+fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+  shares = shares, margins = margins, ownerPre = ownerPre,
+  labels = product, insideSize = 100))
+duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
+                     margin_basis = "net_revenue")
+tau <- .25 / 1.25
+taxed <- simulate(duty, tariffPost = tau * imports)
+round(100 * calcPriceDelta(taxed), 2)
 ```
 
-Tariffs use the fraction of **consumer price**, with `tau=t/(1+t)` for a
-producer-value statutory rate `t`. Physical costs and net seller revenue are
-reported separately. At a nonzero baseline tariff, declare the effective-cost and
-net-revenue margin bases explicitly; attaching a wedge to an incompatible
-likelihood or prior does not repair it. See [fitted-game reuse](doc/tariff_game_reuse.md)
-and `?as_trade_fit` for supported models, baselines and posterior reuse conditions.
+The two import prices rise about 14%, while both Miller prices rise about
+4%. Buyers switch to domestic beers and their producers respond.
+Use `tariff_accounts(taxed)` to see what each seller keeps and
+`tariff_welfare(taxed)` to compare changes in profits, consumer welfare
+and government revenue.
 
-Ordinary supported games can also use sequential ownership, cost, entry and exit
-paths through `counterfactual()` and `add_step()`. Native Stackelberg/core-fringe
-paths require explicit role IDs when ownership changes and do not support entry.
-The registry identifies promotion-only routes; they are not new calibration APIs.
+## Choose a guide
 
-For the interactive horizontal/vertical/tariff/quota interface, install
-`install_iovrse(packages = "competitiontoolbox")` and run
-`competitiontoolbox::ct_shiny()`. The deprecated `trade_shiny()` forwards to that compatible interface and gives
-an installation command when it is missing. Advanced R routes may extend beyond the GUI's supported
-model selection. Start with these task guides (source links remain available until the rendered site is published):
+| Question | Guide | What you will add to an antitrust analysis |
+| --- | --- | --- |
+| [Who pays a tariff?](vignettes/Reference.Rmd) | `Reference` | Compare buyer and seller prices, then tax the fringe of a coordination model. |
+| [When does a quota bind?](vignettes/quotas.Rmd) | `quotas` | Match tariff and quota volumes, then trace the scarcity rents. |
+| [What changes under Cournot?](vignettes/cournot-tariffs.Rmd) | `cournot-tariffs` | Compare pricing and quantity decisions and measure domestic replacement of imports. |
 
-| Question | Guide |
+Use `?trade` for an overview. If the guides are installed, open one with
+`vignette("Reference", package = "trade")`.
+
+## Reuse a fit or start from observations
+
+| Starting point | Next step |
 | --- | --- |
-| What changes under a tariff, and who receives the money? | [Tariff scenario](vignettes/Reference.Rmd) |
-| Does an import quota bind? | [Binding quota](vignettes/quotas.Rmd) |
-| What if firms choose quantities? | [Quantity competition](vignettes/cournot-tariffs.Rmd) |
+| Existing compatible fit, with tariff accounts | Supply the basis arguments above to `as_trade_fit()`. The result is a `TariffGameFit`. |
+| Existing Logit-Bertrand fit, with quotas | Use `as_trade_fit(fit, policy = "quota")`, then supply `quotaPost` to `simulate()`. |
+| Existing ordinary fit, tariff only | `as_trade_fit(fit, tariffPre = 0)` returns a `TradeFit`. Its simulation supports price changes but lacks the separate tariff accounts. |
+| New observations or known parameters | Use `trade::calibrate()` or `trade::specify()`. Check `trade::supportedModels()` for available combinations. |
 
-The longer [mathematical reference](doc/tariff_game_math.md) retains the model background.
+Both fitted routes preserve the original calibration. Apply
+`calcPriceDelta()` to a solved scenario. Use `calcDiagnostics()` to
+assess calibration and inspect the stages and statuses reported by
+`checkEquilibrium()`. Only `pass` confirms a check. For the
+single tariff above, `checkEquilibrium(taxed@model, level = "full")`
+checks both stages of the pricing game. Checking the fit alone covers
+the baseline.
+
+See the [model equations](doc/tariff_game_math.md) and
+[fitted-game guide](doc/tariff_game_reuse.md) for nonzero initial duties,
+ownership changes, entry, exit and reuse of posterior draws.
+For the optional graphical interface, install
+`install_iovrse(packages = "competitiontoolbox")` and run
+`competitiontoolbox::ct_shiny()`.

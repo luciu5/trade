@@ -8,8 +8,8 @@
 #' @param margins A length k vector of product margins. All margins must be in \strong{levels} (not w.r.t to price), or NA.
 #' @param owner Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff OR a k x k matrix of pre-tariff ownership shares.
 #' @param diversions  A k x k matrix of diversion ratios with diagonal elements equal to -1. Default is missing, in which case diversion according to revenue share is assumed.
-#' @param mktElast A negative number equal to the industry pre-merger price elasticity. Default is NA .
-#' @param insideSize An integer equal to total pre-merger units sold.
+#' @param mktElast A negative number equal to the industry baseline price elasticity. Default is NA .
+#' @param insideSize An integer equal to total baseline units sold.
 #' If shares sum to one, this also equals the size of the market.
 #' @param tariffPre  A vector of length k where each element equals the \strong{current} \emph{ad valorem} tariff
 #' (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.
@@ -25,8 +25,7 @@
 #' inside product whose mean valuation will be normalized to 1. Default
 #' is 1, unless \sQuote{shares} sum to less than 1, in which case the default is
 #' NA and an outside good is assumed to exist.
-#' @param priceStart For aids, a vector of length k who elements equal to an initial guess of the proportional change in price caused by the merger.
-#'  The default is to draw k random elements from a [0,1] uniform distribution. For ces and logit, the default is prices.
+#' @param priceStart Initial price guesses for the policy equilibrium. Defaults to the supplied prices.
 #' @param priceOutside price of the outside good. Equals 0 for logit and 1 for ces. Not used for aids.
 #' @param control.slopes A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer (typically the \code{calcSlopes} method).
 #' @param control.equ A list of  \code{\link[BB]{BBsolve}} control parameters passed to the non-linear equation solver (typically the \code{calcPrices} method).
