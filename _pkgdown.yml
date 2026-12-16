@@ -21,6 +21,8 @@ navbar:
         href: https://luciu5.github.io/trade/
       - text: vertical
         href: https://luciu5.github.io/vertical/
+      - text: antitrustBayes
+        href: https://luciu5.github.io/antitrustBayes/
     get_started:
       text: Get started
       href: articles/Reference.html
