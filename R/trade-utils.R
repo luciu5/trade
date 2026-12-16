@@ -49,3 +49,15 @@
 .tariff_mc_delta <- function(tariffPre, tariffPost) {
   (tariffPost - tariffPre)/(1 - tariffPost)
 }
+
+.normalize_tariff_matrix <- function(tariff, dims, name) {
+  if (!is.numeric(tariff) || !is.matrix(tariff) ||
+      !identical(dim(tariff), as.integer(dims)) || any(is.nan(tariff))) {
+    stop("'", name, "' must be a numeric matrix matching the fitted quantities")
+  }
+  tariff[is.na(tariff)] <- 0
+  if (any(!is.finite(tariff)) || any(tariff >= 1)) {
+    stop("'", name, "' must be finite and less than 1")
+  }
+  tariff
+}

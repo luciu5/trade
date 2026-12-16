@@ -15,7 +15,7 @@ The functions listed below are deprecated and will be defunct in
 }
 \section{\code{trade_shiny}}{
 
-For \code{trade_shiny}, use \code{\link[competitiontoolbox]{ct_shiny}}.
+For \code{trade_shiny}, use \code{competitiontoolbox::ct_shiny()}.
 }
 
 \keyword{internal}

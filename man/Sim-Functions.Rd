@@ -31,13 +31,13 @@ values are "moncom" (monopolistic competition), "bertrand" (Nash Bertrand),  "au
 (2nd score auction), or "bargaining".}
 
 \item{demand}{A character string indicating the type of demand system
-to be used in the merger simulation. Supported demand systems are
+to be used in the tariff simulation. Supported demand systems are
 logit (\sQuote{Logit}) or ces (\sQuote{CES}).}
 
 \item{demand.param}{See Below.}
 
 \item{owner}{Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff
-OR a k x k matrix of pre-merger ownership shares.}
+OR a k x k matrix of pre-policy ownership shares.}
 
 \item{tariffPre}{A vector of length k where each element equals the \strong{current} \emph{ad valorem} tariff
 (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.}
@@ -47,7 +47,7 @@ OR a k x k matrix of pre-merger ownership shares.}
 
 \item{subset}{A vector of length k where each element equals TRUE if
 the product indexed by that element should be included in the
-post-merger simulation and FALSE if it should be excluded.Default is a
+post-policy simulation and FALSE if it should be excluded.Default is a
 length k vector of TRUE.}
 
 \item{insideSize}{A length 1 vector equal to total units sold if \sQuote{demand} equals "logit", or total revenues if
@@ -62,11 +62,11 @@ and for \sQuote{CES} and \sQuote{CesNests} is 1.}
 equilibrium price. Default is the \sQuote{prices} vector for all values of
 demand except for \sQuote{AIDS}, which is set equal to a vector of 0s.}
 
-\item{bargpowerPre}{A length k vector of pre-merger bargaining power parameters. Values
+\item{bargpowerPre}{A length k vector of pre-policy bargaining power parameters. Values
 must be between 0 (sellers have the power) and 1 (buyers the power). Ignored if \sQuote{supply} not equal
 to "bargaining".}
 
-\item{bargpowerPost}{A length k vector of post-merger bargaining power parameters. Values
+\item{bargpowerPost}{A length k vector of post-policy bargaining power parameters. Values
 must be between 0 (sellers have the power) and 1 (buyers the power). Default is \sQuote{bargpowerPre}.
 Ignored if \sQuote{supply} not equal to "bargaining".}
 
@@ -90,7 +90,7 @@ Let k denote the number of products produced by all firms below.
 }
 \details{
 Using user-supplied demand parameters,
-\code{sim} simulates the effects of a merger in a market where
+\code{sim} simulates the effects of a tariff in a market where
 firms are playing a differentiated products pricing game.
 
 If \sQuote{demand} equals \sQuote{Logit}  then
@@ -118,8 +118,8 @@ If demand equals \sQuote{CES}  then
 }
 }
 \examples{
-## Calibration and simulation results from a merger between Budweiser and
-## Old Style. Note that the in the following model there is no outside
+## A duty of 10% of buyer price applies to OTHER-LITE and OTHER-REG.
+## Ownership stays fixed. There is no outside
 ## good; BUD's mean value has been normalized to zero.
 
 ## Source: Epstein/Rubenfeld 2004, pg 80
@@ -142,17 +142,16 @@ sim.logit <- sim(price,demand="logit",supply="bertrand", demand.param,
 
 
 print(sim.logit)           # return predicted price change
-summary(sim.logit)         # summarize merger simulation
+summary(sim.logit)         # summarize tariff simulation
 
-elast(sim.logit,TRUE)      # returns premerger elasticities
-elast(sim.logit,FALSE)     # returns postmerger elasticities
+elast(sim.logit,TRUE)      # returns pre-policy elasticities
+elast(sim.logit,FALSE)     # returns post-policy elasticities
 
-diversion(sim.logit,TRUE)  # return premerger diversion ratios
-diversion(sim.logit,FALSE) # return postmerger diversion ratios
+diversion(sim.logit,TRUE)  # return pre-policy diversion ratios
+diversion(sim.logit,FALSE) # return post-policy diversion ratios
 
 
-antitrust::cmcr(sim.logit)            #calculate compensating marginal cost reduction
-antitrust::upp(sim.logit)             #calculate Upwards Pricing Pressure Index
+antitrust::calcPriceDelta(sim.logit)  # proportional changes in buyer prices
 
 CV(sim.logit)                         #calculate representative agent compensating variation
 

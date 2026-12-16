@@ -39,11 +39,11 @@ bertrand_quota(
 
 \item{diversions}{A k x k matrix of diversion ratios with diagonal elements equal to -1. Default is missing, in which case diversion according to revenue share is assumed.}
 
-\item{quotaPre}{A vector of length k where each element equals the \strong{current}  quota (expressed as a proportion of pre-merger quantities)
+\item{quotaPre}{A vector of length k where each element equals the \strong{current}  quota (expressed as a proportion of reference quantities)
 imposed on each product. Default is Inf, which assumes no quota.}
 
 \item{quotaPost}{A vector of length k where each element equals the \strong{new}  quota
-(expressed as a proportion of pre-merger quantities) imposed on each product. Default is Inf, which assumes no quota.}
+(expressed as a proportion of reference quantities) imposed on each product. Default is Inf, which assumes no quota.}
 
 \item{priceOutside}{price of the outside good. Equals 0 for logit.}
 

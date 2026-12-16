@@ -35,12 +35,12 @@ cournot_tariff(
 \item{quantities}{An n x k matrix of product quantities. All quantities must either be positive, or if the product is
 not produced by a plant, NA}
 
-\item{margins}{An n x k matrix of product margins. All margins must be either be between 0 and 1, or NA.}
+\item{margins}{An n x k matrix of product margins. Use one minus marginal cost divided by the price net of duty, or NA.}
 
 \item{demand}{A length k character vector equal to "linear" if a product's demand curve is assumed to be linear or "log"
 if a product's demand curve is assumed to be log-linear.}
 
-\item{cost}{A length k character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
+\item{cost}{A length n character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
 "constant" if a plant's marginal curve is assumed to be constant. Returns an error if a multi-plant firm with constant
  marginal costs does not have capacity constraints.}
 
@@ -51,16 +51,16 @@ on each product. Default is 0, which assumes no tariff.}
 on each product. Default is 0, which assumes no tariff.}
 
 \item{mcfunPre}{a length n list of functions that calculate a plant's  marginal cost under the current tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty, calibrate costs using the specified cost schedules.}
 
 \item{mcfunPost}{a length n list of functions that calculate a plant's marginal cost under the new tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty, reuse the pre-policy marginal cost functions.}
 
 \item{vcfunPre}{a length n list of functions that calculate a plant's  variable cost under the current tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty, use the calibrated variable cost functions when available.}
 
 \item{vcfunPost}{a length n list of functions that calculate a plant's variable cost under the new tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty, reuse the pre-policy variable cost functions.}
 
 \item{capacitiesPre}{A length n numeric vector of plant capacities under the current tariff regime. Default is Inf.}
 
@@ -74,7 +74,7 @@ If empty (the default), assumes quadratic costs.}
 
 \item{mktElast}{A length k vector of product elasticities. Default is a length k vector of NAs}
 
-\item{quantityStart}{A length k vector of quantities used as the initial guess in the nonlinear equation solver. Default is 'quantities'.}
+\item{quantityStart}{A length n times k vector of quantities used as the initial guess in the nonlinear equation solver. Default is 'quantities'.}
 
 \item{control.slopes}{A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer
 (typically the \code{calcSlopes} method).}
@@ -82,12 +82,12 @@ If empty (the default), assumes quadratic costs.}
 \item{control.equ}{A list of  \code{\link[BB]{BBsolve}} control parameters passed to the non-linear equation solver
 (typically the \code{calcPrices} method).}
 
-\item{labels}{A k-length vector of labels.}
+\item{labels}{A list of plant labels and product labels, in that order.}
 
 \item{...}{Additional options to feed to the \code{\link[BB]{BBsolve}} optimizer used to solve for equilibrium quantities.}
 }
 \value{
-\code{cournot_tariff} returns an instance of \link[antitrust]{Cournot-class} from package \pkg{antitrust}, depending upon the value of the ``demand'' argument.
+\code{cournot_tariff} returns an instance of \code{TariffCournot}.
 }
 \description{
 Simulate the effect of tariffs when firms play a cournot quantity setting game and consumer demand is either linear or log-linear

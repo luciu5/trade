@@ -217,7 +217,12 @@ test_that("Cournot tariff example constructs with plant-level ownership", {
   )
 
   expect_s4_class(result, "TariffCournot")
-  expect_equal(dim(result@quantityPost), c(n, 1))
+  # The tariff leaves the physical cost schedules unchanged.
+  retained <- 1 - tariffPost
+  weights <- retained / (1 / cap - retained * slope)
+  price_post <- intercept / (1 - slope * sum(weights))
+  expect_equal(as.numeric(result@quantityPost), price_post * weights, tolerance = 1e-5)
+  expect_equal(as.numeric(result@pricePost), price_post, tolerance = 1e-5)
   expect_error(
     cournot_tariff(
       prices = price_pre,

@@ -3,7 +3,7 @@
 #' Simulate the effect of tariffs when firms play a Bertrand pricing game and consumer demand is either Logit, CES, or AIDS
 #'
 #' @param demand A character vector indicating which demand system to use. Currently allows logit (default), ces, or aids.
-#' @param prices  A length k vector product prices. Default is missing, in which case demand intercepts are not calibrated.
+#' @param prices  A length k vector of product prices. Supply observed prices to calibrate demand intercepts.
 #' @param quantities A length k vector of product quantities.
 #' @param margins A length k vector of product margins. All margins must be either be between 0 and 1, or NA.
 #' @param owner Required. EITHER a vector of length k whose values indicate which firm produced a product before the tariff OR a k x k matrix of pre-tariff ownership shares.

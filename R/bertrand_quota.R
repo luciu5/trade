@@ -9,10 +9,10 @@
 #' @param owner Required. EITHER a vector of length k whose values indicate which firm produced a product before the quota OR a k x k matrix of pre-quota ownership shares.
 #' @param diversions  A k x k matrix of diversion ratios with diagonal elements equal to -1. Default is missing, in which case diversion according to revenue share is assumed.
 #' @param mktElast A negative number equal to the industry pre-merger price elasticity. Default is NA .
-#' @param quotaPre  A vector of length k where each element equals the \strong{current}  quota (expressed as a proportion of pre-merger quantities)
+#' @param quotaPre  A vector of length k where each element equals the \strong{current}  quota (expressed as a proportion of reference quantities)
 #'                  imposed on each product. Default is Inf, which assumes no quota.
 #' @param quotaPost  A vector of length k where each element equals the \strong{new}  quota
-#' (expressed as a proportion of pre-merger quantities) imposed on each product. Default is Inf, which assumes no quota.
+#' (expressed as a proportion of reference quantities) imposed on each product. Default is Inf, which assumes no quota.
 #' @param parmStart A vector of starting values for demand calibration.
 #' @param priceStart A vector of length k whose elements equal initial guesses for prices.
 #' @param priceOutside price of the outside good. Equals 0 for logit.

@@ -1,12 +1,12 @@
 #'@title S4 classes to model quotas
-#'@description Extend classes from the \pkg{antitrust} package to accomodate quotas.
+#'@description Extend classes from the \pkg{antitrust} package to accommodate quotas.
 #'@slot quotaPre For QuotaCournot, a matrix containing  \strong{current} plant-level (rows) AND product-level (columns) quotas.
-#'Default is a matrix of 0s.  For all other classes,  a vector containing \strong{current} product-level  quotas.
-#'Quotas are expressed as a proportion of pre-merger output.
+#'Inf means no quota.  For all other classes,  a vector containing \strong{current} product-level  quotas.
+#'Quotas are expressed as a proportion of reference output.
 #'Default is a vector of Infs.
 #'@slot quotaPost a For QuotaCournot, a matrix containing  \strong{new} plant-level (rows) AND product-level (columns) quotas.
 #'Default is a matrix of Infs.  For all other classes,   a vector containing \strong{new} product-level  quotas.
-#'quotas are expressed as a proportion of pre-merger output.
+#'quotas are expressed as a proportion of reference output.
 #'Default is a vector of Infss.
 #'@name Quota-classes
 

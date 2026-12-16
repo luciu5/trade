@@ -27,7 +27,7 @@ bertrand_tariff(
 \arguments{
 \item{demand}{A character vector indicating which demand system to use. Currently allows logit (default), ces, or aids.}
 
-\item{prices}{A length k vector product prices. Default is missing, in which case demand intercepts are not calibrated.}
+\item{prices}{A length k vector of product prices. Supply observed prices to calibrate demand intercepts.}
 
 \item{quantities}{A length k vector of product quantities.}
 

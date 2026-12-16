@@ -6,10 +6,10 @@
 #' @param prices  A length k vector product prices.
 #' @param quantities An n x k matrix of product quantities. All quantities must either be positive, or if the product is
 #' not produced by a plant, NA
-#' @param margins An n x k matrix of product margins. All margins must be either be between 0 and 1, or NA.
+#' @param margins An n x k matrix of product margins. Use one minus marginal cost divided by the price net of duty, or NA.
 #' @param demand A length k character vector equal to "linear" if a product's demand curve is assumed to be linear or "log"
 #' if a product's demand curve is assumed to be log-linear.
-#' @param cost A length k character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
+#' @param cost A length n character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
 #'  "constant" if a plant's marginal curve is assumed to be constant. Returns an error if a multi-plant firm with constant
 #'   marginal costs does not have capacity constraints.
 #' @param owner Required. EITHER a vector of length n whose values indicate which plants are commonly owned OR an n x n matrix of ownership shares.
@@ -19,23 +19,23 @@
 #' @param tariffPost  An n x k matrix  where each element equals the \strong{new}  \emph{ad valorem} tariff (expressed as a proportion of consumer price) imposed
 #'  on each product. Default is 0, which assumes no tariff.
 #'@param mcfunPre a length n list of functions that calculate a plant's  marginal cost under the current tariff structure.
-#'If empty (the default), assumes quadratic costs.
+#'If empty, calibrate costs using the specified cost schedules.
 #'@param mcfunPost a length n list of functions that calculate a plant's marginal cost under the new tariff structure.
-#'If empty (the default), assumes quadratic costs.
+#'If empty, reuse the pre-policy marginal cost functions.
 #'@param vcfunPre a length n list of functions that calculate a plant's  variable cost under the current tariff structure.
-#'If empty (the default), assumes quadratic costs.
+#'If empty, use the calibrated variable cost functions when available.
 #'@param vcfunPost a length n list of functions that calculate a plant's variable cost under the new tariff structure.
-#'If empty (the default), assumes quadratic costs.
+#'If empty, reuse the pre-policy variable cost functions.
 #'@param capacitiesPre A length n numeric vector of plant capacities under the current tariff regime. Default is Inf.
 #'@param capacitiesPost A length n numeric vector of plant capacities under the new tariff regime. Default is Inf.
 #'@param productsPre An n x k matrix that equals TRUE if under the current tariff regime, a plant produces a product. Default is TRUE if 'quantities' is not NA.
 #'@param productsPost An n x k matrix that equals TRUE if under the new tariff regime, a plant produces a product. Default equals 'productsPre'.
-#'@param quantityStart A length k vector of quantities used as the initial guess in the nonlinear equation solver. Default is 'quantities'.
+#'@param quantityStart A length n times k vector of quantities used as the initial guess in the nonlinear equation solver. Default is 'quantities'.
 #'@param control.slopes A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer
 #'  (typically the \code{calcSlopes} method).
 #' @param control.equ A list of  \code{\link[BB]{BBsolve}} control parameters passed to the non-linear equation solver
 #'  (typically the \code{calcPrices} method).
-#' @param labels A k-length vector of labels.
+#' @param labels A list of plant labels and product labels, in that order.
 #' @param ... Additional options to feed to the \code{\link[BB]{BBsolve}} optimizer used to solve for equilibrium quantities.
 #'
 #' @details
@@ -48,7 +48,7 @@
 #'
 #'
 #'
-#'@return \code{cournot_tariff} returns an instance of \link[antitrust]{Cournot-class} from package \pkg{antitrust}, depending upon the value of the ``demand'' argument.
+#'@return \code{cournot_tariff} returns an instance of \code{TariffCournot}.
 #'@references Simon P. Anderson, Andre de Palma, Brent Kreider,
 #'The efficiency of indirect taxes under imperfect competition,
 #'Journal of Public Economics,
@@ -115,12 +115,15 @@ cournot_tariff <- function(
   labels,
   ...){
 
-  shares <- as.vector(quantities/sum(quantities))
+  if (!is.matrix(quantities) || length(mktElast) != ncol(quantities) ||
+      length(demand) != ncol(quantities) || !all(demand %in% c("linear", "log")) ||
+      length(cost) != nrow(quantities) || !all(cost %in% c("linear", "constant"))) {
+    stop("Supply demand and mktElast per product, and linear or constant cost per plant")
+  }
+  shares <- as.vector(quantities / sum(quantities, na.rm = TRUE))
 
-  nprods <- length(prices)
-
-  tariffPre[is.na(tariffPre)] <- 0
-  tariffPost[is.na(tariffPost)] <- 0
+  tariffPre <- .normalize_tariff_matrix(tariffPre, dim(quantities), "tariffPre")
+  tariffPost <- .normalize_tariff_matrix(tariffPost, dim(quantities), "tariffPost")
 
   mcDelta <- rep(0, nrow(quantities))
 
@@ -157,6 +160,8 @@ cournot_tariff <- function(
     result@control.slopes <- control.slopes
   }
 
+
+  if (!missing(control.equ)) result@control.equ <- control.equ
 
   ## Convert ownership vectors to ownership matrices
   result@ownerPre  <- ownerToMatrix(result,TRUE)

@@ -2,14 +2,13 @@
 % Please edit documentation in R/trade_shiny.R
 \name{trade_shiny-deprecated}
 \alias{trade_shiny-deprecated}
-\title{A Shiny Interface to the trade Package}
+\title{Retired Shiny launcher}
 \description{
-Launch a shiny interface to simulate the effects of tariffs
+This function issues a deprecation warning and returns invisibly.
 }
 \details{
-\code{trade_shiny} launches a shiny interface for the \code{trade} package. The shiny interface provides users with the
-ability to calibrate model parameters and simulate tariff effects using many of the supply and demand models
- included in the \code{trade} package.
+Install the separate competitiontoolbox package and call
+\code{competitiontoolbox::ct_shiny()} to launch the interface.
 }
 \seealso{
 \code{\link{trade-deprecated}}

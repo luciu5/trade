@@ -1,7 +1,7 @@
 #'@title S4 classes to model tariffs
 #'@import antitrust
 #'@import methods
-#'@import stats
+#'@import stats except = simulate
 #'@description Extend classes from the \pkg{antitrust} package to accomodate tariffs.
 #'@slot tariffPre For TariffCournot, a matrix containing  \strong{current} plant-level (rows) AND product-level (columns) tariffs.
 #'Default is a matrix of 0s.  For all other classes,  a vector containg \strong{current} product-level  tariffs.

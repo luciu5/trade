@@ -65,6 +65,12 @@ Default is FALSE}
 
 \item{digits}{Number of digits to report. Default is 2.}
 }
+\details{
+For Cournot, the industry price change uses post-policy quantities as weights.
+Market totals count each plant once. A plant is classified as foreign if any
+of its products faces a positive duty in either period. In the detailed table
+the asterisk marks exposure of the individual plant-product pair.
+}
 \value{
 Prints either market or product/plant-level summary and invisibly returns a data frame containing the same information.
 }

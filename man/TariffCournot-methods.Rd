@@ -2,10 +2,13 @@
 % Please edit documentation in R/TariffCournot-methods.R
 \name{TariffCournot-methods}
 \alias{TariffCournot-methods}
+\alias{calcMC,TariffCournot-method}
 \alias{calcSlopes,TariffCournot-method}
 \alias{calcQuantities,TariffCournot-method}
 \title{Additional methods for TariffCournot Class}
 \usage{
+\S4method{calcMC}{TariffCournot}(object, preMerger = TRUE)
+
 \S4method{calcSlopes}{TariffCournot}(object)
 
 \S4method{calcQuantities}{TariffCournot}(object, preMerger = TRUE, market = FALSE)
@@ -20,9 +23,10 @@ tariffs under the new tariff regime. Default is TRUE.}
 plant-specific results.}
 }
 \value{
-\code{calcSlopes} return a TariffCournot object containing estimated slopes. \code{CalcQuantities} returns
-a matrix of equilbrium quantities under either the current or new tariff.
+\code{calcMC} returns physical marginal costs by plant.
+\code{calcSlopes} returns a calibrated object. \code{calcQuantities}
+returns plant quantities by product or total output if \code{market = TRUE}.
 }
 \description{
-Producer Surplus methods for the \code{TariffBertrand} and \code{TariffCournot} classes
+Calibrate inverse demand and compute plant output and marginal costs under tariffs.
 }

@@ -1,15 +1,19 @@
-## Submission Summary (v0.8.6)
-This is a patch release updating documentation anchors for R-devel compatibility (`\code{\link[stats]{optim}}`, `\code{\link[antitrust]{HypoMonTest}}`) and updating submission metadata for alignment with antitrust 0.99.33.
+## trade 0.8.7
 
-## Test Environments
-* Local Ubuntu 22.04.5 LTS, R 4.6.1
-* Local R-devel (`R Under development (unstable) 2026-06-06 r90114`)
+This maintenance update from 0.8.6 corrects Cournot calibration,
+plant-level tariff accounting, capacity constraints and multiproduct
+summaries. The solver uses BB directly. The retired launcher has no
+dependency on the archived GUI and the stats import excludes simulate.
 
-## R CMD check Results
-There were 0 ERRORS and 0 WARNINGS.
+In addition to the legacy stack, R CMD check passed with published
+antitrust 0.99.33 and development antitrust 1.0.1 in separate libraries.
+The reference manual runs both Logit Cournot examples during knitting.
 
-There was 1 NOTE:
-* Standard local environment note regarding missing system 'tidy' utility.
+## Verification on 2026-12-16
 
-## Downstream Dependencies
-None affected.
+R-devel r91103, Debian 13, x86_64. R CMD check --as-cran with online
+incoming checks enabled. No errors, warnings or notes. The reference manual was rebuilt from its R Markdown source.
+
+Tested archive SHA-256
+
+`2dcf18c93a5bd85baec09727aae4400339b7eaf43818216f5be5cabac829af49`
