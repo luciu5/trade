@@ -50,6 +50,11 @@
 #' @return \code{bargaining_tariff} returns an instance of class \code{\linkS4class{TariffBargainingLogit}} or \code{\linkS4class{TariffBargainingCES}}
 #' @references Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,
 #' Journal of Public Economics, Volume 81, Issue 2, 2001, Pages 173-192.
+#' @examples
+#' result <- bargaining_tariff("logit", prices = c(2, 2.2, 2.4),
+#'   shares = c(.30, .25, .20), margins = c(.22, .20, .18),
+#'   owner = c("A", "B", "C"), insideSize = 75, tariffPost = c(.10, 0, 0))
+#' 100 * calcPriceDelta(result)
 #' @export
 
 bargaining_tariff <- function(

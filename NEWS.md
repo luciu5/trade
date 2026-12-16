@@ -10,7 +10,18 @@
 
 - Add a self-contained tariff accounting example and the shared compatible-cohort installer.
 - Forward the deprecated trade_shiny() launcher to the optional compatible competitiontoolbox interface, with actionable installation help when unavailable.
-
 - Separate fitted structural markets from tariff, quota and ownership counterfactuals.
 - Represent tariff revenue retention separately from physical costs and correct imported/domestic summary classification.
 - Reuse public coordination multipliers for Stackelberg synthetic markets.
+
+# trade 0.8.9.9001
+
+- Admit only standard output Logit `auction2nd` to the explicit
+  `TariffGameFit` effective-cost/net-revenue contract.
+- Translate proportional effective tariff changes to additive `kappa` shocks
+  only for `Auction2ndLogit`; retain the existing proportional convention for
+  Bertrand, Cournot, and MonCom.
+- Correct the legacy `Tariff2ndLogit` recalc ordering so the converted level
+  cost shock is stored before `mcPost` and post-price calculation.
+- Retain physical-cost, quantity, margin, and public auction-CV accounting;
+  no auction FOC is copied into mergerBayes.

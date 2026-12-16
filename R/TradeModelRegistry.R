@@ -22,6 +22,10 @@
 #'   a \code{promote} capability and a \code{promotion_handler} for baseline
 #'   policy state. Promotion additionally requires an exact matching model
 #'   specification in the antitrust registry.
+#' @examples
+#' models <- supportedModels()
+#' subset(models, policy == "tariff" & conduct == "cournot",
+#'   select = c(demand, conduct, variant))
 #' @name trade-model-registry
 NULL
 

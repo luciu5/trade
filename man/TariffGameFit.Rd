@@ -109,3 +109,13 @@ return values for that stored game.
 }
 \seealso{\code{\link{as_trade_fit}}, \code{\link{tariff_accounts}},
 \code{\link{tariff_welfare}}}
+\examples{
+source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
+  ownerPre = c("A", "B", "C"), insideSize = 100,
+  parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
+fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
+proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
+proposal <- add_step(proposal, costs = c(Prod1 = -.05), label = "Lower cost")
+path <- simulate(fit, proposal)
+calcPrices(result_at(path, "Lower cost"), preMerger = FALSE)
+}

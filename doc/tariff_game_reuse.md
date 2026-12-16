@@ -110,7 +110,7 @@ source_fit <- antitrust::specify(
 )
 policy_fit <- as_trade_fit(source_fit, tariffPre = 0,
   cost_basis = "effective", margin_basis = "net_revenue")
-# tau is a fraction of consumer price: statutory25% corresponds to tau=.20.
+# tau is a fraction of consumer price: statutory 25% corresponds to tau=.20.
 scenario <- simulate(policy_fit, tariffPost = c(.20, .20, 0, 0))
 accounts <- tariff_accounts(scenario)
 accounts[, c("product", "price", "q", "producer_profit", "government_revenue")]

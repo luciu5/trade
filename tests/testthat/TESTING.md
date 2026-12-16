@@ -22,8 +22,10 @@ failures faster to detect. `testthat` skips tiered blocks before constructing
 fixtures or solving.
 
 The workflow records the selected tiers and resolved Git SHAs for antitrust,
-coordination, and trade in its job summary and source-provenance artifact. The
-coordination default is a development bootstrap from `main`, not release
-certification. After the coordinated changes are committed, use the full
-updated coordination SHA in `coordination_ref` for a reproducible certification
-run.
+coordination, and trade in its job summary and source-provenance artifact.
+
+For manual release certification, set `release_certification` to `true`.
+Copy the full commit SHAs from `ci/release-dependencies.json` into `antitrust_release_sha`
+and `coordination_release_sha`. The workflow checks both against the
+manifest and the package's `DESCRIPTION` Remotes. The `antitrust_ref` and
+`coordination_ref` inputs apply only to development runs.

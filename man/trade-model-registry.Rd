@@ -41,3 +41,8 @@ mechanically combine arbitrary demand and conduct modules. Its entries
 point to the legacy trade constructors whose calibration and equilibrium
 equations remain authoritative.
 }
+\examples{
+models <- supportedModels()
+subset(models, policy == "tariff" & conduct == "cournot",
+  select = c(demand, conduct, variant))
+}

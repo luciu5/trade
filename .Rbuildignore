@@ -5,6 +5,8 @@
 ^\.Rhistory$
 ^\.Rproj\.user$
 ^.*\.Rproj$
+^AGENTS\.md$
+^_pkgdown\.yml$
 ^cran-comments\.md$
 ^CRAN-RELEASE$
 ^vignettes/.*[.]html$
@@ -13,3 +15,6 @@
 ^antitrust$
 ^artifacts$
 ^\.scratch$
+^ci$
+^doc$
+^docs$

@@ -21,7 +21,7 @@ counterfactual(
 )
 }
 \arguments{
-\item{ownership}{For a `TariffGameFit`, a full vector of firm IDs or a
+\item{ownership}{For a \code{TariffGameFit}, a full vector of firm IDs or a
 named update for selected active products. Legacy trade fits do not
 support ownership changes.}
 
@@ -42,33 +42,41 @@ support ownership changes.}
 \item{products}{Product-structure changes, unsupported unless registered.}
 
 \item{quality}{A named numeric vector of proportional attractiveness
-changes keyed by product label. Logit adds `log1p(quality)` to the
-utility; CES multiplies its positive mean-value weight by `1 + quality`.
+changes keyed by product label. Logit adds \code{log1p(quality)} to the
+utility; CES multiplies its positive mean-value weight by \code{1 + quality}.
 Verified for every registered trade model whose legacy class wraps a
 Logit/CES-family
-  antitrust demand system (moncom, tariff Bertrand/Cournot, second-score
-  auction, bargaining, and LogitCap-descended quota); unsupported for
-  AIDS and linear/loglin Cournot tariff models, which have no `meanval`.}
+antitrust demand system (moncom, tariff Bertrand/Cournot, second-score
+auction, bargaining, and LogitCap-descended quota); unsupported for
+AIDS and linear/loglin Cournot tariff models, which have no \code{meanval}.}
 
 \item{entry}{An entrant specification. Entry is available through the
-explicit `TariffGameFit` route for its implemented ordinary output models;
-historical `TradeFit`, quota, and native coordination entry remain
-unsupported. Entrant extra `tariff` overrides the fit's `entrant_tariff`
-default, and a simultaneous `tariff` field overrides both.}
+explicit \code{TariffGameFit} route for its implemented ordinary output models;
+historical \code{TradeFit}, quota, and native coordination entry remain
+unsupported. Entrant extra \code{tariff} overrides the fit's \code{entrant_tariff}
+default, and a simultaneous \code{tariff} field overrides both.}
 
 \item{core}{Core-firm IDs for native CoreFringe tariff games.}
 
-\item{...}{Optional `label` for display and lookup by `result_at()`,
+\item{...}{Optional \code{label} for display and lookup by \code{result_at()},
 passed to antitrust. Model specification fields are rejected.}
 }
 \value{
-A `Counterfactual` object with exactly one `CounterfactualStep`.
+A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.
 }
 \description{
-`counterfactual()` stores only supplied changes to the economic
-environment, bundled as the single `CounterfactualStep` of a
-`Counterfactual`. Demand, conduct, and model variants are deliberately
-not counterfactual fields; use `update()` or `respecify()` for those
-changes. Use `add_step()` to append further, sequential steps, including
+\code{counterfactual()} stores only supplied changes to the economic
+environment, bundled as the single \code{CounterfactualStep} of a
+\code{Counterfactual}. Demand, conduct, and model variants are deliberately
+not counterfactual fields; use \code{update()} or \code{respecify()} for those
+changes. Use \code{add_step()} to append further, sequential steps, including
 steps from a previously constructed proposal.
+}
+\examples{
+source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
+  ownerPre = c("A", "B", "C"), insideSize = 100,
+  parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
+fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
+proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
+calcPrices(simulate(fit, proposal), preMerger = FALSE)
 }

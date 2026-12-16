@@ -650,7 +650,8 @@ setMethod("simulate_steps", "TradeFit", function(object, last_result, steps, ...
 #' Recalibrate a fitted trade model
 #'
 #' `update()` rebuilds the stored baseline call and invokes `calibrate()`
-#' again. Post-policy arguments remain simulation-only.
+#' again. A fit created with `specify()` has no calibration call to update.
+#' Supply post-policy arguments to `simulate()`.
 #'
 #' @param object A `TradeFit` returned by `calibrate()`.
 #' @param ... Baseline data, model-specification arguments, or model-specific
@@ -658,7 +659,14 @@ setMethod("simulate_steps", "TradeFit", function(object, last_result, steps, ...
 #' @param evaluate If `FALSE`, return the reconstructed calibration call.
 #' @return A newly calibrated `TradeFit`, or a call when `evaluate` is
 #'   `FALSE`.
-#' @rdname trade-architecture
+#' @seealso [`calibrate()`], [`respecify()`]
+#' @rdname update
+#' @md
+#' @examples
+#' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.4),
+#'   quantities = c(30, 25, 20), margins = c(.30, .26, .23), owner = c("A", "B", "C"))
+#' revised <- update(fit, margins = c(.27, .234, .207))
+#' rbind(original = calcMC(fit), revised = calcMC(revised))
 #' @export
 #' @exportS3Method stats::update TradeFit
 update.TradeFit <- function(object, ..., evaluate = TRUE) {
@@ -818,7 +826,17 @@ update.TradeFit <- function(object, ..., evaluate = TRUE) {
 #'   `bargpowerPre` when the target conduct is bargaining.
 #' @return A newly constructed `TradeFit` under the target specification.
 #' @seealso [`specify()`], [`update.TradeFit()`]
-#' @rdname trade-architecture
+#' @name respecify
+#' @aliases respecify,TradeFit-method
+#' @rdname respecify
+#' @md
+#' @examples
+#' fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.4),
+#'   quantities = c(30, 25, 20), margins = c(.30, .26, .23), owner = c("A", "B", "C"))
+#' # Logit reuses the fitted demand parameters. The warning about ignored
+#' # shares is expected because only BLP needs them for the contraction mapping.
+#' moncom <- respecify(fit, conduct = "moncom")
+#' rbind(bertrand = calcMC(fit), moncom = calcMC(moncom))
 #' @export
 setMethod("respecify", "TradeFit", function(object, demand = NULL,
                                             conduct = NULL, variant = NULL,

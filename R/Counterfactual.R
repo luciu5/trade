@@ -43,6 +43,14 @@
 #' @param ... Optional `label` for display and lookup by `result_at()`,
 #'   passed to antitrust. Model specification fields are rejected.
 #' @return A `Counterfactual` object with exactly one `CounterfactualStep`.
+#' @md
+#' @examples
+#' source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
+#'   ownerPre = c("A", "B", "C"), insideSize = 100,
+#'   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
+#' fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
+#' proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
+#' calcPrices(simulate(fit, proposal), preMerger = FALSE)
 #' @export
 counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
                            capacity = NULL, tariff = NULL, quota = NULL,
@@ -70,6 +78,16 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
 #'
 #' @param ... `Counterfactual` objects, each with exactly one step.
 #' @return A one-step `Counterfactual`.
+#' @md
+#' @examples
+#' source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
+#'   ownerPre = c("A", "B", "C"), insideSize = 100,
+#'   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
+#' fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
+#' tariff <- counterfactual(tariff = c(.20, 0, 0))
+#' efficiency <- counterfactual(costs = c(Prod1 = -.05))
+#' result <- simulate(fit, combine_counterfactuals(tariff, efficiency))
+#' tariff_accounts(result)[, c("product", "tau", "physical_cost")]
 #' @export
 combine_counterfactuals <- function(...) {
     antitrust::combine_counterfactuals(...)

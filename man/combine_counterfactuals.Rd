@@ -7,16 +7,26 @@
 combine_counterfactuals(...)
 }
 \arguments{
-\item{...}{`Counterfactual` objects, each with exactly one step.}
+\item{...}{\code{Counterfactual} objects, each with exactly one step.}
 }
 \value{
-A one-step `Counterfactual`.
+A one-step \code{Counterfactual}.
 }
 \description{
-`combine_counterfactuals()` merges the single steps of several one-step
-`Counterfactual` objects into one simultaneous `CounterfactualStep`,
+\code{combine_counterfactuals()} merges the single steps of several one-step
+\code{Counterfactual} objects into one simultaneous \code{CounterfactualStep},
 erroring if any field is supplied with conflicting values. Combining
-multi-step `Counterfactual` objects is ambiguous and is rejected
-explicitly; use `add_step()` to sequence changes instead. Supplied step
+multi-step \code{Counterfactual} objects is ambiguous and is rejected
+explicitly; use \code{add_step()} to sequence changes instead. Supplied step
 labels are combined by antitrust.
+}
+\examples{
+source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
+  ownerPre = c("A", "B", "C"), insideSize = 100,
+  parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
+fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
+tariff <- counterfactual(tariff = c(.20, 0, 0))
+efficiency <- counterfactual(costs = c(Prod1 = -.05))
+result <- simulate(fit, combine_counterfactuals(tariff, efficiency))
+tariff_accounts(result)[, c("product", "tau", "physical_cost")]
 }

@@ -42,9 +42,8 @@ on:
 
 # Development runs use the moving development refs and record their resolved
 # SHAs. Automatic release-branch, master-push, master-targeted PR, and scheduled
-# runs use exact upstream SHAs from this source's DESCRIPTION
-# Remotes. Manual release certification accepts only explicit full commit SHAs
-# for both dependencies.
+# runs use ci/release-dependencies.json. Manual release certification requires
+# explicit full SHAs matching both pins and the package's DESCRIPTION Remotes.
 
 jobs:
   check:
@@ -72,31 +71,8 @@ jobs:
           github.event_name == 'schedule' ||
           (github.event_name == 'push' && (startsWith(github.ref_name, 'release/') || github.ref_name == 'master')) ||
           (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/') || github.base_ref == 'master'))
-        shell: Rscript {0}
-        run: |
-          desc <- read.dcf("DESCRIPTION")[1L, ]
-          entries <- trimws(strsplit(desc[["Remotes"]], ",", fixed = TRUE)[[1L]])
-          parsed <- lapply(entries, function(entry) {
-            match <- regexec("^luciu5/([^/@]+)@([[:xdigit:]]{40})$", entry, perl = TRUE)
-            parts <- regmatches(entry, match)[[1L]]
-            if (length(parts) != 3L) stop("Malformed or mutable DESCRIPTION Remote: ", entry)
-            c(package = parts[2L], sha = tolower(parts[3L]))
-          })
-          package_names <- vapply(parsed, `[[`, character(1), "package")
-          if (anyDuplicated(package_names) || !setequal(package_names, c("antitrust", "coordination"))) {
-            stop("Release branch Remotes must pin exactly antitrust and coordination")
-          }
-          pins <- setNames(vapply(parsed, `[[`, character(1), "sha"), package_names)
-          env_lines <- c(
-            paste0("ANTITRUST_REQUESTED_REF=", pins[["antitrust"]]),
-            paste0("COORDINATION_REQUESTED_REF=", pins[["coordination"]])
-          )
-          output_lines <- c(
-            paste0("antitrust=", pins[["antitrust"]]),
-            paste0("coordination=", pins[["coordination"]])
-          )
-          write(env_lines, Sys.getenv("GITHUB_ENV"), append = TRUE)
-          write(output_lines, Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
+        shell: bash
+        run: python3 ci/release_pins.py resolve
 
       - name: Validate dependency refs for release certification
         shell: bash
@@ -120,6 +96,7 @@ jobs:
                 exit 1
               fi
             done
+            python3 ci/release_pins.py verify
           fi
 
       - name: Check out antitrust dependency
@@ -189,7 +166,7 @@ jobs:
           packages: any::testthat, any::pkgload, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, any::ggplot2, any::knitr, any::bookdown, any::rmarkdown
           dependencies: '"hard"'
           install-pandoc: false
-      - name: Verify DESCRIPTION Remotes for release certification
+      - name: Check that installation Remotes match the QA pins
         if: env.RELEASE_CERTIFICATION == 'true' || env.AUTOMATIC_RELEASE_PINS == 'true'
         shell: Rscript {0}
         run: |
@@ -216,7 +193,7 @@ jobs:
         run: |
           Rscript -e 'required <- c("stackelberg_logit_h", "stackelberg_ces_multipliers"); missing <- setdiff(required, getNamespaceExports("coordination")); if (length(missing)) stop(sprintf("coordination ref %s does not export %s; release certification must use the candidate SHA containing these helpers", Sys.getenv("COORDINATION_REQUESTED_REF"), paste(missing, collapse = ", ")), call. = FALSE)'
           if [[ "$RELEASE_CERTIFICATION" == true || "$AUTOMATIC_RELEASE_PINS" == true ]]; then
-            Rscript --vanilla -e 'stopifnot(utils::packageVersion("antitrust") >= "0.99.43", utils::packageVersion("coordination") >= "0.1.0")'
+            Rscript --vanilla -e 'stopifnot(utils::packageVersion("antitrust") >= "1.0.1", utils::packageVersion("coordination") >= "0.1.0")'
           fi
       - name: Remove dependency checkouts before building trade
         run: |
@@ -233,7 +210,7 @@ jobs:
           test -n "$archive"
           listing="${RUNNER_TEMP}/trade-source-archive-files.txt"
           tar -tzf "$archive" > "$listing"
-          if grep -Eq '(^|/)(\.ci|\.github|antitrust|coordination)(/|$)' "$listing"; then
+          if grep -Eq '(^|/)(\.?ci|\.github|antitrust|coordination)(/|$)' "$listing"; then
             echo "The trade source archive contains CI checkout data" >&2
             exit 1
           fi

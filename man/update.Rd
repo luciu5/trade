@@ -7,9 +7,11 @@
 \method{update}{TradeFit}(object, ..., evaluate = TRUE)
 }
 \arguments{
-\item{object}{A \code{TradeFit} returned by \code{calibrate}.}
+\item{object}{A \code{TradeFit} returned by \code{calibrate()}.}
+
 \item{...}{Baseline data, model-specification arguments, or model-specific
 calibration options to replace.}
+
 \item{evaluate}{If \code{FALSE}, return the reconstructed calibration call.}
 }
 \value{
@@ -17,9 +19,16 @@ A newly calibrated \code{TradeFit}, or a call when \code{evaluate} is
 \code{FALSE}.
 }
 \description{
-\code{update} reruns the complete target trade-model calibration using the
-stored baseline call. Post-policy arguments remain simulation-only. Fits
-created only by \code{specify} do not contain an observed-data calibration
-call.
+\code{update()} rebuilds the stored baseline call and invokes \code{calibrate()}
+again. A fit created with \code{specify()} has no calibration call to update.
+Supply post-policy arguments to \code{simulate()}.
 }
-\seealso{\code{\link{calibrate}}, \code{\link{respecify}}}
+\examples{
+fit <- calibrate("logit", "bertrand", prices = c(2, 2.2, 2.4),
+  quantities = c(30, 25, 20), margins = c(.30, .26, .23), owner = c("A", "B", "C"))
+revised <- update(fit, margins = c(.27, .234, .207))
+rbind(original = calcMC(fit), revised = calcMC(revised))
+}
+\seealso{
+\code{\link[=calibrate]{calibrate()}}, \code{\link[=respecify]{respecify()}}
+}

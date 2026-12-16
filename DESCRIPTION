@@ -2,7 +2,6 @@ Package: trade
 Type: Package
 Title: Tools for Trade Practitioners
 Version: 0.9.1
-Date: 2026-11-01
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+trader@gmail.com",
                   role = c("aut", "cre"))
                   )
@@ -51,8 +50,4 @@ Collate:
     'trade-utils.R'
     'trade_shiny.R'
 NeedsCompilation: no
-Packaged: 2019-06-25 18:47:45 UTC; ctaragin
-Repository: CRAN
-Date/Publication: 2019-06-26 10:20:03 UTC
 Config/roxygen2/version: 8.0.0
-RoxygenNote: 7.3.2
