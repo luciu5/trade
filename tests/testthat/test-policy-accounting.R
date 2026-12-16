@@ -27,6 +27,7 @@ test_that("Cournot reports the actual plant and product for every account", {
   expect_equal(detail$priceDelta, rep(unname(result@pricePost - result@pricePre), each = 3))
   printed <- capture.output(market <- summary(result, market = TRUE))
   expect_true(any(grepl("Total producer profit change", printed)))
+  expect_true(any(grepl("positive tariff in either period", printed)))
   expect_equal(nrow(market), 1L)
   expect_equal(market[["Consumer Harm ($)"]], sum(CV(result)))
   expect_true(is.na(market[["Domestic Firm Benefit ($)"]]))
@@ -81,4 +82,69 @@ test_that("an exit does not erase the remaining quota firms' profit", {
   capture.output(market <- summary(result, market = TRUE))
   expect_equal(market[["Domestic Firm Benefit ($)"]], delta)
   expect_equal(market[["Net Harm ($)"]], CV(result) - delta)
+})
+
+test_that("quota welfare groups include finite ceilings from either period", {
+  b <- antitrust::beer
+  # Only the last two products are constrained. Loose ceilings change the
+  # reporting groups while preserving that same nontrivial equilibrium.
+  scenarios <- list(
+    mixed = list(pre = rep(Inf, 6), post = c(rep(Inf, 4), .8, .8), covered = 5:6),
+    all = list(pre = rep(Inf, 6), post = c(rep(2, 4), .8, .8), covered = 1:6),
+    changed = list(pre = c(2, rep(Inf, 5)), post = c(rep(Inf, 4), .8, .8),
+                   covered = c(1, 5, 6))
+  )
+  for (case in scenarios) {
+    x <- bertrand_quota("logit", b$prices, 100 * b$shares, b$margins,
+                        owner = b$ownerPre, quotaPre = case$pre, quotaPost = case$post)
+    printed <- capture.output(detail <- summary(x))
+    report <- capture.output(market <- summary(x, market = TRUE))
+    expect_true(any(grepl("finite quota in either period", printed)))
+    expect_true(any(grepl("proxy for origin", report)))
+    covered <- seq_len(nrow(b)) %in% case$covered
+    expect_identical(as.character(detail$isForeign) == "*", covered)
+    delta <- calcProducerSurplus(x, FALSE) - calcProducerSurplus(x, TRUE)
+    expect_gt(abs(sum(delta[covered])), 1e-6)
+    expect_equal(market[["Domestic Firm Benefit ($)"]], sum(delta[!covered]))
+    expect_equal(market[["Foreign Firm Harm ($)"]], -sum(delta[covered]))
+    expect_equal(market[["Gov't Revenue ($)"]], 0)
+    expect_true(is.finite(market[["Net Harm ($)"]]))
+    expect_equal(market[["Net Harm ($)"]], CV(x) - sum(delta))
+    if (all(covered)) {
+      expect_true(is.na(market[["Domestic Firm Price Change (%)"]]))
+      expect_equal(market[["Domestic Firm Benefit ($)"]], 0)
+    }
+  }
+})
+
+test_that("quota market price changes use post-policy quantities and the requested units", {
+  b <- antitrust::beer
+  x <- bertrand_quota("logit", b$prices, 100 * b$shares, b$margins, owner = b$ownerPre,
+                      quotaPost = c(rep(Inf, 4), .8, .8))
+  q <- calcQuantities(x, FALSE)
+  expect_equal(unname(q[5:6]), 80 * b$shares[5:6], tolerance = 1e-6)
+  before <- sum(q * x@pricePre)
+  after <- sum(q * x@pricePost)
+  expect_gt(after, before)
+  capture.output(pct <- summary(x, market = TRUE))
+  capture.output(unit <- summary(x, market = TRUE, levels = TRUE))
+  expect_equal(pct[["Industry Price Change (%)"]], 100 * (after / before - 1))
+  expect_equal(unit[["Industry Price Change ($/unit)"]], (after - before) / sum(q))
+  for (group in c("Domestic", "Foreign")) {
+    i <- if (group == "Domestic") 1:4 else 5:6
+    expect_equal(unit[[paste(group, "Firm Price Change ($/unit)")]],
+                 weighted.mean(x@pricePost[i] - x@pricePre[i], q[i]))
+    expect_equal(pct[[paste(group, "Firm Price Change (%)")]],
+                 100 * weighted.mean(x@pricePost[i] / x@pricePre[i] - 1, q[i]))
+  }
+})
+
+test_that("the tariff marker reflects positive exposure, including a removed duty", {
+  b <- antitrust::beer
+  x <- bertrand_tariff("logit", b$prices, 100 * b$shares, b$margins, owner = b$ownerPre,
+                       tariffPre = c(.1, rep(0, 5)), tariffPost = c(0, -.1, 0, 0, .1, 0))
+  printed <- capture.output(detail <- summary(x))
+  expect_identical(as.character(detail$isForeign), c("*", " ", " ", " ", "*", " "))
+  expect_true(any(grepl("positive tariff in either period", printed)))
+  expect_true(any(grepl("proxy for origin", printed)))
 })

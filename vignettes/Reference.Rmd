@@ -109,8 +109,14 @@ In currency units, consumers lose about 0.269 and the government collects
 0.257. Domestic producers gain 0.243 while foreign producers lose 0.231.
 Combining all producers would hide most of this redistribution.
 `monetary_consumer_change` reverses the sign of `CV()`, so a loss is
-negative. The package does not infer nationality or calculate national
-welfare for you.
+negative. This `TariffGameFit` reports aggregate producer surplus. We
+split it using the import designations we chose for this example.
+
+In legacy tariff summaries, the foreign group includes products with a
+positive tariff in either period. This proxy can place duty-free, exempt
+or subsidized imports in the domestic group. A multinational firm can
+sell products in both groups. Check the assumed origin of each product
+before interpreting domestic harm as a national welfare measure.
 
 ```{r checks, include=FALSE}
 checks <- checkEquilibrium(taxed, level = "full")

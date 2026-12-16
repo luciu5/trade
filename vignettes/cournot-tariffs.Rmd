@@ -83,6 +83,12 @@ plants 2 through 5 produce domestically. When imports fall, the common
 price rises. How far will domestic suppliers expand if their marginal
 costs rise with output?
 
+Here only plant 1 faces a positive tariff, so the summary's exposure
+groups match our assumptions about origin. A plant that supplies both
+tariffed and untariffed products incurs a joint cost. In that case the
+market summary prints the total profit change and reports `NA` for
+group profits and domestic harm.
+
 Use inverse demand $P=10-0.25Q$ and plant marginal cost $q_i/k_i$.
 The parameter $k_i$ controls cost curvature. A physical capacity limit
 would instead use `capacitiesPre` or `capacitiesPost`. To give the

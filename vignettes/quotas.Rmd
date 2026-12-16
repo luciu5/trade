@@ -61,7 +61,11 @@ Their prices rise about 13.7% and 10.7%. The 6.44 units displaced from
 imports all go to domestic sellers because total purchases are fixed.
 With an outside option, some buyers could stop buying altogether.
 
-A ceiling above the quantity a seller would choose has no effect.
+A ceiling above the quantity a seller would choose has no effect on
+sales. It still affects how `summary()` groups products. A finite quota
+in either period places a product in the foreign group, even if the quota
+never binds. Here that rule matches our choice of imports. In other
+markets, check the origin of the products separately.
 A useful check is to inspect feasibility and complementarity. The
 latter checks whether each firm's incentive to expand is consistent
 with its constraint. Only `pass` confirms a check.

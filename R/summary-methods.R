@@ -6,12 +6,24 @@
 #' @param levels When TRUE returns changes in levels rather than percents and quantities rather than shares, when FALSE, returns
 #' changes as a percent and shares rather than quantities. Default is FALSE.
 #' @param parameters When TRUE, displays demand and cost parameters. Default is FALSE.
-#' @param market When TRUE, displays aggregate information about the effect of a tariff.
+#' @param market When TRUE, displays aggregate effects of a tariff or quota.
 #' When FALSE displays product-specific (or in the case of Cournot, plant-specific) effects.
 #' Default is FALSE
 #' @param insideOnly When TRUE, rescales shares on inside goods to sum to 1. Default is TRUE.
 #' @param digits Number of digits to report. Default is 2.
-#' @details For Cournot, a plant selling both tariffed and untariffed products
+#' @details The domestic and foreign groups use policy exposure as a proxy
+#' for origin. The foreign group (marked with an asterisk in \code{isForeign})
+#' includes products with a positive tariff in either period. For quotas it
+#' includes products with a finite ceiling in either period, even if the ceiling
+#' never binds. The remaining products form the domestic group.
+#'
+#' These labels do not establish where production occurs or who owns the firm.
+#' A duty-free, exempt or subsidized import can fall in the domestic group.
+#' A single firm can supply products in both groups. Interpret domestic welfare
+#' as national welfare only if the grouping and transfer assumptions fit the market.
+#' \code{TariffGameFit} reports aggregate producer surplus without assigning origin.
+#'
+#' For Cournot, a plant selling both tariffed and untariffed products
 #' has a joint cost. In that case the market summary reports \code{NA} for
 #' group profits and domestic harm. The total producer profit change is printed
 #' separately and equals \code{sum(calcProducerSurplus(object, FALSE) -
@@ -64,8 +76,15 @@ NULL
 }
 
 .trade_summary_notes <- function(object, market, levels, revenue, parameters, digits) {
+  exposure <- if (is(object, "QuotaBertrand")) {
+    "a finite quota in either period, even if it never binds"
+  } else {
+    "a positive tariff in either period"
+  }
+  label <- if (market) "The foreign group" else "An asterisk (*)"
+  cat("\n", label, " indicates ", exposure, ".\n", sep = "")
+  cat("Policy exposure is a proxy for origin. It does not establish supplier nationality.\n")
   if (!market) {
-    cat("\n\tNotes: '*' indicates foreign products.\n")
     cat(if (levels) "\tDeltas are level changes.\n" else "\tDeltas are percent changes.\n")
     cat(if (revenue) "\tOutput is based on revenues.\n" else "\tOutput is based on units sold.\n")
   }
@@ -136,7 +155,8 @@ NULL
     names(results)[4:5] <- paste0(if (levels) "quantity" else "shares", c("Pre", "Post"))
   }
 
-  cat("\nMerger simulation results under '", class(object), "' demand:\n\n", sep = "")
+  cat("\n", if (quota) "Quota" else "Tariff", " simulation results under '",
+      class(object), "' demand\n\n", sep = "")
   old <- options(width = if (market) 25 else 100)
   on.exit(options(old))
   print(round(results, digits), digits = digits, row.names = !market)
