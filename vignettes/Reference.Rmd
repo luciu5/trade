@@ -99,18 +99,31 @@ count it twice.
 ```{r accounts}
 profit_change <- post$producer_profit - pre$producer_profit
 w <- tariff_welfare(taxed)
-round(c(domestic_profits = sum(profit_change[!imports]),
-        foreign_profits = sum(profit_change[imports]),
-        government = w$importing_government_revenue_delta,
-        consumers = w$monetary_consumer_change), 3)
+domestic_profits <- sum(profit_change[!imports])
+foreign_profits <- sum(profit_change[imports])
+government <- w$importing_government_revenue_delta
+consumers <- w$monetary_consumer_change
+domestic_welfare <- consumers + domestic_profits + government
+world_welfare <- domestic_welfare + foreign_profits
+changes <- c(Consumers = consumers, "Domestic producers" = domestic_profits,
+             "Foreign producers" = foreign_profits, Government = government,
+             "Domestic welfare" = domestic_welfare, "World welfare" = world_welfare)
+knitr::kable(data.frame(Change = changes), digits = 3)
 ```
 
-In currency units, consumers lose about 0.269 and the government collects
-0.257. Domestic producers gain 0.243 while foreign producers lose 0.231.
-Combining all producers would hide most of this redistribution.
 `monetary_consumer_change` reverses the sign of `CV()`, so a loss is
-negative. This `TariffGameFit` reports aggregate producer surplus. We
-split it using the import designations we chose for this example.
+negative. We split producer profits using the import designations above
+and count tariff receipts as domestic income.
+
+Domestic firms use their market power to raise prices as buyers switch
+to their brands. Their profit gains and the tariff receipts outweigh
+consumers' losses. Domestic welfare rises by 0.232, almost exactly what
+foreign producers lose (0.231).
+
+With total purchases fixed at 100 units, the tariff changes the mix of
+beers sold. Because markups already differ across brands, switching can
+offset some existing distortions. World welfare rises by just 0.001 in
+this example. That small gain depends on which brands buyers choose.
 
 In legacy tariff summaries, the foreign group includes products with a
 positive tariff in either period. This proxy can place duty-free, exempt
@@ -125,7 +138,10 @@ stopifnot(all(c("pre", "post") %in% checks$stage), all(checks$status == "pass"),
           (post$price - post$physical_cost) * post$q)) < 1e-8,
   max(abs(incidence$buyer_pct - 100 * (post$price / pre$price - 1))) < 1e-8,
   all(incidence$seller_pct[imports] < 0), all(incidence$buyer_pct > 0),
-  abs(sum(profit_change) - w$physical_producer_surplus_delta) < 1e-8)
+  abs(sum(profit_change) - w$physical_producer_surplus_delta) < 1e-8,
+  abs(sum(post$q) - sum(pre$q)) < 1e-8,
+  abs(world_welfare - (w$physical_plus_government_delta - CV(taxed))) < 1e-8,
+  round(domestic_welfare, 3) == .232, round(world_welfare, 3) == .001)
 ```
 
 ## An optional extension with coordination

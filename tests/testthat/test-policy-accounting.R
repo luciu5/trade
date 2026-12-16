@@ -144,14 +144,18 @@ test_that("quota market price changes use post-policy quantities and the request
   expect_gt(after, before)
   capture.output(pct <- summary(x, market = TRUE))
   capture.output(unit <- summary(x, market = TRUE, levels = TRUE))
+  capture.output(rev <- summary(x, market = TRUE, revenue = TRUE))
   expect_equal(pct[["Industry Price Change (%)"]], 100 * (after / before - 1))
+  expect_equal(rev[["Industry Price Change (%)"]], pct[["Industry Price Change (%)"]])
   expect_equal(unit[["Industry Price Change ($/unit)"]], (after - before) / sum(q))
   for (group in c("Domestic", "Foreign")) {
     i <- if (group == "Domestic") 1:4 else 5:6
     expect_equal(unit[[paste(group, "Firm Price Change ($/unit)")]],
                  weighted.mean(x@pricePost[i] - x@pricePre[i], q[i]))
-    expect_equal(pct[[paste(group, "Firm Price Change (%)")]],
-                 100 * weighted.mean(x@pricePost[i] / x@pricePre[i] - 1, q[i]))
+    change <- 100 * (x@pricePost[i] / x@pricePre[i] - 1)
+    column <- paste(group, "Firm Price Change (%)")
+    expect_equal(pct[[column]], weighted.mean(change, q[i]))
+    expect_equal(rev[[column]], weighted.mean(change, q[i] * x@pricePost[i]))
   }
 })
 
@@ -163,4 +167,25 @@ test_that("the tariff marker reflects positive exposure, including a removed dut
   expect_identical(as.character(detail$isForeign), c("*", " ", " ", " ", "*", " "))
   expect_true(any(grepl("positive tariff in either period", printed)))
   expect_true(any(grepl("proxy for origin", printed)))
+})
+
+test_that("product summaries distinguish revenue levels, quantities and shares", {
+  b <- antitrust::beer
+  models <- list(
+    bertrand_tariff("logit", b$prices, 100 * b$shares, b$margins,
+                    owner = b$ownerPre, tariffPost = c(rep(0, 4), .2, .2)),
+    bertrand_quota("logit", b$prices, 100 * b$shares, b$margins,
+                   owner = b$ownerPre, quotaPost = c(rep(Inf, 4), .8, .8))
+  )
+  for (model in models) {
+    capture.output(sales <- summary(model, levels = TRUE, revenue = TRUE))
+    capture.output(units <- summary(model, levels = TRUE))
+    capture.output(shares <- summary(model, revenue = TRUE))
+    expect_identical(names(sales)[5:6], c("revenuePre", "revenuePost"))
+    expect_identical(names(units)[5:6], c("quantityPre", "quantityPost"))
+    expect_identical(names(shares)[5:6], c("sharesPre", "sharesPost"))
+    expect_equal(sales$revenuePre, units$pricePre * units$quantityPre)
+    expect_equal(sales$revenuePost, units$pricePost * units$quantityPost)
+    expect_equal(sales$outputDelta, sales$revenuePost - sales$revenuePre)
+  }
 })

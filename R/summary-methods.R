@@ -23,6 +23,13 @@
 #' as national welfare only if the grouping and transfer assumptions fit the market.
 #' \code{TariffGameFit} reports aggregate producer surplus without assigning origin.
 #'
+#' Group percentage price changes average individual product changes using
+#' post-policy quantity shares, or revenue shares when \code{revenue = TRUE}.
+#' The industry percentage change measures how much more the post-policy
+#' basket costs at new prices than at baseline prices. This Paasche index
+#' weights product percentage changes by baseline prices times post-policy
+#' quantities, regardless of \code{revenue}.
+#'
 #' For Cournot, the detail marker follows the tariff schedule for each
 #' plant and product. Market welfare counts exposure only in periods when
 #' the plant offers that product. A plant selling both tariffed and untariffed products
@@ -158,7 +165,8 @@ NULL
       outputDelta = if (levels) post - pre else 100 * (post / pre - 1),
       100 * policy, row.names = paste(isForeign, object@labels)
     )
-    names(results)[4:5] <- paste0(if (levels) "quantity" else "shares", c("Pre", "Post"))
+    unit <- if (!levels) "shares" else if (revenue) "revenue" else "quantity"
+    names(results)[4:5] <- paste0(unit, c("Pre", "Post"))
   }
 
   cat("\n", if (quota) "Quota" else "Tariff", " simulation results under '",

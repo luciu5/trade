@@ -1,5 +1,6 @@
 # trade 0.9.1
 
+- Product summaries now label revenue levels `revenuePre` and `revenuePost` when both `levels` and `revenue` are true. Quantity and share labels are unchanged.
 - Calibrate multiproduct Cournot demand and plant costs with the supplied solver controls. Calibration now stops if the optimizer fails.
 - Reuse unchanged baseline solutions and solve eligible monopolistic competition margin equations analytically.
 - Reconcile producer profit and government receipts across tariff models. Cournot summaries report total profit changes even when joint plant costs prevent a domestic and foreign split.
