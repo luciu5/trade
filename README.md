@@ -70,8 +70,8 @@ single tariff above, `checkEquilibrium(taxed, level = "full")`
 checks both stages of the pricing game. Checking `duty` before simulation covers
 the baseline.
 
-See the [model equations](doc/tariff_game_math.md) and
-[fitted-game guide](doc/tariff_game_reuse.md) for nonzero initial duties,
+See the [model equations](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md) and
+[fitted-game guide](https://github.com/luciu5/trade/blob/master/doc/tariff_game_reuse.md) for nonzero initial duties,
 ownership changes, entry, exit and reuse of posterior draws.
 For the optional graphical interface, install
 `install_iovrse(packages = "competitiontoolbox")` and run
