@@ -1,5 +1,9 @@
 # trade 0.9.1
 
+- Calibrate multiproduct Cournot demand and plant costs with the supplied solver controls. Calibration now stops if the optimizer fails.
+- Reuse unchanged baseline solutions and solve eligible monopolistic competition margin equations analytically.
+- Reconcile producer profit and government receipts across tariff models. Cournot summaries report total profit changes even when joint plant costs prevent a domestic and foreign split.
+- Accept missing or infinite quotas as unlimited and reject negative quotas. Report AIDS price changes in currency units when requested.
 - Compare tariffs, quotas and Cournot competition on the antitrust beer market. The tariff guide also covers a strategic core and an importing fringe.
 - Use calcPriceDelta() on TariffGameFit results, including step-specific baselines and quantity-weighted price indices.
 - Check retained profits, tariff wedges and quota complementarity with `checkEquilibrium()` from antitrust 1.0.1.

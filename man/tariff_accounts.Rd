@@ -22,6 +22,11 @@ profit, and government revenue. Gross revenue is price times quantity;
 government revenue is the tariff fraction times gross revenue.
 }
 \details{
+For consumer price \eqn{p}, quantity \eqn{q}, tariff fraction \eqn{\tau}
+and physical unit cost \eqn{c}, retention is \eqn{r=1-\tau} and effective
+cost is \eqn{c/r}. Producer profit \eqn{(rp-c)q} and government revenue
+\eqn{\tau pq} sum to \eqn{(p-c)q}, including for subsidies.
+
 Inactive products retain their stored price state but have zero monetary
 accounts. Costs are reported in both effective and physical units so that
 tariff revenue is not applied twice.

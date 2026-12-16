@@ -40,7 +40,7 @@ not produced by a plant, NA}
 \item{demand}{A length k character vector equal to "linear" if a product's demand curve is assumed to be linear or "log"
 if a product's demand curve is assumed to be log-linear.}
 
-\item{cost}{A length k character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
+\item{cost}{A length n character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
 "constant" if a plant's marginal curve is assumed to be constant. Returns an error if a multi-plant firm with constant
  marginal costs does not have capacity constraints.}
 
@@ -51,16 +51,16 @@ on each product. Default is 0, which assumes no tariff.}
 on each product. Default is 0, which assumes no tariff.}
 
 \item{mcfunPre}{a length n list of functions that calculate a plant's  marginal cost under the current tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty (the default), uses the corresponding fitted cost function.}
 
 \item{mcfunPost}{a length n list of functions that calculate a plant's marginal cost under the new tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty (the default), uses the corresponding fitted cost function.}
 
 \item{vcfunPre}{a length n list of functions that calculate a plant's  variable cost under the current tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty (the default), uses the corresponding fitted cost function.}
 
 \item{vcfunPost}{a length n list of functions that calculate a plant's variable cost under the new tariff structure.
-If empty (the default), assumes quadratic costs.}
+If empty (the default), uses the corresponding fitted cost function.}
 
 \item{capacitiesPre}{A length n numeric vector of plant capacities under the current tariff regime. Default is Inf.}
 
@@ -74,15 +74,15 @@ If empty (the default), assumes quadratic costs.}
 
 \item{mktElast}{A length k vector of product elasticities. Default is a length k vector of NAs}
 
-\item{quantityStart}{A length k vector of quantities used as the initial guess in the nonlinear equation solver. Default is 'quantities'.}
+\item{quantityStart}{Initial plant quantities in column order, one column per product.}
 
-\item{control.slopes}{A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer
-(typically the \code{calcSlopes} method).}
+\item{control.slopes}{Controls for \code{\link[stats]{optim}} with L-BFGS-B.
+The relative tolerance \code{reltol} is converted to \code{factr} unless
+the latter is supplied. A nonzero convergence code stops calibration.}
 
-\item{control.equ}{A list of  \code{\link[BB]{BBsolve}} control parameters passed to the non-linear equation solver
-(typically the \code{calcPrices} method).}
+\item{control.equ}{Controls for \code{\link[BB]{BBsolve}} in the quantity solver.}
 
-\item{labels}{A k-length vector of labels.}
+\item{labels}{A list of plant labels and product labels, in that order.}
 
 \item{...}{Additional options to feed to the \code{\link[BB]{BBsolve}} optimizer used to solve for equilibrium quantities.}
 }

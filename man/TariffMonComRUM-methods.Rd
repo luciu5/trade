@@ -41,3 +41,11 @@ a matrix of equilbrium quantities under either the current or new tariff.
 \description{
 \code{calcSlopes}, \code{Prices}, \code{Margins} methods for the \code{TariffMonComLogit} and \code{TariffMonComCES} classes
 }
+\details{
+Calibration minimizes squared margin errors. For logit, the
+fitted margin is \eqn{\beta/p} with \eqn{\beta=-1/\alpha}, so the slope
+follows from regressing margins on reciprocal prices through the origin.
+For CES, the elasticity equals the reciprocal of the mean observed margin.
+Bounded optimization handles solutions outside the admissible range and
+CES fits with a joint outside-share residual.
+}

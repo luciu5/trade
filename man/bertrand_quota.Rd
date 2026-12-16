@@ -68,6 +68,10 @@ imposed on each product. Default is Inf, which assumes no quota.}
 Simulate the effect of quotas when firms play a Bertrand pricing game and consumer demand is Logit.
 }
 \details{
+Quota fractions must be non-negative. Both \code{NA} and
+\code{Inf} indicate an unlimited quota. Zero represents a binding limit
+of zero units.
+
 Let k denote the number of products produced by all firms.
 Using price, and quantity, information for all products
 in each market, as well as margin information for at least

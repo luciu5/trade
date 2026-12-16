@@ -5,83 +5,35 @@
 #' @name initialize-methods
 #'@include QuotaClasses.R
 NULL
+
+# Retain upstream validity checks, suppressing only merger-specific warnings.
+.initialize_trade <- function(.Object, ...) {
+  withCallingHandlers({
+    .Object <- callNextMethod()
+    validObject(.Object)
+    .Object
+  }, warning = function(w) {
+    msg <- conditionMessage(w)
+    if (grepl("'ownerPost' and 'ownerPre' are the same", msg, fixed = TRUE) ||
+        grepl("positive values of 'mcDelta' imply an INCREASE in marginal costs",
+              msg, fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+}
+
 #' @rdname initialize-methods
 #' @export
-setMethod("initialize", "TariffBertrand", function(.Object, ...) {
+setMethod("initialize", "TariffBertrand", .initialize_trade)
 
-  trapWarning <- function(expr){
-    withCallingHandlers({expr}
-                        , warning = function(w) {
-                          if (grepl( "'ownerPost' and 'ownerPre' are the same|positive values of 'mcDelta' imply an INCREASE in marginal costs",conditionMessage(w),perl= TRUE)){
-                            invokeRestart("muffleWarning")}
-
-
-                        })
-  }
-
-  trapWarning(.Object <- callNextMethod())
-  trapWarning(validObject(.Object))
-
-
-  return(.Object)
-})
 #' @rdname initialize-methods
 #' @export
-setMethod("initialize", "QuotaBertrand", function(.Object, ...) {
+setMethod("initialize", "QuotaBertrand", .initialize_trade)
 
-  trapWarning <- function(expr){
-    withCallingHandlers({expr}
-                        , warning = function(w) {
-                          if (grepl( "'ownerPost' and 'ownerPre' are the same|positive values of 'mcDelta' imply an INCREASE in marginal costs",conditionMessage(w),perl= TRUE)){
-                            invokeRestart("muffleWarning")}
-
-
-                        })
-  }
-
-  trapWarning(.Object <- callNextMethod())
-  trapWarning(validObject(.Object))
-
-
-  return(.Object)
-})
 #' @rdname initialize-methods
 #' @export
-setMethod("initialize", "TariffLogitCournotModels", function(.Object, ...) {
+setMethod("initialize", "TariffLogitCournotModels", .initialize_trade)
 
-  trapWarning <- function(expr){
-    withCallingHandlers({expr}
-                        , warning = function(w) {
-                          if (grepl( "'ownerPost' and 'ownerPre' are the same|positive values of 'mcDelta' imply an INCREASE in marginal costs",conditionMessage(w),perl= TRUE)){
-                            invokeRestart("muffleWarning")}
-
-
-                        })
-  }
-
-  trapWarning(.Object <- callNextMethod())
-  trapWarning(validObject(.Object))
-
-
-  return(.Object)
-})
 #' @rdname initialize-methods
 #' @export
-setMethod("initialize", "TariffCournot", function(.Object, ...) {
-
-  trapWarning <- function(expr){
-    withCallingHandlers({expr}
-                        , warning = function(w) {
-                          if (grepl( "'ownerPost' and 'ownerPre' are the same|positive values of 'mcDelta' imply an INCREASE in marginal costs",conditionMessage(w), perl=TRUE)){
-                            invokeRestart("muffleWarning")}
-
-
-                        })
-  }
-
-  trapWarning(.Object <- callNextMethod())
-  trapWarning(validObject(.Object))
-
-
-  return(.Object)
-})
+setMethod("initialize", "TariffCournot", .initialize_trade)

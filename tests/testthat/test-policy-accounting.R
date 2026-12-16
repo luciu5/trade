@@ -53,3 +53,32 @@ test_that("nonlinear plant costs enter welfare as total variable cost", {
                  unname(rowSums(gross) - variable_cost))
   }
 })
+
+test_that("unlimited quota summaries retain columns and handle empty groups", {
+  b <- antitrust::beer
+  model <- bertrand_quota("logit", b$prices, 100 * b$shares, b$margins, owner = b$ownerPre)
+  old <- options("width", "scipen")
+  capture.output(detail <- summary(model, parameters = TRUE))
+  capture.output(market <- summary(model, market = TRUE))
+  expect_identical(options("width", "scipen"), old)
+  expect_named(detail, c("isForeign", "pricePre", "pricePost", "priceDelta", "sharesPre",
+                         "sharesPost", "outputDelta", "quotaPre", "quotaPost"))
+  expect_true(all(is.infinite(detail$quotaPre)))
+  expect_true(is.na(market[["Foreign Firm Price Change (%)"]]))
+  expect_equal(market[["Foreign Firm Harm ($)"]], 0)
+  expect_equal(market[["Gov't Revenue ($)"]], 0)
+  expect_equal(market[["Net Harm ($)"]], 0, tolerance = 1e-8)
+})
+
+test_that("an exit does not erase the remaining quota firms' profit", {
+  b <- antitrust::beer
+  fit <- calibrate("logit", "bertrand", policy = "quota", prices = b$prices,
+                   quantities = 100 * b$shares, margins = b$margins, owner = b$ownerPre)
+  active <- seq_len(nrow(b)) < nrow(b)
+  result <- simulate(fit, subset = active)
+  post <- (result@pricePost - result@mcPost) * calcQuantities(result, FALSE)
+  delta <- sum(post[active]) - sum(calcProducerSurplus(result, TRUE))
+  capture.output(market <- summary(result, market = TRUE))
+  expect_equal(market[["Domestic Firm Benefit ($)"]], delta)
+  expect_equal(market[["Net Harm ($)"]], CV(result) - delta)
+})

@@ -50,10 +50,10 @@
 \arguments{
 \item{object}{an instance of class  \code{TariffBertrand}, \code{QuotaBertrand}, \code{TariffLogitCournotModels}, or \code{TariffCournot}}
 
-\item{revenue}{When TRUE, returns revenues, when FALSE returns quantitities. Default is FALSE.}
+\item{revenue}{When TRUE, returns revenues, when FALSE returns quantities. Default is FALSE.}
 
 \item{levels}{When TRUE returns changes in levels rather than percents and quantities rather than shares, when FALSE, returns
-changes as a parcent and shares rather than quantities. Default is FALSE.}
+changes as a percent and shares rather than quantities. Default is FALSE.}
 
 \item{parameters}{When TRUE, displays demand and cost parameters. Default is FALSE.}
 
@@ -61,7 +61,7 @@ changes as a parcent and shares rather than quantities. Default is FALSE.}
 When FALSE displays product-specific (or in the case of Cournot, plant-specific) effects.
 Default is FALSE}
 
-\item{insideOnly}{When TRUE, rescales shares on inside goods to sum to 1. Default is FALSE.}
+\item{insideOnly}{When TRUE, rescales shares on inside goods to sum to 1. Default is TRUE.}
 
 \item{digits}{Number of digits to report. Default is 2.}
 }
@@ -70,4 +70,14 @@ Prints either market or product/plant-level summary and invisibly returns a data
 }
 \description{
 Summary methods for the \code{TariffBertrand}, \code{QuotaBertrand}, \code{TariffLogitCournotModels}, and \code{TariffCournot} classes
+}
+\details{
+For Cournot, a plant selling both tariffed and untariffed products
+has a joint cost. In that case the market summary reports \code{NA} for
+group profits and domestic harm. The total producer profit change is printed
+separately and equals \code{sum(calcProducerSurplus(object, FALSE) -
+calcProducerSurplus(object, TRUE))}.
+The Cournot market price change is always a percentage, including when
+\code{levels = TRUE}. The Paasche index uses post-policy quantities to
+weight prices in both periods.
 }

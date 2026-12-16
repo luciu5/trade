@@ -82,6 +82,11 @@ test_that("TariffAIDS lifecycle simulation matches the legacy economic oracle", 
     )
   )
 
+  capture.output(detail <- summary(legacy, levels = TRUE))
+  capture.output(market <- summary(legacy, market = TRUE, levels = TRUE))
+  expect_equal(detail$priceDelta, unname(legacy@pricePost - legacy@pricePre))
+  expect_equal(market[["Foreign Firm Price Change ($/unit)"]],
+               weighted.mean(detail$priceDelta[1:2], detail$quantityPost[1:2]))
   expect_trade_result_parity(lifecycle, legacy)
   expect_equal(
     unname(lifecycle@priceDelta),

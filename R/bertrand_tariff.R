@@ -193,41 +193,10 @@ result <-   switch(demand,
                    labels=labels)
   )
 
-
-
-
-
-
-if(!missing(control.slopes)){
-  result@control.slopes <- control.slopes
-}
-if(!missing(control.equ)){
-  result@control.equ <- control.equ
-}
-
-
-
-## Convert ownership vectors to ownership matrices
-result@ownerPre  <- ownerToMatrix(result,TRUE)
-result@ownerPost <- ownerToMatrix(result,FALSE)
-
-## Calculate Demand Slope Coefficients
-result <- .set_tariff_retention(result)
-result <- calcSlopes(result)
-
-## Solve Non-Linear System for Price Changes (AIDS only)
-if (demand == "aids"){
-result@priceDelta <- calcPriceDelta(result,isMax=isMax,subset=subset,...)
-}
-
-
-## Calculate marginal cost
-result@mcPre <-  calcMC(result,TRUE)
-result@mcPost <- calcMC(result,FALSE)
-
-
-
-## Solve Non-Linear System for Price Changes
+  result <- .trade_calibrate_model(result, control.slopes, control.equ)
+  if (demand == "aids") {
+    result@priceDelta <- calcPriceDelta(result, isMax = isMax, subset = subset, ...)
+  }
   .trade_solve_prices(result, isMax = isMax, ..., post_subset = subset,
                       reuse = !isMax && ...length() == 0L)
 }

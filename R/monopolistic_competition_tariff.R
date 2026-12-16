@@ -135,23 +135,6 @@ result <-   switch(demand,
 
   )
 
-
-
-
-
-
-## Convert ownership vectors to ownership matrices
-result@ownerPre  <- owner
-result@ownerPost <- owner
-
-## Calculate Demand Slope Coefficients
-result <- .set_tariff_retention(result)
-result <- calcSlopes(result)
-
-## Calculate marginal cost
-result@mcPre <-  calcMC(result,TRUE)
-result@mcPost <- calcMC(result,FALSE)
-
-## Solve Non-Linear System for Price Changes
+  result <- .trade_calibrate_model(result)
   .trade_solve_prices(result)
 }

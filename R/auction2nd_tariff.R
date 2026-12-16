@@ -70,148 +70,32 @@ auction2nd_tariff <- function(
   labels=paste("Prod",1:length(quantities),sep=""),
   ...){
 
+  demand <- match.arg(demand)
+  nprods <- length(quantities)
+  tariffPre <- .normalize_tariff(tariffPre, nprods, "tariffPre")
+  tariffPost <- .normalize_tariff(tariffPost, nprods, "tariffPost")
+  owner <- .owner_to_matrix(owner, nprods,
+                            "'owner' must be supplied as a length-k vector or k x k ownership matrix")
 
-demand <- match.arg(demand)
-
-
-nprods <- length(quantities)
-
-insideSize = ifelse(demand == "logit",sum(quantities,na.rm=TRUE), sum(prices*quantities,na.rm=TRUE))
-
-
-subset= rep(TRUE,nprods)
-
-tariffPre <- .normalize_tariff(tariffPre, nprods, "tariffPre")
-tariffPost <- .normalize_tariff(tariffPost, nprods, "tariffPost")
-
-owner <- .owner_to_matrix(owner, nprods,
-                          "'owner' must be supplied as a length-k vector or k x k ownership matrix")
-
-ownerPre <- ownerPost <- owner
-
-
-mcDelta <- rep(0, nprods) # Physical costs are fixed; retention supplies the wedge.
-
-shares_revenue <- shares_quantity <- quantities/sum(quantities)
-
-
-
-if(all(!is.na(prices))) shares_revenue <- prices*shares_quantity/sum(prices*shares_quantity)
-
-if(demand == "aids"){
-
-  if(missing(prices)){ prices <- rep(NA_real_,nprods)}
-
-  if(missing(parmStart)) parmStart <- rep(NA_real_,2)
-
-  if(missing(priceStart)) {
-    if (!missing(prices) && is.numeric(prices) && length(prices) == nprods &&
-        all(is.finite(prices)) && all(prices > 0)) {
-      priceStart <- prices
-    } else {
-      priceStart <- stats::runif(nprods)
-    }
-  }
-
-  if(missing(diversions)){
-    diversions <- tcrossprod(1/(1-shares_revenue),shares_revenue)
-    diag(diversions) <- -1
-
-
-  }
-
-}
-
-else if (demand %in% c("logit","ces")){
-
-  if(missing(parmStart)){
-    parmStart <- rep(.1,2)
+  shares <- quantities / sum(quantities)
+  if (missing(parmStart)) {
     nm <- which(!is.na(margins))[1]
-    if(demand == "logit"){
-    parmStart[1] <- -1/(margins[nm]*prices[nm]*(1-shares_quantity[nm])) #ballpark alpha for starting values
-    }
-    else{parmStart[1] <- 1/(margins[nm]*(1-shares_revenue[nm])) - shares_revenue[nm]/(1-shares_revenue[nm])} #ballpark gamma for starting values
-    }
-  if(missing(priceStart)) priceStart <- prices
-
-
-  if(demand == "logit" &&  missing(diversions)){
-    diversions <- tcrossprod(1/(1-shares_quantity),shares_quantity)
+    parmStart <- c(-1 / (margins[nm] * prices[nm] * (1 - shares[nm])), .1)
+  }
+  if (missing(priceStart)) priceStart <- prices
+  if (missing(diversions)) {
+    diversions <- tcrossprod(1 / (1 - shares), shares)
     diag(diversions) <- -1
-
   }
 
-  else if(demand == "ces" &&  missing(diversions)){
-    diversions <- tcrossprod(1/(1-shares_revenue),shares_revenue)
-    diag(diversions) <- -1
-
-
-  }
-  }
-
-
-
-
-
-
-result <-   switch(demand,
-
-
-         logit=  new("Tariff2ndLogit",prices=prices, shares=shares_quantity,
-                     margins=margins,
-                     weights=rep(1,nprods),
-                     ownerPre=ownerPre,
-                     ownerPost=ownerPost,
-                     mktElast = mktElast,
-                     mcDelta=mcDelta,
-                     subset=subset,
-                     priceOutside=0,
-                     priceStart=priceStart,
-                     diversion = diversions,
-                     shareInside= sum(shares_quantity),
-                     parmsStart=parmStart,
-                     tariffPre=tariffPre,
-                     tariffPost=tariffPost,
-                     insideSize = insideSize,
-                     labels=labels)
-
-  )
-
-
-
-
-
-
-if(!missing(control.slopes)){
-  result@control.slopes <- control.slopes
-}
-if(!missing(control.equ)){
-  result@control.equ <- control.equ
-}
-
-
-
-## Convert ownership vectors to ownership matrices
-result@ownerPre  <- ownerToMatrix(result,TRUE)
-result@ownerPost <- ownerToMatrix(result,FALSE)
-
-## Calculate Demand Slope Coefficients
-result <- .set_tariff_retention(result)
-result <- calcSlopes(result)
-
-## Calculate marginal cost
-result@mcPre <-  calcMC(result,TRUE)
-
-result@mcDelta <- result@mcPre*mcDelta
-
-result@mcPost <- calcMC(result,FALSE)
-
-
-
-## Solve Non-Linear System for Price Changes
-result@pricePre  <- calcPrices(result,preMerger=TRUE)
-result@pricePost <- calcPrices(result,preMerger=FALSE)
-
-return(result)
-
+  result <- new("Tariff2ndLogit", prices = prices, shares = shares,
+                margins = margins, weights = rep(1, nprods),
+                ownerPre = owner, ownerPost = owner, mktElast = mktElast,
+                mcDelta = rep(0, nprods), subset = rep(TRUE, nprods),
+                priceOutside = 0, priceStart = priceStart, diversion = diversions,
+                shareInside = sum(shares), parmsStart = parmStart,
+                tariffPre = tariffPre, tariffPost = tariffPost,
+                insideSize = sum(quantities, na.rm = TRUE), labels = labels)
+  result <- .trade_calibrate_model(result, control.slopes, control.equ)
+  .trade_solve_prices(result, reuse = FALSE)
 }

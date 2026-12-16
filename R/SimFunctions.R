@@ -373,21 +373,6 @@ NULL
 
   result@slopes=demand.param
   result <- .set_tariff_retention(result)
-
-
-
-
-  ## Calculate marginal cost
-  result@mcPre     <-  calcMC(result,TRUE)
-
-
-
-  if(supply=="auction2nd"){result@mcDelta <- result@mcPre*mcDelta}
-  else{result@mcDelta <- mcDelta}
-  result@mcPost <- calcMC(result, FALSE)
-
-
-  ## Solve Non-Linear System for Price Changes
   result <- .trade_solve_prices(result, ...,
     post_subset = if (supply != "auction2nd") subset,
     reuse = ...length() == 0L && all(subset))

@@ -160,20 +160,6 @@ bargaining_tariff <- function(
     )
   )
 
-  if (!missing(control.slopes)) {
-    result@control.slopes <- control.slopes
-  }
-  if (!missing(control.equ)) {
-    result@control.equ <- control.equ
-  }
-
-  result@ownerPre <- ownerToMatrix(result, TRUE)
-  result@ownerPost <- ownerToMatrix(result, FALSE)
-  result <- .set_tariff_retention(result)
-  result <- calcSlopes(result)
-
-  result@mcPre <- calcMC(result, TRUE)
-  result@mcPost <- calcMC(result, FALSE)
-
+  result <- .trade_calibrate_model(result, control.slopes, control.equ)
   .trade_solve_prices(result)
 }

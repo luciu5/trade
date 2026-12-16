@@ -83,18 +83,6 @@ setGeneric(
   }
 )
 
-.trade_promotion_has_slot <- function(object, name) {
-  name %in% methods::slotNames(object)
-}
-
-.trade_promotion_slot <- function(object, name, default = NULL) {
-  if (.trade_promotion_has_slot(object, name)) {
-    methods::slot(object, name)
-  } else {
-    default
-  }
-}
-
 .trade_promotion_source_spec <- function(object, policy) {
   source <- object@spec
   required <- c("demand", "conduct", "variant")
@@ -183,7 +171,7 @@ setGeneric(
   }
 
   if (handler == "tariff_matrix") {
-    if (!.trade_promotion_has_slot(model, "quantities") ||
+    if (!.trade_has_slot(model, "quantities") ||
         !is.matrix(model@quantities)) {
       stop("tariff promotion for the registered Cournot model requires a fitted plant-by-product quantity matrix")
     }
@@ -206,9 +194,9 @@ setGeneric(
                 dimensions = dims, quantities = model@quantities))
   }
 
-  n <- if (.trade_promotion_has_slot(model, "shares")) {
+  n <- if (.trade_has_slot(model, "shares")) {
     length(model@shares)
-  } else if (.trade_promotion_has_slot(model, "prices")) {
+  } else if (.trade_has_slot(model, "prices")) {
     length(model@prices)
   } else {
     0L
@@ -222,7 +210,8 @@ setGeneric(
   if (is.null(dim(value)) && length(value) == 1L && n > 1L) {
     value <- rep(value, n)
   }
-  if (!is.numeric(value) || !is.null(dim(value)) || length(value) != n) {
+  if (handler != "quota_vector" &&
+      (!is.numeric(value) || !is.null(dim(value)) || length(value) != n)) {
     stop("'", allowed, "' must be a numeric length-k vector")
   }
   if (handler == "quota_vector") {
@@ -270,7 +259,7 @@ setGeneric(
     return(NULL)
   }
   parameters <- object@parameters
-  slopes <- .trade_promotion_slot(model, "slopes")
+  slopes <- .trade_slot(model, "slopes")
   first <- NULL
   if (identical(object@spec$demand, "ces") && is.list(slopes)) {
     first <- slopes$gamma
@@ -379,7 +368,7 @@ setGeneric(
       policy_state$pre
     } else NULL,
     quantities = quantities,
-    source_ownerPre = .trade_promotion_slot(source_for_copy, "ownerPre")
+    source_ownerPre = .trade_slot(source_for_copy, "ownerPre")
   )
   if (methods::is(target_model, "TariffCournot")) marker$cost_basis <- "physical"
   attr(target_model, "trade_promotion") <- marker
@@ -431,12 +420,12 @@ setGeneric(
   copy_if_missing <- function(name, value) {
     if (is.null(observed[[name]]) && !is.null(value)) observed[[name]] <<- value
   }
-  copy_if_missing("prices", .trade_promotion_slot(model, "pricePre"))
-  copy_if_missing("shares", .trade_promotion_slot(model, "shares"))
-  copy_if_missing("ownerPre", .trade_promotion_slot(model, "ownerPre"))
+  copy_if_missing("prices", .trade_slot(model, "pricePre"))
+  copy_if_missing("shares", .trade_slot(model, "shares"))
+  copy_if_missing("ownerPre", .trade_slot(model, "ownerPre"))
   for (name in c("labels", "priceOutside", "priceStart", "output",
                  "insideSize", "mktSize")) {
-    copy_if_missing(name, .trade_promotion_slot(model, name))
+    copy_if_missing(name, .trade_slot(model, name))
   }
   if (identical(policy_state$name, "quotaPre") &&
       is.null(observed$quantities)) {

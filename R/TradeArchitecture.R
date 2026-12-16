@@ -409,26 +409,9 @@ specify <- function(demand, conduct = NULL, prices, parameters,
   model
 }
 
-## Trade's tariff/quota mechanics are fundamentally different from
-## antitrust's ownership/cost mechanics: calcMC() for every tariff-scaled
-## class resets `pricePre` back to the immutable calibration-time `prices`
-## slot on every call, so `mcPre`/`pricePre` can never be usefully promoted
-## -- `tariffPre`/`quotaPre` must likewise stay pinned at their calibrated
-## value forever (the legacy `.tariff_mc_delta(tariffPre, tariffPost)` wedge
-## is defined relative to that immutable baseline, not to any intermediate
-## step). What DOES need to persist across steps is: (a) the currently
-## active post-policy level, used as the next step's default when a step
-## doesn't specify one, so an untouched policy field doesn't silently reset
-## to the calibrated baseline; (b) the exit mask (`subset`); and (c), for
-## quality-supported classes, the compounding `meanval` shock. All three
-## persist automatically by passing the previous step's raw result forward
-## as the next step's starting state -- no slot promotion is required or
-## correct here.
-
-## Solve one equilibrium for `model` (which may be a previous step's result,
-## not necessarily `fit@model`) by temporarily substituting it into a copy
-## of `fit` and delegating to the existing, already-tested
-## `.trade_recalculate_*` helpers unchanged.
+# Legacy TradeFit uses the calibrated baseline for costs and policy wedges.
+# Carry forward the last policy level, exit mask and cumulative quality change.
+# TariffGameFit advances the baseline separately in TariffGamePath.R.
 .trade_simulate_step <- function(fit, model, tariffPost = NULL, quotaPost = NULL,
                                  exit = NULL, subset = NULL, priceStart = NULL,
                                  bargpowerPost = NULL, isMax = FALSE, arguments = list()) {

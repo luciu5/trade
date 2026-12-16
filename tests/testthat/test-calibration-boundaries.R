@@ -52,7 +52,11 @@ test_that("quota paths share validation and preserve missing and unlimited quota
   args <- list(demand = "logit", prices = b$prices, quantities = 100 * b$shares,
                margins = b$margins, owner = b$ownerPre)
   fit <- do.call(calibrate, c(args, list(conduct = "bertrand", policy = "quota")))
-  for (bad in list(-1, -Inf, NaN, "1")) {
+  unlimited <- rep(NA, nrow(b))
+  direct <- do.call(bertrand_quota, c(args, list(quotaPre = unlimited)))
+  expect_equal(direct@quotaPre, rep(Inf, nrow(b)))
+  expect_equal(simulate(fit, quotaPost = unlimited)@quotaPost, direct@quotaPre)
+  for (bad in list(-1, -Inf, NaN, "1", TRUE)) {
     invalid <- rep(bad, nrow(b))
     expect_error(do.call(bertrand_quota, c(args, list(quotaPre = invalid))), "quotaPre")
     expect_error(simulate(fit, quotaPost = invalid), "quotaPost")

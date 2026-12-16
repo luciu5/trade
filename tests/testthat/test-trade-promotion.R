@@ -358,6 +358,10 @@ test_that("quota promotion uses its exact corresponding implementation", {
   expect_s4_class(promoted, "TradeFit")
   expect_equal(class(promoted@model)[[1L]], "QuotaLogit")
   expect_equal(promoted@spec$policy, "quota")
+  unlimited <- suppressWarnings(suppressMessages(
+    trade::as_trade_fit(source, policy = "quota", quotaPre = rep(NA, 3))
+  ))
+  expect_identical(unlimited@model@quotaPre, promoted@model@quotaPre)
   expect_equal(promoted@model@quotaPre, rep(Inf, 3), tolerance = 0)
   expect_equal(promoted@model@quotaPost, rep(Inf, 3), tolerance = 0)
   expect_equal(unname(promoted@model@pricePre), unname(source@model@pricePre), tolerance = 1e-10)

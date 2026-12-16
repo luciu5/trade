@@ -13,6 +13,9 @@
 #'                  imposed on each product. Default is Inf, which assumes no quota.
 #' @param quotaPost  A vector of length k where each element equals the \strong{new}  quota
 #' (expressed as a proportion of baseline quantities) imposed on each product. Default is Inf, which assumes no quota.
+#' @details Quota fractions must be non-negative. Both \code{NA} and
+#' \code{Inf} indicate an unlimited quota. Zero represents a binding limit
+#' of zero units.
 #' @param parmStart A vector of starting values for demand calibration.
 #' @param priceStart A vector of length k whose elements equal initial guesses for prices.
 #' @param priceOutside price of the outside good. Equals 0 for logit.
@@ -90,11 +93,7 @@ ownerPre <- ownerPost <- owner
 
 mcDelta <- rep(0, length(quantities))
 
-shares_revenue <- shares_quantity <- quantities/sum(quantities)
-
-
-
-if(all(!is.na(prices))) shares_revenue <- prices*shares_quantity/sum(prices*shares_quantity)
+shares_quantity <- quantities / sum(quantities)
 
 if(missing(parmStart)){
   parmStart <- rep(.1,2)
@@ -130,34 +129,7 @@ result <-   switch(demand,
                      labels=labels)
   )
 
-
-
-
-
-
-if(!missing(control.slopes)){
-  result@control.slopes <- control.slopes
-}
-if(!missing(control.equ)){
-  result@control.equ <- control.equ
-}
-
-
-
-## Convert ownership vectors to ownership matrices
-result@ownerPre  <- ownerToMatrix(result,TRUE)
-result@ownerPost <- ownerToMatrix(result,FALSE)
-
-## Calculate Demand Slope Coefficients
-result <- calcSlopes(result)
-
-## Calculate marginal cost
-result@mcPre <-  calcMC(result,TRUE)
-result@mcPost <- calcMC(result,FALSE)
-
-
-
-## Solve Non-Linear System for Price Changes
+  result <- .trade_calibrate_model(result, control.slopes, control.equ)
   .trade_solve_prices(result, isMax = isMax, ..., post_subset = subset,
                       reuse = !isMax && ...length() == 0L)
 }

@@ -111,7 +111,7 @@
   # starting value for inactive products, which remain in indexed storage.
   starts <- .trade_game_prices(model, TRUE)
   finite <- is.finite(starts) & starts > 0
-  if (.trade_game_has(model, "priceStart")) model@priceStart[finite] <- starts[finite]
+  if (.trade_has_slot(model, "priceStart")) model@priceStart[finite] <- starts[finite]
   state$source_model <- model
   if (!is.null(object@source_fit)) {
     working_fit <- object@source_fit

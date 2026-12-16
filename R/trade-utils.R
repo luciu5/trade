@@ -54,6 +54,10 @@
 }
 
 .normalize_quota <- function(quota, n, name) {
+  # rep(NA, n) is logical, and historically denotes no limits.
+  if (is.logical(quota) && is.null(dim(quota)) && all(is.na(quota))) {
+    quota <- as.numeric(quota)
+  }
   if (!is.numeric(quota) || !is.null(dim(quota)) || length(quota) != n) {
     stop("'", name, "' must be a numeric length-k vector")
   }
@@ -113,7 +117,23 @@
   TRUE
 }
 
+# Constructors normalize ownership before building the model. Forward missing
+# controls unchanged so class defaults still govern both solvers.
+.trade_calibrate_model <- function(model, control.slopes, control.equ) {
+  if (!missing(control.slopes)) model@control.slopes <- control.slopes
+  if (!missing(control.equ)) model@control.equ <- control.equ
+  if (.trade_has_slot(model, "tariffPre") && !is(model, "TariffCournot")) {
+    model <- .set_tariff_retention(model)
+  }
+  calcSlopes(model)
+}
+
 .trade_solve_prices <- function(model, ..., post_subset = NULL, reuse = TRUE) {
+  model@mcPre <- calcMC(model, preMerger = TRUE)
+  # The auction cost routine expects an additive change.
+  if (is(model, "Tariff2ndLogit")) model@mcDelta <- model@mcPre * model@mcDelta
+  model@mcPost <- calcMC(model, preMerger = FALSE)
+
   model@pricePre <- calcPrices(model, preMerger = TRUE, ...)
   model@pricePost <- if (isTRUE(reuse) && !is(model, "TariffAIDS") &&
                          !is(model, "Tariff2ndLogit") && .trade_same_stages(model)) {
