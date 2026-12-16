@@ -10,7 +10,7 @@ Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
 Imports: antitrust (>= 1.0.1), coordination (>= 0.1.1), methods, stats
-Suggests: MASS, BB, competitiontoolbox, rmarkdown, knitr, testthat, numDeriv
+Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
 Remotes: luciu5/antitrust@ae5b57a0b6e704275b7c56a2357429ab4f88ba64,
     luciu5/coordination@80af57e88d290cd67f31f9b6133734dc1169f81f
 Config/testthat/edition: 3

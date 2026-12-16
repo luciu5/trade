@@ -7,7 +7,11 @@
 \usage{
 trade_shiny(...)
 }
-\arguments{\item{...}{Arguments passed to \code{competitiontoolbox::ct_shiny()}.}}
+\arguments{\item{...}{Ignored. Retained for compatibility with older scripts.}}
+\value{
+\code{trade_shiny()} issues a deprecation warning and returns
+  its message invisibly.
+}
 \description{
 The functions listed below are deprecated and will be defunct in
   the near future. When possible, alternative functions with similar
@@ -16,7 +20,7 @@ The functions listed below are deprecated and will be defunct in
 }
 \section{\code{trade_shiny}}{
 
-For \code{trade_shiny}, use \code{\link[competitiontoolbox]{ct_shiny}}.
+Use \code{competitiontoolbox::ct_shiny()} to launch the interface.
 }
 
 \keyword{internal}

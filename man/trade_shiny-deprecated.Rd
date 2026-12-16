@@ -2,14 +2,10 @@
 % Please edit documentation in R/trade_shiny.R
 \name{trade_shiny-deprecated}
 \alias{trade_shiny-deprecated}
-\title{A Shiny Interface to the trade Package}
+\title{Deprecated graphical interface}
 \description{
-Launch the current competitiontoolbox interface
-}
-\details{
-This deprecated launcher forwards to \code{competitiontoolbox::ct_shiny()}.
-Install competitiontoolbox 0.9.0 or newer using its public installer.
-The UI remains an optional dependency of trade.
+Use \code{competitiontoolbox::ct_shiny()} to launch the
+  separately installed graphical interface.
 }
 \seealso{
 \code{\link{trade-deprecated}}

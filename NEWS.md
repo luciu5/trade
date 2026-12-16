@@ -1,5 +1,7 @@
 # trade 0.9.1
 
+- `trade_shiny()` now warns without launching the GUI. Run `competitiontoolbox::ct_shiny()` directly. The graphical interface is installed separately.
+
 - Product summaries now label revenue levels `revenuePre` and `revenuePost` when both `levels` and `revenue` are true. Quantity and share labels are unchanged.
 - Calibrate multiproduct Cournot demand and plant costs with the supplied solver controls. Calibration now stops if the optimizer fails.
 - Reuse unchanged baseline solutions and solve eligible monopolistic competition margin equations analytically.
