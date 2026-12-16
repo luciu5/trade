@@ -37,6 +37,22 @@ test_that("Cournot reports the actual plant and product for every account", {
   expect_equal(market[["Gov't Revenue ($)"]], gov)
   delta <- sum(calcProducerSurplus(result, FALSE) - calcProducerSurplus(result, TRUE))
   expect_equal(market[["Net Total Harm ($)"]], market[["Consumer Harm ($)"]] - delta - gov)
+
+  # The only scheduled duty now falls on an unavailable plant-product pair.
+  args$tariffPost[2, 2] <- 0
+  args$productsPost <- matrix(TRUE, 3, 2)
+  args$productsPost[1, 1] <- FALSE
+  removed <- do.call(cournot_tariff, args)
+  printed <- capture.output(detail <- summary(removed, levels = TRUE))
+  expect_true(any(grepl("tariff schedule", printed)))
+  expect_equal(as.character(detail$isForeign[1]), "*")
+  expect_equal(detail$quantityPost[1], 0)
+  printed <- capture.output(market <- summary(removed, market = TRUE))
+  expect_true(any(grepl("when the plant offers the product", printed)))
+  expect_equal(market[["Foreign Firm Harm ($)"]], 0)
+  expect_equal(market[["Gov't Revenue ($)"]], 0)
+  expect_equal(market[["Domestic Firm Benefit ($)"]],
+               sum(calcProducerSurplus(removed, FALSE) - calcProducerSurplus(removed, TRUE)))
 })
 
 test_that("nonlinear plant costs enter welfare as total variable cost", {

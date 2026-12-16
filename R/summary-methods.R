@@ -23,7 +23,9 @@
 #' as national welfare only if the grouping and transfer assumptions fit the market.
 #' \code{TariffGameFit} reports aggregate producer surplus without assigning origin.
 #'
-#' For Cournot, a plant selling both tariffed and untariffed products
+#' For Cournot, the detail marker follows the tariff schedule for each
+#' plant and product. Market welfare counts exposure only in periods when
+#' the plant offers that product. A plant selling both tariffed and untariffed products
 #' has a joint cost. In that case the market summary reports \code{NA} for
 #' group profits and domestic harm. The total producer profit change is printed
 #' separately and equals \code{sum(calcProducerSurplus(object, FALSE) -
@@ -83,6 +85,10 @@ NULL
   }
   label <- if (market) "The foreign group" else "An asterisk (*)"
   cat("\n", label, " indicates ", exposure, ".\n", sep = "")
+  if (is(object, "TariffCournot")) {
+    cat(if (market) "Only periods when the plant offers the product count toward exposure.\n"
+        else "The marker follows the tariff schedule, including periods when the product is unavailable.\n")
+  }
   cat("Policy exposure is a proxy for origin. It does not establish supplier nationality.\n")
   if (!market) {
     cat(if (levels) "\tDeltas are level changes.\n" else "\tDeltas are percent changes.\n")

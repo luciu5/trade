@@ -84,7 +84,9 @@ A single firm can supply products in both groups. Interpret domestic welfare
 as national welfare only if the grouping and transfer assumptions fit the market.
 \code{TariffGameFit} reports aggregate producer surplus without assigning origin.
 
-For Cournot, a plant selling both tariffed and untariffed products
+For Cournot, the detail marker follows the tariff schedule for each
+plant and product. Market welfare counts exposure only in periods when
+the plant offers that product. A plant selling both tariffed and untariffed products
 has a joint cost. In that case the market summary reports \code{NA} for
 group profits and domestic harm. The total producer profit change is printed
 separately and equals \code{sum(calcProducerSurplus(object, FALSE) -
