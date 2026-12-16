@@ -483,3 +483,25 @@ test_that("plain trade fits expose the policy baseline while simulations keep a 
                calcMargins(fit@model, TRUE, level = TRUE))
   expect_error(antitrust::calcPrices(fit, FALSE), "simulate")
 })
+
+test_that("typed policy calls preserve quota and tariff inputs across saved updates", {
+  x <- trade_fit_data()
+  for (policy in c("tariff","quota")) {
+    spec <- model_spec("logit", "bertrand", policy = policy)
+    args <- x[c("prices","quantities","margins","owner")]
+    fit <- do.call(calibrate_model, c(list(spec), args))
+    direct <- do.call(calibrate, c(list(spec), args))
+    expect_equal(calcMC(fit), calcMC(direct))
+    cl <- update(fit, evaluate = FALSE)
+    expect_identical(cl[[1]], quote(trade::calibrate))
+    expect_equal(eval(cl)@spec, spec)
+    expect_equal(calcMC(eval(cl)), calcMC(fit))
+    expect_error(calibrate_model(spec, policy = "tariff"), "policy")
+  }
+  expect_error(specify_model(spec), "not supported")
+  spec <- model_spec("logit", "bertrand")
+  args <- list(prices = x$prices, owner = x$owner, parameters = list(alpha = -48.0457,
+    meanval = c(0, .4149233, 1.1899885, .8252482, .1460183, 1.4865730)))
+  expect_equal(calcMC(do.call(specify_model, c(list(spec), args))),
+               calcMC(do.call(specify, c(list(spec), args))))
+})

@@ -701,7 +701,7 @@ update.TradeFit <- function(object, ..., evaluate = TRUE) {
   }
 
   if (!isTRUE(evaluate)) {
-    return(as.call(c(list(quote(calibrate)), calibration_args)))
+    return(as.call(c(list(quote(trade::calibrate)), calibration_args)))
   }
   do.call(calibrate, calibration_args)
 }

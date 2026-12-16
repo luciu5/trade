@@ -28,10 +28,18 @@ assumption. Miller owns two products. Ownership stays fixed throughout.
 library(trade)
 b <- antitrust::beer
 imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
-fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
+market <- antitrust::model_spec("logit", "bertrand")
+fit <- with(b, calibrate_model(market, prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
 ```
+
+The specification selects the package even when several are attached.
+Here we first fit the ordinary market and then promote it for tariff
+accounting. For direct tariff calibration from quantities, use
+`trade::model_spec("logit", "bertrand", policy = "tariff")` with the
+same generic and supply `quantities` and `owner`. A quota specification
+requires `policy = "quota"` when building the specification.
 
 We scale sales to 100 units. The unit shares sum to one, so buyers can
 switch beers but cannot leave this market. The cost and demand estimates

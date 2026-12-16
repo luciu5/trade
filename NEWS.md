@@ -1,5 +1,7 @@
 # trade 0.9.1
 
+- Re-export `calibrate_model()` and `specify_model()` for specification-based dispatch. Saved update calls use `trade::calibrate()`.
+
 - Select `route = "accounting"` or `"standard"` in `as_trade_fit()`. Omitting it preserves the previous selection.
 - Re-export the antitrust proposal constructors directly. Convert statutory duties once with `tariff_rate()`.
 

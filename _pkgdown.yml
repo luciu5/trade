@@ -37,6 +37,7 @@ reference:
   - trade-package
   - trade-model-registry
   - trade-architecture
+  - calibrate_model
   - as_trade_fit
   - synthetic_market
 - title: Tariff incidence and welfare
