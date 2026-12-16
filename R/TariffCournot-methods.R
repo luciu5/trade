@@ -25,167 +25,132 @@ setMethod("calcMC", "TariffCournot", function(object, preMerger = TRUE) {
   stats::setNames(mc, object@labels[[1L]])
 })
 
+# Capture only the fitted parameter, not the optimizer or its input market.
+.cournot_cost_function <- function(parameter, linear, variable = FALSE) {
+  force(parameter)
+  if (linear) {
+    if (variable) function(q, mcparm = parameter) sum(q, na.rm = TRUE)^2 / (2 * mcparm)
+    else function(q, mcparm = parameter) sum(q, na.rm = TRUE) / mcparm
+  } else {
+    if (variable) function(q, mcparm = parameter) sum(q, na.rm = TRUE) * mcparm
+    else function(q, mcparm = parameter) mcparm
+  }
+}
+
+.cournot_controls <- function(control, start) {
+  # L-BFGS-B expresses its relative stopping criterion in machine epsilons.
+  if (!is.null(control$reltol)) {
+    if (is.null(control$factr)) control$factr <- control$reltol / .Machine$double.eps
+    control$reltol <- NULL
+  }
+  defaults <- list(parscale = ifelse(start == 0, 1, abs(start)),
+                   ndeps = rep(1e-6, length(start)), pgtol = 1e-6, maxit = 1000L)
+  utils::modifyList(defaults, control)
+}
+
 #' @rdname TariffCournot-methods
 #' @export
-setMethod(
-  f= "calcSlopes",
-  signature= "TariffCournot",
-  definition=function(object){
+setMethod("calcSlopes", "TariffCournot", function(object) {
+  p <- object@prices
+  q <- object@quantities
+  q[is.na(q)] <- 0
+  active <- object@productsPre
+  total <- colSums(q)
+  output <- rowSums(q)
+  free <- output < object@capacitiesPre
+  linear <- object@demand == "linear"
+  linear_cost <- object@cost == "linear"
+  estimate <- !length(object@mcfunPre)
+  retention <- 1 - object@tariffPre
+  net <- sweep(retention, 2L, p, "*")
+  observed <- net * (1 - object@margins)
+  observed[!active] <- NA_real_
+  elasticity <- object@mktElast
+  if (any(!is.finite(total) | total <= 0) ||
+      any(!is.na(elasticity) & (!is.finite(elasticity) | elasticity >= 0))) {
+    stop("Cournot calibration requires positive product totals and negative market elasticities")
+  }
 
-    prices <- object@prices
-    quantities <- object@quantities
-    quantities[is.na(quantities)] <- 0
-    margins <- object@margins
-    mktElast <- object@mktElast
-    tariff <- object@tariffPre
+  # Each column is a product. Internalized marginal revenue uses the
+  # retention of each commonly owned plant supplying that product.
+  weighted <- crossprod(object@ownerPre, q * retention)
+  exposure <- weighted / retention
+  derivative <- -sweep(object@margins / exposure, 2L, p, "*")
+  derivative[!active | !is.finite(derivative)] <- NA_real_
+  elasticity_start <- p / (total * elasticity)
+  missing <- is.na(derivative) & active
+  derivative[missing] <- rep(elasticity_start, each = nrow(q))[missing]
+  dp <- colMeans(derivative, na.rm = TRUE)
+  if (any(!is.finite(dp) | dp >= 0)) {
+    stop("Could not identify a negative Cournot demand slope for each product")
+  }
+  slope <- ifelse(linear, dp, dp * total / p)
+  intercept <- ifelse(linear, p - dp * total, log(p) - slope * log(total))
+  start <- c(intercept, slope)
+  lower <- c(ifelse(linear, 0, -Inf), rep(-Inf, ncol(q)))
+  upper <- c(rep(Inf, ncol(q)), -abs(slope) * sqrt(.Machine$double.eps))
 
-
-    cap <- object@capacitiesPre
-
-    retention <- 1 - tariff
-    mc <- t(t(1 - margins) * prices) * retention
-
-    products <- object@productsPre
-    demand <- object@demand
-    owner <- object@ownerPre
-    mcfunPre <- object@mcfunPre
-    nprods <- ncol(quantities)
-    nplants <- nrow(quantities)
-
-    noCosts <- length(mcfunPre) == 0
-    isLinearD <- demand=="linear"
-    isLinearC <- object@cost=="linear"
-
-    quantTot <- colSums(quantities, na.rm = TRUE)
-    quantPlants <- rowSums(quantities, na.rm = TRUE)
-    quantOwner <- owner %*% quantities
-
-    isConstrained <- quantPlants >= cap
-
-    if(!noCosts){
-      mcPre <- sapply(1:nplants, function(i){object@mcfunPre[[i]](quantities[i,])})
+  if (estimate) {
+    implied <- net + sweep(weighted, 2L, dp, "*")
+    implied[!active] <- NA_real_
+    mc <- rowMeans(observed, na.rm = TRUE)
+    absent <- is.na(mc)
+    mc[absent] <- rowMeans(implied, na.rm = TRUE)[absent]
+    parameter <- ifelse(linear_cost, output / mc, mc)
+    if (any(!is.finite(parameter) | parameter <= 0)) {
+      stop("Could not identify a positive cost parameter for each Cournot plant")
     }
+    start <- c(parameter, start)
+    lower <- c(parameter * sqrt(.Machine$double.eps), lower)
+    upper <- c(rep(Inf, nrow(q)), upper)
+  } else {
+    mc <- vapply(seq_len(nrow(q)), function(i) object@mcfunPre[[i]](q[i, ]), numeric(1))
+  }
 
-    sharesOwner <- t(t(quantOwner)/quantTot)
-
-    minDemand <- function(theta){
-
-      if(noCosts){
-
-        thiscap <- theta[1:nplants]
-        theta <- theta[-(1:nplants)]
-        mcPre <- ifelse(isLinearC, quantPlants/thiscap, thiscap)
-
-      }
-
-      thisints <- theta[1:nprods]
-      thisslopes <- theta[-(1:nprods)]
-
-      thisprices <- ifelse(isLinearD, thisints + thisslopes*quantTot,
-                           exp(thisints)*quantTot^thisslopes)
-
-      thisPartial <- ifelse(isLinearD,
-                            thisslopes,
-                            exp(thisints)*thisslopes*quantTot^(thisslopes - 1))
-
-
-      thisFOC <- (t(quantities * retention) * thisPartial) %*% owner +
-        thisprices * t(retention)
-      thisFOC <- t(thisFOC)/mcPre - 1
-      thisFOC[!products] <- NA_real_
-      atCorner <- products & quantities == 0
-      thisFOC[atCorner] <- pmax(0, thisFOC[atCorner])
-      thisFOC <- thisFOC[!isConstrained,]
-
-      dist <- c(thisFOC,thisprices/prices -1 , (1/mktElast)/(thisPartial*quantTot/prices) - 1 )
-
-      if(noCosts){ dist <- c(dist, mcPre/mc - 1)}
-
-      return(sum((dist*10)^2,na.rm=TRUE))
+  plants <- if (estimate) seq_len(nrow(q)) else integer()
+  products <- length(plants) + seq_len(ncol(q))
+  slopes <- products + ncol(q)
+  objective <- function(theta) {
+    if (estimate) {
+      parameter <- theta[plants]
+      mc <- ifelse(linear_cost, output / parameter, parameter)
     }
+    a <- theta[products]
+    b <- theta[slopes]
+    price <- a + b * total
+    price[!linear] <- exp(a[!linear] + b[!linear] * log(total[!linear]))
+    partial <- ifelse(linear, b, price * b / total)
+    mr <- sweep(retention, 2L, price, "*") + sweep(weighted, 2L, partial, "*")
+    foc <- sweep(mr, 1L, mc, "/") - 1
+    corner <- active & q == 0
+    foc[corner] <- pmax(0, foc[corner])
+    foc[!active] <- NA_real_
+    residuals <- c(foc[free, , drop = FALSE], price / p - 1,
+                   p / (elasticity * partial * total) - 1)
+    if (estimate) residuals <- c(residuals, sweep(1 / observed, 1L, mc, "*") - 1)
+    sum((10 * residuals)^2, na.rm = TRUE)
+  }
 
-
-    margGuess <- margins
-    margGuess[is.na(margGuess)] <- -t(t(sharesOwner)/mktElast)[is.na(margGuess)]
-
-    bStart      =   ifelse(isLinearD,
-                           colMeans(-(prices*margGuess)/(sharesOwner*quantTot),na.rm=TRUE),
-                           colMeans(-margGuess/sharesOwner,na.rm=TRUE))
-    intStart    =   ifelse(isLinearD,
-                           prices - bStart*quantTot,
-                           log(prices/(quantTot^bStart)))
-    intStart    =   abs(intStart)
-
-    parmStart   =   c( intStart,bStart)
-
-    lowerB <- c(rep(0, nprods), rep(-Inf, nprods))
-    upperB <- c(rep(Inf,  nprods), rep(0, nprods))
-
-    if(noCosts){
-
-      if(isLinearD) {margStart <- rowMeans(-(sharesOwner*quantTot)/(prices/bStart),na.rm=TRUE) }
-      else{margStart <-  rowMeans(-sharesOwner*bStart,na.rm=TRUE)}
-
-      mcStart  <- abs(prices*(margStart - 1))
-      capStart <- ifelse(isLinearC, quantPlants/mcStart, mcStart)
-      parmStart <- c(capStart,parmStart)
-
-      lowerB <- c(rep(0, nplants), lowerB)
-      upperB <- c(rep(Inf,nplants), upperB)
+  fit <- stats::optim(start, objective, method = "L-BFGS-B",
+                      lower = lower, upper = upper,
+                      control = .cournot_controls(object@control.slopes, start))
+  if (fit$convergence != 0L || !is.finite(fit$value) || any(!is.finite(fit$par))) {
+    stop(sprintf("Cournot calibration failed (code %d): %s", fit$convergence,
+                 if (is.null(fit$message)) "non-finite fit" else fit$message))
+  }
+  if (estimate) {
+    parameters <- stats::setNames(fit$par[plants], object@labels[[1L]])
+    object@mcfunPre <- Map(.cournot_cost_function, parameters, linear_cost)
+    if (!length(object@vcfunPre)) {
+      object@vcfunPre <- Map(.cournot_cost_function, parameters, linear_cost, TRUE)
     }
-
-
-
-    bestParms=stats::optim(parmStart,minDemand, method="L-BFGS-B", lower=lowerB, upper= upperB)$par
-
-    if(isTRUE(all.equal(bestParms[1:nplants],rep(0, nplants),check.names=FALSE))){warning("Some plant-level cost parameters are close to 0.")}
-    if(isTRUE(all.equal(bestParms[-(1:nplants)],rep(0, nprods),check.names=FALSE))){warning("Some demand parameters are close to 0.")}
-
-
-
-    ## if no marginal cost functions are supplied
-    ## assume that plant i's marginal cost is
-    ## q_i/k_i, where k_i is calculated from FOC
-
-    if(noCosts){
-
-      mcparm <- bestParms[1:nplants]
-      bestParms <- bestParms[-(1:nplants)]
-
-
-      mcdef <- ifelse(isLinearC,"function(q,mcparm = %f){ val <- sum(q, na.rm=TRUE) / mcparm; return(val)}",
-                      "function(q,mcparm = %f){ val <- mcparm; return(val)}")
-      mcdef <- sprintf(mcdef,mcparm)
-      mcdef <- lapply(mcdef, function(x){eval(parse(text=x ))})
-
-      object@mcfunPre <- mcdef
-      names(object@mcfunPre) <- object@labels[[1]]
-
-      vcdef <- ifelse(isLinearC,"function(q,mcparm = %f){  val <-  sum(q, na.rm=TRUE)^2 / (mcparm * 2); return(val)}",
-                      "function(q,mcparm = %f){  val <-  sum(q, na.rm=TRUE) * mcparm; return(val)}")
-      vcdef <- sprintf(vcdef,mcparm)
-      vcdef <- lapply(vcdef, function(x){eval(parse(text=x ))})
-
-      object@vcfunPre <- vcdef
-      names(object@vcfunPre) <- object@labels[[1]]
-
-    }
-    if(length(object@mcfunPost)==0){
-      object@mcfunPost <- object@mcfunPre
-      object@vcfunPost <- object@vcfunPre}
-
-    intercepts = bestParms[1:nprods]
-    slopes = bestParms[-(1:nprods)]
-
-
-    object@intercepts <- intercepts
-    object@slopes <-     slopes
-
-
-    return(object)
-
-  })
-
+  }
+  if (!length(object@mcfunPost)) object@mcfunPost <- object@mcfunPre
+  if (!length(object@vcfunPost)) object@vcfunPost <- object@vcfunPre
+  object@intercepts <- unname(fit$par[products])
+  object@slopes <- unname(fit$par[slopes])
+  object
+})
 
 #' @rdname TariffCournot-methods
 #' @export

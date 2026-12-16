@@ -54,12 +54,22 @@
 }
 
 .normalize_quota <- function(quota, n, name) {
-  if(length(quota) != n){
-    stop("'", name, "' must be a length-k vector")
+  if (!is.numeric(quota) || !is.null(dim(quota)) || length(quota) != n) {
+    stop("'", name, "' must be a numeric length-k vector")
   }
-
+  if (any(is.nan(quota)) || any(quota < 0, na.rm = TRUE)) {
+    stop("'", name, "' must be non-negative, with Inf representing no quota")
+  }
   quota[is.na(quota)] <- Inf
   quota
+}
+
+.quota_capacity <- function(quota, quantities) {
+  finite <- is.finite(quota)
+  capacity <- quantities
+  capacity[!finite] <- Inf
+  capacity[finite] <- quota[finite] * quantities[finite]
+  capacity
 }
 
 .owner_to_matrix <- function(owner, n, message) {
@@ -74,13 +84,11 @@
     return(owner)
   }
 
-  if(length(owner) != n){
+  if (!is.atomic(owner) || !is.null(dim(owner)) || length(owner) != n || anyNA(owner)) {
     stop(message)
   }
-
-  owner <- factor(owner, levels = unique(owner))
-  owner <- stats::model.matrix(~-1+owner)
-  tcrossprod(owner)
+  ids <- match(owner, unique(owner))
+  matrix(as.numeric(outer(ids, ids, "==")), n, n)
 }
 
 .tariff_mc_delta <- function(tariffPre, tariffPost) {

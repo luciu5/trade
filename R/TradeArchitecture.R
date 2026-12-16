@@ -286,13 +286,7 @@ specify <- function(demand, conduct = NULL, prices, parameters,
 }
 
 .trade_normalize_policy_vector <- function(value, n, name, quota = FALSE) {
-  if (length(value) != n) stop("'", name, "' must be a length-k vector")
-  if (quota) {
-    value[is.na(value)] <- Inf
-  } else {
-    value <- .normalize_tariff(value, n, name)
-  }
-  value
+  if (quota) .normalize_quota(value, n, name) else .normalize_tariff(value, n, name)
 }
 
 .trade_normalize_policy_matrix <- function(value, dims, name) {
@@ -368,12 +362,8 @@ specify <- function(demand, conduct = NULL, prices, parameters,
 
   if (is(model, "QuotaLogit")) {
     promotion <- attr(model, "trade_promotion", exact = TRUE)
-    if (!is.null(promotion)) {
-      model@capacitiesPost <- ifelse(is.infinite(quotaPost), Inf,
-                                     quotaPost * promotion$quantities)
-    } else {
-      model@capacitiesPost <- quotaPost * model@shares * model@insideSize
-    }
+    quantities <- if (!is.null(promotion)) promotion$quantities else model@shares * model@insideSize
+    model@capacitiesPost <- .quota_capacity(quotaPost, quantities)
   }
   model@subset <- subset
   if (!is.null(priceStart)) model@priceStart <- priceStart

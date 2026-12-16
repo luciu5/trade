@@ -226,15 +226,7 @@ setGeneric(
     stop("'", allowed, "' must be a numeric length-k vector")
   }
   if (handler == "quota_vector") {
-    ## Replace missing quotas only after checking the supplied type so malformed
-    ## character values receive the policy argument error below.
-    if (!is.numeric(value)) {
-      stop("'quotaPre' must be a numeric length-k vector")
-    }
-    value[is.na(value)] <- Inf
-    if (any(value < 0)) {
-      stop("'quotaPre' must be non-negative, with Inf representing no quota")
-    }
+    value <- .normalize_quota(value, n, "quotaPre")
   } else {
     value <- .normalize_tariff(value, n, "tariffPre")
   }
@@ -329,11 +321,7 @@ setGeneric(
     if (any(policy_state$pre < 1 & quantities > 0)) {
       stop("'quotaPre' cannot be below 1 for products with positive fitted output: the source baseline would violate the supplied quota")
     }
-    ## Inf * 0 is NaN; explicit no-quota handling keeps zero-output products
-    ## and the default unconstrained state well-defined.
-    capacities <- ifelse(is.infinite(policy_state$pre), Inf,
-                         policy_state$pre * quantities)
-    if (!is.null(names(quantities))) names(capacities) <- names(quantities)
+    capacities <- .quota_capacity(policy_state$pre, quantities)
     values$quotaPre <- policy_state$pre
     values$quotaPost <- policy_state$post
     values$capacitiesPre <- capacities

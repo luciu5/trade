@@ -858,7 +858,7 @@ synthetic_market <- function(
     policy_pre <- if (policy == "tariff") {
         if (is.null(tariffPre)) rep(0, n) else tariffPre
     } else {
-        if (is.null(quotaPre)) rep(Inf, n) else quotaPre
+        if (is.null(quotaPre)) rep(Inf, n) else .normalize_quota(quotaPre, n, "quotaPre")
     }
     if (length(policy_pre) != n || anyNA(policy_pre)) {
         stop("the selected pre-policy vector must have one non-missing value per product")

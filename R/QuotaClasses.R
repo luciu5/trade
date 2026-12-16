@@ -12,6 +12,14 @@
 
 NULL
 
+.validate_stored_quota <- function(pre, post) {
+  if (!is.numeric(pre) || !is.numeric(post) || anyNA(pre) || anyNA(post) ||
+      any(pre < 0) || any(post < 0)) {
+    stop("Stored quotas must be non-negative, with Inf representing no quota")
+  }
+  TRUE
+}
+
 #'@rdname Quota-classes
 #' @export
 setClass("QuotaCournot", contains = "Cournot",
@@ -26,10 +34,7 @@ setClass("QuotaCournot", contains = "Cournot",
            ){
            stop("'quotaPre' and 'quotaPost' must have the same dimensions as 'quantities'")
            }
-           if(any(is.na(object@quotaPre)) ||
-              any(is.na(object@quotaPost)) ){
-             stop("'quotaPre' and 'quotaPost' elements should be Inf rather than NA")
-           }
+           .validate_stored_quota(object@quotaPre, object@quotaPost)
          })
 
 #'@rdname Quota-classes
@@ -40,16 +45,12 @@ setClass("QuotaLogit", contains = "LogitCapALM",
            quotaPost       = "numeric"),
          validity = function(object){
 
-           if(!isTRUE(all.equal(length(object@quotaPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@quotaPost), length(object@shares)))
-           ){
-             stop("'quotaPre' and 'quotaPost' must have the same dimensions as 'quantities'")
+           n <- length(object@shares)
+           if (!is.null(dim(object@quotaPre)) || !is.null(dim(object@quotaPost)) ||
+               length(object@quotaPre) != n || length(object@quotaPost) != n) {
+             stop("Quota lengths must match the number of products")
            }
-
-           if(any(is.na(object@quotaPre)) ||
-              any(is.na(object@quotaPost)) ){
-             stop("'quotaPre' and 'quotaPost' elements should be Inf rather than NA")
-           }
+           .validate_stored_quota(object@quotaPre, object@quotaPost)
          })
 
 

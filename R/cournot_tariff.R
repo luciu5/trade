@@ -123,9 +123,12 @@ cournot_tariff <- function(
   labels,
   ...){
 
-  shares <- as.vector(quantities/sum(quantities))
-
-  nprods <- length(prices)
+  if (!is.matrix(quantities) || length(mktElast) != ncol(quantities) ||
+      length(demand) != ncol(quantities) || !all(demand %in% c("linear", "log")) ||
+      length(cost) != nrow(quantities) || !all(cost %in% c("linear", "constant"))) {
+    stop("Supply demand and mktElast per product, and linear or constant cost per plant")
+  }
+  shares <- as.vector(quantities / sum(quantities, na.rm = TRUE))
 
   tariffPre <- .normalize_tariff_matrix(tariffPre, dim(quantities), "tariffPre")
   tariffPost <- .normalize_tariff_matrix(tariffPost, dim(quantities), "tariffPost")
@@ -164,6 +167,7 @@ cournot_tariff <- function(
   if(!missing(control.slopes)){
     result@control.slopes <- control.slopes
   }
+  if (!missing(control.equ)) result@control.equ <- control.equ
 
 
   ## Convert ownership vectors to ownership matrices

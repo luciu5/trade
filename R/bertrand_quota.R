@@ -80,8 +80,8 @@ insideSize = sum(quantities,na.rm=TRUE)
 quotaPre <- .normalize_quota(quotaPre, nprods, "quotaPre")
 quotaPost <- .normalize_quota(quotaPost, nprods, "quotaPost")
 
-capacitiesPre <- quotaPre*quantities
-capacitiesPost <- quotaPost*quantities
+capacitiesPre <- .quota_capacity(quotaPre, quantities)
+capacitiesPost <- .quota_capacity(quotaPost, quantities)
 
 owner <- .owner_to_matrix(owner, nprods,
                           "'owner' must be supplied as a length-k vector or k x k ownership matrix")
