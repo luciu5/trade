@@ -7,7 +7,7 @@ news:
   cran_dates: false
 navbar:
   structure:
-    left: [get_started, reference, articles, ioverse]
+    left: [get_started, reference, articles, ioverse, news]
     right: [search, github]
   components:
     ioverse:

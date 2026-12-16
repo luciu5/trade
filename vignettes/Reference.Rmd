@@ -1,6 +1,9 @@
 ---
 title: "Who pays a tariff?"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
 vignette: >
   %\VignetteIndexEntry{Who pays a tariff?}
   %\VignetteEngine{knitr::rmarkdown}
@@ -125,14 +128,27 @@ beers sold. Because markups already differ across brands, switching can
 offset some existing distortions. World welfare rises by just 0.001 in
 this example. That small gain depends on which brands buyers choose.
 
+The fitted-game summary reports producer surplus across all countries.
+Use the import indicator above to isolate domestic producers.
+
+```{r tariff-summary}
+summary(taxed, market = TRUE)
+```
+
 In legacy tariff summaries, the foreign group includes products with a
 positive tariff in either period. This proxy can place duty-free, exempt
 or subsidized imports in the domestic group. A multinational firm can
 sell products in both groups. Check the assumed origin of each product
 before interpreting domestic harm as a national welfare measure.
 
-```{r checks, include=FALSE}
+Check both equilibria before interpreting the welfare comparison.
+
+```{r equilibrium}
 checks <- checkEquilibrium(taxed, level = "full")
+with(checks, table(stage, status))
+```
+
+```{r checks, include=FALSE}
 stopifnot(all(c("pre", "post") %in% checks$stage), all(checks$status == "pass"),
   max(abs(post$producer_profit + post$government_revenue -
           (post$price - post$physical_cost) * post$q)) < 1e-8,

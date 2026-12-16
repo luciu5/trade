@@ -9,10 +9,10 @@ Author: Charles Taragin [aut, cre]
 Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
-Imports: antitrust (>= 1.0.1), coordination (>= 0.1.0), methods, stats
+Imports: antitrust (>= 1.0.1), coordination (>= 0.1.1), methods, stats
 Suggests: MASS, BB, competitiontoolbox, rmarkdown, knitr, testthat, numDeriv
-Remotes: luciu5/antitrust@1972337392273fa2145434acf409ae860561974e,
-    luciu5/coordination@fbb5343042a5b1564927fbe9839e3696e0c5d651
+Remotes: luciu5/antitrust@ae5b57a0b6e704275b7c56a2357429ab4f88ba64,
+    luciu5/coordination@80af57e88d290cd67f31f9b6133734dc1169f81f
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Description: A collection of tools for trade practitioners, including the ability to calibrate different consumer demand systems and simulate the effects of tariffs and quotas under different competitive regimes. These tools are derived from Anderson et al. (2001) <doi:10.1016/S0047-2727(00)00085-2> and Froeb et al. (2003) <doi:10.1016/S0304-4076(02)00166-5>.
