@@ -22,6 +22,7 @@ LazyLoad: yes
 Collate: 
     'Counterfactual.R'
     'TariffClasses.R'
+    'TariffAccounting.R'
     'ps-methods.R'
     'HypoMonMethods.R'
     'QuotaClasses.R'

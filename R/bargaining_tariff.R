@@ -169,12 +169,7 @@ bargaining_tariff <- function(
 
   result@ownerPre <- ownerToMatrix(result, TRUE)
   result@ownerPost <- ownerToMatrix(result, FALSE)
-  result <- antitrust::setRetention(
-    result,
-    retentionPre = 1 - tariffPre,
-    retentionPost = 1 - tariffPost
-  )
-
+  result <- .set_tariff_retention(result)
   result <- calcSlopes(result)
 
   result@mcPre <- calcMC(result, TRUE)

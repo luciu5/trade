@@ -76,7 +76,7 @@
     }
     reference_price <- costs[reference_product] / (1 - margin)
     reference_effective_markup <- reference_price -
-        costs[reference_product] / (1 - tariff[reference_product])
+        .tariff_effective_cost(costs[reference_product], tariff[reference_product])
     if (!is.finite(reference_effective_markup) ||
         reference_effective_markup <= 0) {
         stop("the reference margin must exceed the reference tariff rate to imply a positive demand markup")
@@ -120,7 +120,7 @@
     if (!is.finite(alpha) || alpha >= 0) {
         stop("the reference markup does not identify a finite negative Logit price coefficient")
     }
-    prices <- costs / (1 - tariff) + markups
+    prices <- .tariff_effective_cost(costs, tariff) + markups
     if (any(!is.finite(prices)) || any(prices <= 0)) {
         stop("trade observed inputs imply invalid equilibrium consumer prices")
     }
@@ -155,7 +155,7 @@
         stop("'tariffPre' must contain finite rates in [0, 1)")
     }
     reference_price <- costs[ref] / (1 - margin)
-    effective_reference_markup <- reference_price - costs[ref] / (1 - tariff[ref])
+    effective_reference_markup <- reference_price - .tariff_effective_cost(costs[ref], tariff[ref])
     if (!is.finite(effective_reference_markup) ||
         effective_reference_markup <= 0) {
         stop("reference margin must exceed the reference tariff rate")
@@ -173,7 +173,7 @@
     }
     alpha <- -coefficient[ref] / effective_reference_markup
     markups <- coefficient / (-alpha)
-    prices <- costs / (1 - tariff) + markups
+    prices <- .tariff_effective_cost(costs, tariff) + markups
     meanval <- log(shares / shares[ref])
     if (spec$conduct != "auction2nd") {
         meanval <- meanval - alpha * (prices - prices[ref])
@@ -191,7 +191,7 @@
         stop("'tariffPre' must contain finite rates in [0, 1)")
     }
     reference_price <- costs[ref] / (1 - margin)
-    demand_margin <- (margin - tariff[ref]) / (1 - tariff[ref])
+    demand_margin <- (margin - tariff[ref]) / .tariff_retention(tariff[ref])
     if (demand_margin <= 0) {
         stop("reference margin must exceed the reference tariff rate")
     }
@@ -222,7 +222,7 @@
         abs(curvature_residual) > 1e-8) {
         stop("tariff CES ownership and policy imply inadmissible demand margins")
     }
-    prices <- costs / (1 - tariff) / (1 - all_margin)
+    prices <- .tariff_effective_cost(costs, tariff) / (1 - all_margin)
     if (any(!is.finite(prices)) || any(prices <= 0)) {
         stop("tariff CES implies invalid consumer prices")
     }
@@ -275,7 +275,7 @@
         stop("Stackelberg observed mode requires a positive passive outside share")
     }
     ref_price <- costs[ref] / (1 - market$observed$reference_margin)
-    effective_costs <- costs / (1 - tariff)
+    effective_costs <- .tariff_effective_cost(costs, tariff)
     ref_markup <- ref_price - effective_costs[ref]
     if (!is.finite(ref_markup) || ref_markup <= 0) {
         stop("the reference margin must exceed the reference tariff rate to identify a positive Stackelberg demand markup")
@@ -482,7 +482,7 @@
         prices <- as.numeric(fit@model@pricePre)
         costs <- market$observed$costs
         effective_costs <- as.numeric(fit@model@mcPre)
-        retention <- if (policy == "tariff") 1 - policy_pre else rep(1, length(costs))
+        retention <- if (policy == "tariff") .tariff_retention(policy_pre) else rep(1, length(costs))
         physical_costs <- effective_costs * retention
         target_shares <- if (fit@spec$conduct == "stackelberg") {
             market$observed$unconditional_shares

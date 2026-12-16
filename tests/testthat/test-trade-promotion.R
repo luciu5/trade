@@ -152,6 +152,28 @@ test_that("selective tariffs leave domestic firms responsive in every direct pro
     result <- suppressWarnings(trade::simulate(fit, tariffPost = tau))
     expect_true(all(is.finite(result@pricePost)), info = key)
     expect_equal(unname(result@ownerPost), unname(source@model@ownerPre), info = key)
+    for (pre in c(TRUE, FALSE)) {
+      rates <- if (pre) result@tariffPre else result@tariffPost
+      price <- if (pre) result@pricePre else result@pricePost
+      accounts <- .legacy_tariff_accounts(result, pre)
+      profit <- antitrust::calcProducerSurplus(result, pre)
+      if (methods::is(result, "TariffCournot")) {
+        q <- if (pre) result@quantityPre else result@quantityPost
+        gross <- sweep(q, 2, price, "*")
+        total <- rowSums(gross) - antitrust::calcVC(result, pre)
+        receipts <- rowSums(accounts$government_revenue)
+      } else {
+        q <- antitrust::calcQuantities(result, pre)
+        gross <- price * q
+        total <- (price - source@model@mcPre) * q
+        receipts <- accounts$government_revenue
+      }
+      expect_true(all(is.finite(total)), info = key)
+      expect_equal(as.numeric(accounts$government_revenue), as.numeric(rates * gross),
+                   tolerance = 1e-9, info = key)
+      expect_equal(as.numeric(profit + receipts), as.numeric(total),
+                   tolerance = 1e-7, info = key)
+    }
     if (methods::is(result, "TariffCournot")) {
       expect_true(abs(result@quantityPost[1] - result@quantityPre[1]) > 1e-7, info = key)
     } else {

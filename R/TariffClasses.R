@@ -14,22 +14,11 @@
 NULL
 
 .validTariffVector <- function(object) {
-  if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-     !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-  ){
-    stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'quantities'")
-  }
-
-  if(any(is.na(object@tariffPre)) ||
-     any(is.na(object@tariffPost)) ){
+  if (anyNA(object@tariffPre) || anyNA(object@tariffPost)) {
     stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
   }
-
-  if (any(!is.finite(c(object@tariffPre, object@tariffPost))) ||
-      any(c(object@tariffPre, object@tariffPost) >= 1)) {
-    stop("tariffs must be finite and less than 1")
-  }
-
+  .normalize_tariff(object@tariffPre, length(object@shares), "tariffPre")
+  .normalize_tariff(object@tariffPost, length(object@shares), "tariffPost")
   TRUE
 }
 
@@ -63,22 +52,12 @@ setClass("Tariff2ndLogit", contains = "Auction2ndLogitALM",
          representation=representation(
            tariffPre       = "numeric",
            tariffPost       = "numeric"),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'quantities'")
+         validity = function(object) {
+           .validTariffVector(object)
+           if (anyNA(object@prices) || any(object@prices < 0)) {
+             stop("'prices' values must be non-missing and positive")
            }
-
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-
-           if(any(object@prices<0 | is.na(object@prices),na.rm=TRUE)){
-             stop("'prices' values must be non-missing and positive")}
-
+           TRUE
          })
 
 #'@rdname Tariff-classes
@@ -87,20 +66,7 @@ setClass("TariffBargainingLogit", contains = "BargainingLogit",
          representation=representation(
            tariffPre       = "numeric",
            tariffPost       = "numeric"),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'quantities'")
-           }
-
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-
-         })
+         validity = .validTariffVector)
 
 #'@rdname Tariff-classes
 #' @export
@@ -180,19 +146,7 @@ setClass("TariffMonComLogit", contains = "Logit",
          prototype=list(
          control.slopes=list(reltol=.Machine$double.eps^0.25)
            ),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'quantities'")
-           }
-
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-         })
+         validity = .validTariffVector)
 
 #'@rdname Tariff-classes
 #' @export
@@ -203,19 +157,7 @@ setClass("TariffMonComCES", contains = "CES",
          prototype=list(
            control.slopes=list(reltol=.Machine$double.eps^0.25)
          ),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'revenues'")
-           }
-
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-         })
+         validity = .validTariffVector)
 
 #'@rdname Tariff-classes
 #' @export
@@ -223,18 +165,7 @@ setClass("TariffCES", contains = "CESALM",
          representation=representation(
            tariffPre       = "numeric",
            tariffPost       = "numeric"),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'quantities'")
-           }
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-         })
+         validity = .validTariffVector)
 
 #'@rdname Tariff-classes
 #' @export
@@ -242,18 +173,7 @@ setClass("TariffAIDS", contains = "AIDS",
          representation=representation(
            tariffPre       = "numeric",
            tariffPost       = "numeric"),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'quantities'")
-           }
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-         })
+         validity = .validTariffVector)
 
 #'@rdname Tariff-classes
 #' @export
@@ -261,20 +181,7 @@ setClass("TariffBargainingCES", contains = "BargainingCES",
          representation=representation(
            tariffPre       = "numeric",
            tariffPost       = "numeric"),
-         validity = function(object){
-
-           if(!isTRUE(all.equal(length(object@tariffPre), length(object@shares))) ||
-              !isTRUE(all.equal(length(object@tariffPost), length(object@shares)))
-           ){
-             stop("'tariffPre' and 'tariffPost' must have the same dimensions as 'shares'")
-           }
-
-           if(any(is.na(object@tariffPre)) ||
-              any(is.na(object@tariffPost)) ){
-             stop("'tariffPre' and 'tariffPost' elements should be 0 rather than NA")
-           }
-
-         })
+         validity = .validTariffVector)
 
 #'@rdname Tariff-classes
 #' @export

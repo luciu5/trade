@@ -280,7 +280,7 @@ setClass(
 
 .trade_game_uniform_tariff <- function(tariff, owner, when = "post-policy") {
   for (firm in unique(owner)) {
-    values <- 1 - tariff[owner == firm]
+    values <- .tariff_retention(tariff[owner == firm])
     relative_spread <- if (length(values)) {
       (max(values) - min(values)) / max(values)
     } else 0
@@ -456,7 +456,7 @@ setClass(
     .trade_game_error("trade_tariff_invalid_ownership",
                       "baseline ownership must contain one ID per product")
   }
-  cpre <- kappa * (1 - tariff)
+  cpre <- .tariff_physical_cost(kappa, tariff)
   if (any(!is.finite(cpre) | cpre <= 0)) {
     .trade_game_error("trade_tariff_invalid_cost_state",
                       "recovered physical baseline costs must be finite and positive")
@@ -467,8 +467,8 @@ setClass(
     tariff_convention = "consumer_price_fraction",
     tariffPre = tariff,
     tariffPost = tariff,
-    retentionPre = 1 - tariff,
-    retentionPost = 1 - tariff,
+    retentionPre = .tariff_retention(tariff),
+    retentionPost = .tariff_retention(tariff),
     cost_basis = "effective",
     margin_basis = "net_revenue",
     kappaPre = kappa,
@@ -558,7 +558,7 @@ setClass(
     baseline_owner[, fringe] <- 0
     diag(baseline_owner) <- 1
   }
-  .trade_check_baseline_retention(model, 1 - tau, baseline_owner)
+  .trade_check_baseline_retention(model, .tariff_retention(tau), baseline_owner)
   .trade_game_parse_contract(arguments, tau, native = native)
   source_diagnostics <- if (native) NULL else object@diagnostics
   if (any(abs(tau) > 1e-14)) {
@@ -577,8 +577,8 @@ setClass(
   kappa <- .trade_game_source_costs(model)
   source_model <- .trade_game_baseline_model(model)
   source_model <- antitrust::setRetention(source_model,
-                                          retentionPre = 1 - tau,
-                                          retentionPost = 1 - tau)
+                                          retentionPre = .tariff_retention(tau),
+                                          retentionPost = .tariff_retention(tau))
   if (!native) {
     source_model@mcPre <- source_model@mcPost <- kappa
     source_model <- antitrust::initialize_cost_state(source_model)
@@ -590,7 +590,7 @@ setClass(
   state$entrant_tariff <- entrant_tariff
   wrapped_model <- source_model
   wrapped_model <- antitrust::setRetention(wrapped_model,
-    retentionPre = 1 - tau, retentionPost = 1 - tau)
+    retentionPre = .tariff_retention(tau), retentionPost = .tariff_retention(tau))
   .trade_game_new_fit(if (native) model else object, wrapped_model, state, spec,
                       route = "tariff_reuse_promote", source_fit = source_fit)
 }
@@ -802,8 +802,8 @@ setClass(
   }
 
   cpost <- state$cPre * (1 + delta_physical)
-  rpost <- 1 - tau
-  kpost <- cpost / rpost
+  rpost <- .tariff_retention(tau)
+  kpost <- .tariff_effective_cost(cpost, tau)
   if (any(!is.finite(cpost) | cpost <= 0) || any(!is.finite(kpost) | kpost <= 0)) {
     .trade_game_error("trade_tariff_invalid_cost_state",
                       "post physical and effective costs must be finite and positive")
@@ -1051,14 +1051,8 @@ setMethod("calcMC", "TariffGameFit", function(object, preMerger = TRUE, ...) {
 #' @rdname antitrust-reexports
 #' @export
 setMethod("calcProducerSurplus", "TariffGameFit", function(object, preMerger = TRUE, ...) {
-  prices <- calcPrices(object, preMerger = preMerger)
-  quantities <- .trade_game_account_quantities(object, preMerger)
-  costs <- if (preMerger) object@tariff_state$cPre else object@tariff_state$cPost
-  tau <- if (preMerger) object@tariff_state$tariffPre else object@tariff_state$tariffPost
-  unit_profit <- (1 - tau) * prices - costs
-  unit_profit[as.numeric(quantities) == 0 & !is.finite(unit_profit)] <- 0
-  stats::setNames(unit_profit * as.numeric(quantities),
-                  object@tariff_state$labels)
+  accounts <- tariff_accounts(object, preMerger)
+  stats::setNames(accounts$producer_profit, accounts$product)
 })
 
 #' @rdname antitrust-reexports
@@ -1145,7 +1139,7 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
       if (!is.finite(denominator) || denominator <= 0) return(NA_real_)
       sum(accounts$price * q, na.rm = TRUE) / denominator
     }
-    welfare <- tariff_welfare(object)
+    welfare <- .trade_game_welfare(object, pre, post)
     result <- data.frame(
       pricePre = weighted_price(pre),
       pricePost = weighted_price(post),
@@ -1197,30 +1191,22 @@ tariff_accounts <- function(object, preMerger = FALSE) {
   tau <- if (preMerger) state$tariffPre else state$tariffPost
   kappa <- if (preMerger) state$kappaPre else state$kappaPost
   costs <- if (preMerger) state$cPre else state$cPost
-  gross <- prices * quantities
-  ## Equilibrium result objects conventionally retain NA prices for exited
-  ## products.  Their zero output makes every account exactly zero; avoid
-  ## propagating the indeterminate NA * 0 into welfare sums.
-  gross[quantities == 0 & !is.finite(gross)] <- 0
-  net <- (1 - tau) * gross
-  profit <- (1 - tau) * gross - costs * quantities
-  government <- tau * gross
+  accounts <- .tariff_product_accounts(prices, quantities, tau, costs)
   data.frame(
     product = state$labels,
     firm = if (preMerger) state$ownerPre else state$ownerPost,
     price = prices,
     q = quantities,
     tau = as.numeric(tau),
-    gross_revenue = gross,
-    net_revenue = net,
+    gross_revenue = accounts$gross_revenue,
+    net_revenue = accounts$net_revenue,
     effective_cost = as.numeric(kappa),
     physical_cost = as.numeric(costs),
     effective_unit_markup = prices - as.numeric(kappa),
-    physical_unit_profit = (1 - tau) * prices - costs,
-    net_margin = ifelse(net == 0, NA_real_,
-                        ((1 - tau) * prices - costs) / ((1 - tau) * prices)),
-    producer_profit = profit,
-    government_revenue = government,
+    physical_unit_profit = accounts$physical_unit_profit,
+    net_margin = accounts$net_margin,
+    producer_profit = accounts$producer_profit,
+    government_revenue = accounts$government_revenue,
     stringsAsFactors = FALSE,
     row.names = state$labels
   )
@@ -1254,10 +1240,13 @@ tariff_welfare <- function(object) {
   if (!methods::is(object, "TariffGameFit")) {
     .trade_game_error("trade_tariff_invalid_object", "object must be a TariffGameFit")
   }
-  pre <- tariff_accounts(object, TRUE)
-  post <- tariff_accounts(object, FALSE)
-  ps_delta <- sum(post$producer_profit) - sum(pre$producer_profit)
-  gov_delta <- sum(post$government_revenue) - sum(pre$government_revenue)
+  .trade_game_welfare(object, tariff_accounts(object, TRUE), tariff_accounts(object, FALSE))
+}
+
+.trade_game_welfare <- function(object, pre, post) {
+  delta <- .tariff_changes(pre, post)
+  ps_delta <- sum(delta$profit)
+  gov_delta <- delta$government
   cv <- try(CV(object), silent = TRUE)
   cv <- if (inherits(cv, "try-error")) NA_real_ else as.numeric(cv)
   list(

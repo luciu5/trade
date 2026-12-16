@@ -128,7 +128,7 @@ NULL
       demand = "blp", conduct = spec$conduct,
       prices = prices, shares = shares, margins = margins,
       ownerPre = owner_pre, s0 = arguments$s0,
-      revenueRetentionPre = 1 - tariffPre
+      revenueRetentionPre = .tariff_retention(tariffPre)
     ),
     .trade_blp_antitrust_options(arguments)
   )
@@ -168,7 +168,7 @@ NULL
     list(
       demand = "blp", conduct = spec$conduct, prices = prices,
       parameters = blp_parameters, ownerPre = owner_pre, shares = shares,
-      margins = arguments$margins, revenueRetentionPre = 1 - tariffPre
+      margins = arguments$margins, revenueRetentionPre = .tariff_retention(tariffPre)
     ),
     .trade_blp_antitrust_options(arguments, include_s0 = TRUE)
   )

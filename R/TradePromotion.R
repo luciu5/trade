@@ -354,7 +354,7 @@ setGeneric(
       target_model <- .trade_promoted_cournot_costs(target_model)
     } else {
       if (!identical(target$conduct, "moncom")) {
-        .trade_check_baseline_retention(source_for_copy, 1 - policy_state$pre)
+        .trade_check_baseline_retention(source_for_copy, .tariff_retention(policy_state$pre))
       }
       target_model <- .set_tariff_retention(target_model)
       ## Promotion reinterprets the fitted effective baseline, without changing
@@ -391,7 +391,7 @@ setGeneric(
 ## physical costs without changing any fitted choices. Apply the same
 ## conversion to MC and VC; otherwise equilibrium and profit accounts disagree.
 .trade_promoted_cournot_costs <- function(model) {
-  retention <- 1 - model@tariffPre
+  retention <- .tariff_retention(model@tariffPre)
   n <- nrow(retention)
   owner <- .owner_to_matrix(model@ownerPre, n, "baseline plant ownership is invalid")
   active <- model@productsPre

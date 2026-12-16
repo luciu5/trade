@@ -8,96 +8,18 @@
 #'@include TariffClasses.R
 NULL
 
-.calcProducerSurplusTariffDifferentiated <- function(object, preMerger = TRUE) {
-
-  if( preMerger) {
-    prices <- object@pricePre
-    mc     <- object@mcPre
-    tariff <-  object@tariffPre
-  }
-  else{prices <- object@pricePost
-  mc     <- object@mcPost
-  tariff <-  object@tariffPost
-  }
-
-
-  output <- calcQuantities(object,preMerger)
-
-  if (all(is.na(output))){
-    warning("'calcQuantities' yielded all NAs. Using 'calcShares' instead")
-    output <- calcShares(object,preMerger,revenue=FALSE)
-  }
-
-  ps <- (prices - mc) * output
-
-  ps <- ps * (1 - tariff)
-
-  names(ps) <- object@labels
-
-  return(ps)
+.trade_producer_surplus <- function(object, preMerger = TRUE) {
+  .legacy_tariff_accounts(object, preMerger)$producer_profit
 }
 
 #' @rdname ps-methods
 #' @export
-setMethod(
-
-  f= "calcProducerSurplus",
-  signature= "TariffBertrand",
-  definition=function(object,preMerger=TRUE){
-
-    .calcProducerSurplusTariffDifferentiated(object, preMerger)
-
-  }
-
-)
+setMethod("calcProducerSurplus", "TariffBertrand", .trade_producer_surplus)
 
 #' @rdname ps-methods
 #' @export
-setMethod(
-
-  f= "calcProducerSurplus",
-  signature= "TariffLogitCournotModels",
-  definition=function(object,preMerger=TRUE){
-
-    .calcProducerSurplusTariffDifferentiated(object, preMerger)
-
-  }
-
-)
+setMethod("calcProducerSurplus", "TariffLogitCournotModels", .trade_producer_surplus)
 
 #' @rdname ps-methods
 #' @export
-setMethod(
-  f= "calcProducerSurplus",
-  signature= "TariffCournot",
-  definition=function(object,preMerger=TRUE){
-
-
-    if( preMerger) {
-
-      tariff <-    object@tariffPre
-
-    }
-    else{
-      tariff <-   object@tariffPost
-
-    }
-
-
-    rev <- calcRevenues(object, preMerger= preMerger)
-    rev <- rev * (1 - tariff)
-
-    vc <- calcVC(object, preMerger= preMerger)
-
-    ps <- rowSums(rev, na.rm=TRUE) - vc
-
-
-    names(ps) <- object@labels[[1]]
-
-    return(ps)
-  }
-
-)
-
-
-
+setMethod("calcProducerSurplus", "TariffCournot", .trade_producer_surplus)

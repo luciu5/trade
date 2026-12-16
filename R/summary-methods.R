@@ -14,6 +14,25 @@
 #' @return Prints either market or product/plant-level summary and invisibly returns a data frame containing the same information.
 #'@include TariffClasses.R
 NULL
+.trade_weighted_change <- function(change, weights) {
+  valid <- is.finite(change) & is.finite(weights)
+  total <- sum(weights[valid])
+  if (total <= 0) return(NA_real_)
+  sum(change[valid] * weights[valid]) / total
+}
+
+.trade_welfare_row <- function(welfare) {
+  data.frame(
+    'Consumer Harm ($)' = welfare$cv,
+    'Domestic Firm Benefit ($)' = welfare$domestic,
+    'Foreign Firm Harm ($)' = -welfare$foreign,
+    "Gov't Revenue ($)" = welfare$government,
+    'Net Domestic Harm ($)' = welfare$cv - welfare$domestic - welfare$government,
+    'Net Total Harm ($)' = welfare$cv - welfare$total - welfare$government,
+    check.names = FALSE
+  )
+}
+
 #' @rdname summary-methods
 #' @export
 setMethod(
@@ -80,45 +99,20 @@ setMethod(
 
     rownames(results) <- paste(isForeign,object@labels)
 
-    sharesPost <- calcShares(object,FALSE,revenue)
-
-    if(market){
-
-
-      istaxed <- tariffPre > 0 | tariffPost>0
-
-      thisgovrev <- thispsdelta <- thiscv <- NA_real_
-
-      try(thiscv <- CV(object),silent = TRUE)
-
-
-      thispsdelta  <- NA_real_
-
-      try(thisgovrev <- sum(tariffPost * calcRevenues(object, preMerger = FALSE) - tariffPre * calcRevenues(object, preMerger = TRUE), na.rm=TRUE)/100)
-
-      try(thispsdelta  <- tapply(calcProducerSurplus(object,preMerger=FALSE) - calcProducerSurplus(object,preMerger=TRUE), istaxed,sum),silent=TRUE)
-
-
-      foreignshare <- outPost[istaxed]
-      domesticshare <- outPost[!istaxed]
-
-
-      results <- with(results, data.frame(
-       # 'Pre-Tariff HHI' = as.integer(round(hhi(object,preMerger=TRUE))),
-       #  'HHI Change' = as.integer(round(hhi(object,preMerger=FALSE) -  hhi(object,preMerger=TRUE))),
-        'Domestic Firm Price Change (%)'= sum(priceDelta[!istaxed] * domesticshare, na.rm=TRUE) / sum(domesticshare),
-        'Foreign Firm Price Change (%)'= sum(priceDelta[istaxed] * foreignshare, na.rm=TRUE) / sum(foreignshare),
-        'Industry Price Change (%)' = calcPriceDelta(object, market=TRUE,levels=FALSE)*100,
-        'Consumer Harm ($)' = thiscv,
-        'Domestic Firm Benefit ($)' = thispsdelta[1],
-        'Foreign Firm Harm ($)' = -thispsdelta[2],
-        `Gov't Revenue ($)` = thisgovrev,
-        'Net Domestic Harm ($)'= thiscv - thispsdelta[1]  - thisgovrev,
-        'Net Total Harm ($)'= thiscv - thispsdelta[1] - thispsdelta[2] - thisgovrev,
-
-        check.names=FALSE
-      ))
-
+    if (market) {
+      taxed <- tariffPre > 0 | tariffPost > 0
+      weights <- function(group) {
+        .trade_weighted_change(priceDelta[group], outPost[group])
+      }
+      industry <- calcPriceDelta(object, market = TRUE, levels = levels)
+      if (!levels) industry <- 100 * industry
+      results <- data.frame(
+        'Domestic Firm Price Change (%)' = weights(!taxed),
+        'Foreign Firm Price Change (%)' = weights(taxed),
+        'Industry Price Change (%)' = industry,
+        .trade_welfare_row(.legacy_tariff_welfare(object)),
+        check.names = FALSE
+      )
       if(levels){colnames(results) <- gsub("%","$/unit",colnames(results))}
 
 
@@ -374,109 +368,60 @@ setMethod(
   signature= "TariffCournot",
   definition=function(object,market=FALSE,revenue=FALSE,levels=FALSE,parameters=FALSE,digits=2){
 
-    if(market){nplants <- 1}
-    else{ nplants <- nrow(object@quantities) }
-
-    curWidth <-  getOption("width")
-    curSci  <-  getOption("scipen")
-
-    tariffPre <-  object@tariffPre * 100
-    tariffPost <- object@tariffPost * 100
-
-    pricePre   <-  object@pricePre
-    pricePost  <-  object@pricePost
-    priceDelta <- calcPriceDelta(object,levels=levels)
-    if(!levels) priceDelta <- priceDelta *100
-
-    if(levels){
-      outPre  <-  object@quantityPre
-      outPost <-  object@quantityPost
-      sumlabels=paste("quantity",c("Pre","Post"),sep="")
-
-      if(revenue){
-        outPre <- t(pricePre*t(outPre))
-        outPost <- t(pricePost*t(outPost))
-        sumlabels=paste("revenue",c("Pre","Post"),sep="")
-      }
-
-    }
-
-    else{
-
-      outPre  <-  calcShares(object,preMerger=TRUE,revenue=revenue) * 100
-      outPost <-  calcShares(object,preMerger=FALSE,revenue=revenue) * 100
-
-
-      sumlabels=paste("shares",c("Pre","Post"),sep="")
-    }
-
-
-
-    if(market) {
-
-      istaxed <- tariffPre > 0 | tariffPost > 0
-
-      thisgovrev <- thispsdelta <- thiscv <- NA
-
-      try(thiscv <- CV(object),silent = TRUE)
-
-      try(thisgovrev <- sum(tariffPost * calcRevenues(object, preMerger = FALSE) - tariffPre * calcRevenues(object, preMerger = TRUE), na.rm=TRUE)/100)
-
-      try(thispsdelta  <- tapply(calcProducerSurplus(object,preMerger=FALSE) - calcProducerSurplus(object,preMerger=TRUE), istaxed,sum),silent=TRUE)
-
-
-
-      foreignshare <- outPost[istaxed]
-      domesticshare <- outPost[!istaxed]
-
+    curWidth <- getOption("width")
+    curSci <- getOption("scipen")
+    pricePre <- object@pricePre
+    pricePost <- object@pricePost
+    if (market) {
+      welfare <- .legacy_tariff_welfare(object)
+      # Weight the product prices by total post-policy output (Paasche).
+      weights <- colSums(object@quantityPost, na.rm = TRUE)
+      common <- weights > 0 & is.finite(pricePre) & is.finite(pricePost)
+      denominator <- sum(pricePre[common] * weights[common])
+      index <- if (denominator > 0) {
+        sum(pricePost[common] * weights[common]) / denominator - 1
+      } else NA_real_
       results <- data.frame(
-        # 'Current Tariff HHI' = as.integer(round(hhi(object,preMerger=TRUE))),
-        # 'HHI Change' = as.integer(round(hhi(object,preMerger=FALSE) -  hhi(object,preMerger=TRUE))),
-        'Industry Price Change (%)' = calcPriceDelta(object)*100,
-        'Consumer Harm ($)' = thiscv,
-        'Domestic Firm Benefit ($)' = thispsdelta[1],
-        'Foreign Firm Harm ($)' = -thispsdelta[2],
-        `Gov't Revenue ($)` = thisgovrev,
-        'Net Domestic Harm ($)'= thiscv - thispsdelta[1]  - thisgovrev,
-        'Net Total Harm ($)'= thiscv - thispsdelta[1] - thispsdelta[2] - thisgovrev,
-
-        check.names=FALSE
+        'Industry Price Change (%)' = 100 * index,
+        .trade_welfare_row(welfare),
+        check.names = FALSE
       )
-
-
+    } else {
+      output <- function(pre) {
+        if (!levels) return(100 * calcShares(object, preMerger = pre, revenue = revenue))
+        if (revenue) return(calcRevenues(object, preMerger = pre))
+        if (pre) object@quantityPre else object@quantityPost
       }
-    else{
-      ids <- expand.grid(plant=object@labels[[1]], product=object@labels[[2]])
-
-
-
-      out <- data.frame(product=ids$product,
-                        plant=ids$plant,outPre=as.vector(t(outPre)),
-                        outPost = as.vector(t(outPost)))
-
-      out$isForeign <- as.numeric( tariffPre >0 | tariffPost >0 )
-      out$isForeign <- factor(out$isForeign,levels=0:1,labels=c(" ","*"))
-      out$tariffPre <- tariffPre
-      out$tariffPost <- tariffPost
-
-      if(levels){out$outDelta <- out$outPost - out$outPre}
-      else{out$outDelta <- (out$outPost/out$outPre - 1) * 100}
-      out$pricePre <- rep(pricePre,each=nplants)
-      out$pricePost <- rep(pricePost,each=nplants)
-      out$priceDelta <- rep(priceDelta, each=nplants)
-
-      results <- out[, c("isForeign","product","plant", "pricePre","pricePost","priceDelta","outPre","outPost","outDelta", "tariffPre","tariffPost" )]
-
-      colnames(results)[colnames(results) %in% c("outPre","outPost")] <- sumlabels
+      # expand.grid varies the plant index first, as does as.vector(matrix).
+      ids <- expand.grid(plant = object@labels[[1]], product = object@labels[[2]])
+      n <- nrow(object@quantities)
+      taxed <- object@tariffPre > 0 | object@tariffPost > 0
+      pre <- as.vector(output(TRUE))
+      post <- as.vector(output(FALSE))
+      price_delta <- calcPriceDelta(object, levels = levels, market = FALSE)
+      if (!levels) price_delta <- 100 * price_delta
+      results <- data.frame(
+        isForeign = factor(as.numeric(taxed), levels = 0:1, labels = c(" ", "*")),
+        product = ids$product, plant = ids$plant,
+        pricePre = rep(pricePre, each = n), pricePost = rep(pricePost, each = n),
+        priceDelta = rep(price_delta, each = n),
+        outPre = pre, outPost = post,
+        outDelta = if (levels) post - pre else 100 * (post / pre - 1),
+        tariffPre = as.vector(object@tariffPre) * 100,
+        tariffPost = as.vector(object@tariffPost) * 100
+      )
+      unit <- if (!levels) "shares" else if (revenue) "revenue" else "quantity"
+      names(results)[match(c("outPre", "outPost"), names(results))] <- paste0(unit, c("Pre", "Post"))
     }
-
-
 
     cat("\nTariff simulation results under '",class(object),"' demand:\n\n",sep="")
 
     options("width"=110) # this width ensures that everything gets printed on the same line
     options("scipen"=999) # this width ensures that everything gets printed on the same line
     print(format(results,digits=digits),row.names = FALSE)
+    if (market) {
+      cat("Total producer profit change ($) ", format(welfare$total, digits = digits), "\n", sep = "")
+    }
     options("width"=curWidth) #restore to current width
     options("scipen"=curSci) #restore to current scientific notation
 

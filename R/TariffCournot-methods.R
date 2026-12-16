@@ -84,7 +84,7 @@ setMethod("calcSlopes", "TariffCournot", function(object) {
   linear <- object@demand == "linear"
   linear_cost <- object@cost == "linear"
   estimate <- !length(object@mcfunPre)
-  retention <- 1 - object@tariffPre
+  retention <- .tariff_retention(object@tariffPre)
   net <- sweep(retention, 2L, p, "*")
   observed <- net * (1 - object@margins)
   observed[!active] <- NA_real_
@@ -209,7 +209,7 @@ setMethod(
       mcfun <- object@mcfunPost
     }
 
-    retention <- 1 - tariff
+    retention <- .tariff_retention(tariff)
     marginal_cost <- .cournot_mc_evaluator(mcfun)
     nplants <- nrow(productMask)
     nprods <- ncol(productMask)

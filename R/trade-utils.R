@@ -28,8 +28,8 @@
 }
 
 .set_tariff_retention <- function(object) {
-  antitrust::setRetention(object, retentionPre = 1 - object@tariffPre,
-                         retentionPost = 1 - object@tariffPost)
+  antitrust::setRetention(object, retentionPre = .tariff_retention(object@tariffPre),
+                         retentionPost = .tariff_retention(object@tariffPost))
 }
 
 ## Attaching baseline policy may rescale a whole firm's payoff but cannot
@@ -92,7 +92,7 @@
 }
 
 .tariff_mc_delta <- function(tariffPre, tariffPost) {
-  (tariffPost - tariffPre)/(1 - tariffPost)
+  (tariffPost - tariffPre) / .tariff_retention(tariffPost)
 }
 
 # Only compare stages of the same newly constructed market. A sequential

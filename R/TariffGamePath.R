@@ -84,7 +84,7 @@
     state$tariffPre <- c(state$tariffPre, rep(0, added))
     state$tariffPost <- c(previous$tariffPost, assigned)
     state$retentionPre <- c(state$retentionPre, rep(1, added))
-    state$retentionPost <- 1 - state$tariffPost
+    state$retentionPost <- .tariff_retention(state$tariffPost)
     state$kappaPre <- c(state$kappaPre, costs)
     state$kappaPost <- c(previous$kappaPost, costs)
     state$cPre <- c(state$cPre, costs)
