@@ -1,13 +1,13 @@
-#'@title Additional methods for TariffCournot Class
-#'@description Producer Surplus methods for the \code{TariffBertrand} and \code{TariffCournot} classes
+#'@title Cournot calibration, output and costs under tariffs
+#'@description Calibrate inverse demand and compute Cournot output and physical marginal costs under tariffs.
 #' @name TariffCournot-methods
 #' @param object an instance of class \code{TariffCournot}
-#' @param preMerger when TRUE, computes result  under the existing tariff regime. When FALSE, calculates
-#' tariffs under the new tariff regime. Default is TRUE.
-#' @param market when TRUE, computes market-wide results. When FALSE, calculates
-#' plant-specific results.
-#' @return \code{calcSlopes} return a TariffCournot object containing estimated slopes. \code{CalcQuantities} returns
-#' a matrix of equilbrium quantities under either the current or new tariff.
+#' @param preMerger Use TRUE for the baseline tariff regime and FALSE for
+#' the new tariff regime.
+#' @param market Use TRUE for total output across plants and products or FALSE for
+#' quantities by plant and product.
+#' @return \code{calcSlopes} returns a calibrated \code{TariffCournot} object. \code{calcQuantities} returns
+#' a matrix of equilibrium quantities or total output if \code{market = TRUE}.
 #' \code{calcMC} reports physical marginal production cost, without artificial
 #' capacity or nonnegativity penalties. Constraints enter the quantity solver.
 #'@include TariffClasses.R

@@ -1,5 +1,6 @@
 # trade 0.9.1
 
+- Clarify quota units and unlimited quotas. Verify consumer and total welfare for unit-elastic Cournot tariffs.
 - `trade_shiny()` now warns without launching the GUI. Run `competitiontoolbox::ct_shiny()` directly. The graphical interface is installed separately.
 
 - Product summaries now label revenue levels `revenuePre` and `revenuePost` when both `levels` and `revenue` are true. Quantity and share labels are unchanged.

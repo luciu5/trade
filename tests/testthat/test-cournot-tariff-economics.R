@@ -115,6 +115,23 @@ test_that("log-linear Cournot tariffs satisfy the plant-level FOCs", {
   expect_equal(unname(gradient), c(0, 0), tolerance = 1e-6)
 })
 
+test_that("unit-elastic tariff welfare includes finite consumer harm in market totals", {
+  # P = 500 / Q. Two symmetric plants retain half of net price as margin.
+  # A 20% buyer-price duty raises price from 5 to 6.25 and cuts Q to 80.
+  result <- cournot_tariff(
+    prices = 5, quantities = matrix(c(50, 50)), margins = matrix(c(.5, .5)),
+    demand = "log", owner = diag(2), tariffPost = matrix(c(.2, .2)),
+    mcfunPre = lapply(c(2.5, 2.5), constant_mc),
+    vcfunPre = lapply(c(2.5, 2.5), constant_vc)
+  )
+  harm <- 500 * log(100 / 80)
+  expect_equal(sum(result@quantityPost), 80, tolerance = 1e-6)
+  expect_equal(sum(CV(result)), harm, tolerance = 1e-6)
+  invisible(capture.output(market <- summary(result, market = TRUE)))
+  # Profits fall by 50 and duty receipts rise by 100.
+  expect_equal(market[["Net Total Harm ($)"]], harm - 50, tolerance = 1e-6)
+})
+
 test_that("finite Cournot plant capacities enter the KKT conditions", {
   intercept <- 10
   slope <- -1
