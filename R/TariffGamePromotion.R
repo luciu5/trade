@@ -300,32 +300,26 @@ NULL
                       route = "tariff_reuse_promote", source_fit = source_fit)
 }
 
-.trade_game_promote_antitrust_fit <- function(object, policy = "tariff",
-                                              arguments = list()) {
-  .trade_game_promote(object, policy = policy, arguments = arguments,
-                      native = FALSE)
-}
-
 #' @rdname as_trade_fit
 #' @export
 setMethod("as_trade_fit", "StackelbergLogit", function(object, policy = "tariff", ...) {
-  .trade_game_promote(object, policy, list(...), native = TRUE)
+  .trade_route(object, policy, list(...), native = TRUE)
 })
 
 #' @rdname as_trade_fit
 #' @export
 setMethod("as_trade_fit", "StackelbergCES", function(object, policy = "tariff", ...) {
-  .trade_game_promote(object, policy, list(...), native = TRUE)
+  .trade_route(object, policy, list(...), native = TRUE)
 })
 
 #' @rdname as_trade_fit
 #' @export
 setMethod("as_trade_fit", "CoreFringeLogit", function(object, policy = "tariff", ...) {
-  .trade_game_promote(object, policy, list(...), native = TRUE)
+  .trade_route(object, policy, list(...), native = TRUE)
 })
 
 #' @rdname as_trade_fit
 #' @export
 setMethod("as_trade_fit", "CoreFringeCES", function(object, policy = "tariff", ...) {
-  .trade_game_promote(object, policy, list(...), native = TRUE)
+  .trade_route(object, policy, list(...), native = TRUE)
 })

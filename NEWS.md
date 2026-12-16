@@ -1,5 +1,8 @@
 # trade 0.9.1
 
+- Select `route = "accounting"` or `"standard"` in `as_trade_fit()`. Omitting it preserves the previous selection.
+- Re-export the antitrust proposal constructors directly. Convert statutory duties once with `tariff_rate()`.
+
 - Clarify quota units and unlimited quotas. Verify consumer and total welfare for unit-elastic Cournot tariffs.
 - `trade_shiny()` now warns without launching the GUI. Run `competitiontoolbox::ct_shiny()` directly. The graphical interface is installed separately.
 

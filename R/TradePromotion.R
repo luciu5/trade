@@ -15,13 +15,18 @@
 #'   fallback error method.
 #' @param policy The registered trade policy family, currently \code{"tariff"}
 #'   or \code{"quota"}.
-#' @param ... The baseline policy state. Tariff models accept \code{tariffPre},
+#' @param ... The baseline policy state. Select \code{route = "standard"}
+#'   for ordinary tariff or quota promotion or \code{route = "accounting"}
+#'   for tariff accounts on supported games. With the route omitted, basis
+#'   arguments or an entrant tariff select accounting for ordinary games.
+#'   Native coordination games always use accounting. Tariff models accept \code{tariffPre},
 #'   defaulting to zero; the Logit quota model accepts \code{quotaPre},
 #'   defaulting to \code{Inf} (unconstrained). The post-policy state is
 #'   initialized to the same value. The explicit tariff-reuse route also accepts
 #'   \code{entrant_tariff}, a finite scalar below one (default zero), for new
 #'   products that do not declare their own tariff.
-#' @return A \code{TradeFit} for quotas or ordinary tariff promotion. Supplying a
+#' @return A \code{TradeFit} for quotas or ordinary tariff promotion.
+#' The accounting route returns a \code{TariffGameFit}. Supplying a
 #' cost basis, margin basis or entrant tariff for a compatible ordinary game
 #' selects \code{\link{TariffGameFit}}. Supported \pkg{coordination} role
 #' games also return a \code{TariffGameFit}.
@@ -55,7 +60,12 @@
 #' finite and less than one. Relative to saved source retention, baseline
 #' retention may change only by a constant within each active strategic
 #' firm.  Physical-cost basis is not supported in this initial route.  Calls
-#' without these optional arguments retain the historical promotion behavior.
+#' without these optional arguments or a route retain historical behavior.
+#' With zero initial tariffs, \code{route = "accounting"} alone suffices.
+#' For differentiated Bertrand games, \code{calcMC()} on a standard tariff
+#' simulation gives effective costs. On the accounting route it gives
+#' physical costs. Use \code{tariff_accounts()} to see both. Convert statutory
+#' duties once with \code{tariff_rate()} before supplying policy values.
 #'
 #' Both routes support \code{calcPriceDelta()} on the simulated result.
 #' For itemized government receipts and physical profits use the explicit
@@ -69,9 +79,8 @@
 #' fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
 #'   shares = shares, margins = margins, ownerPre = ownerPre,
 #'   labels = product, insideSize = 100))
-#' duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-#'                      margin_basis = "net_revenue")
-#' tau <- .25 / 1.25
+#' duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+#' tau <- tariff_rate(.25)
 #' taxed <- simulate(duty, tariffPost = tau * imports)
 #' 100 * calcPriceDelta(taxed)
 #' @export
@@ -493,22 +502,32 @@ setGeneric(
       diagnostics = diagnostics)
 }
 
+.trade_route <- function(object, policy, arguments, native) {
+  accounting <- .trade_game_contract_requested(arguments)
+  route <- if (native || accounting) "accounting" else "standard"
+  if ("route" %in% names(arguments)) {
+    route <- arguments[["route"]]
+    if (sum(names(arguments) == "route") != 1L ||
+        !is.character(route) || length(route) != 1L ||
+        !route %in% c("standard", "accounting")) {
+      stop("Supply 'route' once as 'standard' or 'accounting'.")
+    }
+    arguments[["route"]] <- NULL
+  }
+  if (route == "standard") {
+    if (native) stop("Native role games require route = 'accounting'.")
+    if (accounting) stop("Cost basis, margin basis and entrant tariff require route = 'accounting'.")
+    return(.trade_promote_antitrust_fit(object, policy = policy, arguments = arguments))
+  }
+  .trade_game_promote(object, policy, arguments, native = native)
+}
+
 #' @rdname as_trade_fit
 #' @export
 setMethod(
   "as_trade_fit", "AntitrustFit",
   function(object, policy = "tariff", ...) {
-    arguments <- list(...)
-    ## Supplying a basis flag or entrant_tariff is an explicit opt-in to the posterior
-    ## reuse contract.  Calls that predate that contract retain the legacy
-    ## Tariff* adapter and its historical cost interpretation.
-    if (exists(".trade_game_contract_requested", mode = "function") &&
-        .trade_game_contract_requested(arguments)) {
-      return(.trade_game_promote_antitrust_fit(
-        object, policy = policy, arguments = arguments
-      ))
-    }
-    .trade_promote_antitrust_fit(object, policy = policy, arguments = arguments)
+    .trade_route(object, policy, list(...), native = FALSE)
   }
 )
 

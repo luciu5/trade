@@ -126,7 +126,7 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
 #' @export
 tariff_accounts <- function(object, preMerger = FALSE) {
   if (!methods::is(object, "TariffGameFit")) {
-    .trade_game_error("trade_tariff_invalid_object", "object must be a TariffGameFit")
+    .trade_game_error("trade_tariff_invalid_object", "object must be a TariffGameFit. For a supported tariff model, use as_trade_fit(source_fit, route = 'accounting') before simulation. Nonzero baseline tariffs also require cost_basis = 'effective' and margin_basis = 'net_revenue'.")
   }
   state <- object@tariff_state
   prices <- calcPrices(object, preMerger = preMerger)
@@ -181,7 +181,7 @@ tariff_accounts <- function(object, preMerger = FALSE) {
 #' @export
 tariff_welfare <- function(object) {
   if (!methods::is(object, "TariffGameFit")) {
-    .trade_game_error("trade_tariff_invalid_object", "object must be a TariffGameFit")
+    .trade_game_error("trade_tariff_invalid_object", "object must be a TariffGameFit. For a supported tariff model, use as_trade_fit(source_fit, route = 'accounting') before simulation. Nonzero baseline tariffs also require cost_basis = 'effective' and margin_basis = 'net_revenue'.")
   }
   .trade_game_welfare(object, tariff_accounts(object, TRUE), tariff_accounts(object, FALSE))
 }

@@ -20,7 +20,10 @@
 #' @param ... Additional arguments passed to the underlying \pkg{antitrust}
 #'   method.
 #'
-#' @details Use \code{\link[antitrust]{checkEquilibrium}} to check stored tariff
+#' @details Convert a statutory duty to a buyer-price fraction with
+#' \code{\link[antitrust]{tariff_rate}}. For example, \code{tariff_rate(.25)}
+#' gives .20. Supply this fraction once for each new policy or entrant.
+#' Use \code{\link[antitrust]{checkEquilibrium}} to check stored tariff
 #' and quota outcomes. The basic checks include tariff retention or capacity
 #' and complementarity as applicable. The full check also differentiates
 #' retained portfolio profits for supported Bertrand models.
@@ -31,6 +34,9 @@
 #' For price effects use \code{calcPriceDelta(taxed)} on the wrapper so
 #' that any step-specific baseline is respected.
 #' @name antitrust-reexports
+#' @aliases tariff_rate
+#' @importFrom antitrust tariff_rate
+#' @export tariff_rate
 NULL
 
 #' @rdname antitrust-reexports

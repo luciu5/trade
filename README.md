@@ -30,9 +30,8 @@ imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
 fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
-duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-                     margin_basis = "net_revenue")
-tau <- .25 / 1.25
+duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 round(100 * calcPriceDelta(taxed), 2)
 ```
@@ -58,7 +57,7 @@ Use `?trade` for an overview. If the guides are installed, open one with
 
 | Starting point | Next step |
 | --- | --- |
-| Existing compatible fit, with tariff accounts | Supply the basis arguments above to `as_trade_fit()`. The result is a `TariffGameFit`. |
+| Existing compatible fit, with tariff accounts | Use `route = "accounting"`. For nonzero baseline tariffs also specify `cost_basis = "effective"` and `margin_basis = "net_revenue"`. The result is a `TariffGameFit`. |
 | Existing Logit-Bertrand fit, with quotas | Use `as_trade_fit(fit, policy = "quota")`, then supply `quotaPost` to `simulate()`. |
 | Existing ordinary fit, tariff only | `as_trade_fit(fit, tariffPre = 0)` returns a `TradeFit`. Its simulation supports price changes but lacks the separate tariff accounts. |
 | New observations or known parameters | Use `trade::calibrate()` or `trade::specify()`. Check `trade::supportedModels()` for available combinations. |

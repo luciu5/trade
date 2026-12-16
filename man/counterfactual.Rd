@@ -17,7 +17,8 @@ counterfactual(
   quality = NULL,
   entry = NULL,
   core = NULL,
-  ...
+  ...,
+  label = NULL
 )
 }
 \arguments{
@@ -31,7 +32,8 @@ support ownership changes.}
 
 \item{capacity}{Capacity changes, unsupported unless registered.}
 
-\item{tariff}{A post-counterfactual tariff vector.}
+\item{tariff}{Buyer-price fractions. Convert statutory rates once with
+\code{tariff_rate()} before constructing the proposal.}
 
 \item{quota}{A post-counterfactual quota vector.}
 
@@ -58,8 +60,9 @@ default, and a simultaneous \code{tariff} field overrides both.}
 
 \item{core}{Core-firm IDs for native CoreFringe tariff games.}
 
-\item{...}{Optional \code{label} for display and lookup by \code{result_at()},
-passed to antitrust. Model specification fields are rejected.}
+\item{...}{Reserved. Model specification fields are rejected.}
+
+\item{label}{Optional step label for display and lookup by \code{result_at()}.}
 }
 \value{
 A \code{Counterfactual} object with exactly one \code{CounterfactualStep}.

@@ -151,3 +151,10 @@ test_that("recorded gross margins are compatible only at a zero baseline tariff"
     class = "trade_tariff_incompatible_basis"
   )
 })
+
+test_that("native role games cannot silently switch to the ordinary adapter", {
+  x <- .tariff_game_fixture()
+  expect_error(as_trade_fit(x, route = "standard"), "accounting")
+  expect_equal(tariff_accounts(as_trade_fit(x, route = "accounting")),
+               tariff_accounts(as_trade_fit(x)))
+})

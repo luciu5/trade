@@ -21,7 +21,8 @@
 #' @param costs Cost changes, unsupported unless registered.
 #' @param exit Products to remove, or a logical active-product vector.
 #' @param capacity Capacity changes, unsupported unless registered.
-#' @param tariff A post-counterfactual tariff vector.
+#' @param tariff Buyer-price fractions. Convert statutory rates once with
+#'   `tariff_rate()` before constructing the proposal.
 #' @param quota A post-counterfactual quota vector.
 #' @param bargaining Bargaining-parameter changes, unsupported unless registered.
 #' @param leader Leader changes, unsupported unless registered.
@@ -40,8 +41,8 @@
 #'   unsupported. Entrant extra `tariff` overrides the fit's `entrant_tariff`
 #'   default, and a simultaneous `tariff` field overrides both.
 #' @param core Core-firm IDs for native CoreFringe tariff games.
-#' @param ... Optional `label` for display and lookup by `result_at()`,
-#'   passed to antitrust. Model specification fields are rejected.
+#' @param ... Reserved. Model specification fields are rejected.
+#' @param label Optional step label for display and lookup by `result_at()`.
 #' @return A `Counterfactual` object with exactly one `CounterfactualStep`.
 #' @md
 #' @examples
@@ -51,21 +52,10 @@
 #' fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
 #' proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
 #' calcPrices(simulate(fit, proposal), preMerger = FALSE)
-#' @export
-counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
-                           capacity = NULL, tariff = NULL, quota = NULL,
-                           bargaining = NULL, leader = NULL, products = NULL,
-                           quality = NULL, entry = NULL, core = NULL, ...) {
-    ## Counterfactual objects and add_step() are shared neutral infrastructure
-    ## owned by antitrust.  Trade policy restrictions are checked only when a
-    ## TradeFit reaches simulate(), where the active policy/model is known.
-    antitrust::counterfactual(
-        ownership = ownership, costs = costs, exit = exit,
-        capacity = capacity, tariff = tariff, quota = quota,
-        bargaining = bargaining, leader = leader, products = products,
-        quality = quality, entry = entry, core = core, ...
-    )
-}
+#' @name counterfactual
+#' @importFrom antitrust counterfactual
+#' @export counterfactual
+antitrust::counterfactual
 
 #' Combine non-conflicting counterfactual changes into one simultaneous step
 #'
@@ -88,10 +78,10 @@ counterfactual <- function(ownership = NULL, costs = NULL, exit = NULL,
 #' efficiency <- counterfactual(costs = c(Prod1 = -.05))
 #' result <- simulate(fit, combine_counterfactuals(tariff, efficiency))
 #' tariff_accounts(result)[, c("product", "tau", "physical_cost")]
-#' @export
-combine_counterfactuals <- function(...) {
-    antitrust::combine_counterfactuals(...)
-}
+#' @name combine_counterfactuals
+#' @importFrom antitrust combine_counterfactuals
+#' @export combine_counterfactuals
+antitrust::combine_counterfactuals
 
 .counterfactual_subset <- function(exit, n, labels = NULL) {
     if (is.null(exit)) return(rep(TRUE, n))

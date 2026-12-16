@@ -45,15 +45,21 @@ through the whole tariff. The government then receives 25 of the buyer's
 125. Enter the **fraction of the buyer's price** collected by government,
 $t/(1+t)$ for a statutory rate $t$ on the seller's price.
 
-`as_trade_fit()` keeps demand, ownership and costs from `fit`. The two
-basis arguments request separate accounts for producers and government.
+`as_trade_fit()` keeps demand, ownership and costs from `fit`. Use
+`route = "accounting"` for producer and government accounts. With a
+nonzero initial tariff, also specify `cost_basis = "effective"` and
+`margin_basis = "net_revenue"` if those assumptions describe the source.
+For this Bertrand model, `calcMC()` reports physical costs on the accounting
+route and tariff-adjusted costs on the standard route. The latter divide
+physical costs by the share of the buyer price retained by the seller.
+Omitting the route preserves the existing selection by basis or entrant
+arguments. Convert statutory duties once, before building each proposal.
 With zero initial duty, effective and physical costs coincide. We change
 only the tariff and allow all firms to set prices again.
 
 ```{r impose}
-duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-                     margin_basis = "net_revenue")
-tau <- .25 / 1.25
+duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 pre <- tariff_accounts(taxed, preMerger = TRUE)
 post <- tariff_accounts(taxed)
@@ -81,7 +87,7 @@ equal weight.
 ```{r incidence-curve, fig.width=7, fig.height=3.7, fig.alt="Import prices rise much faster than domestic prices as the tariff increases."}
 rates <- seq(0, .40, .025)
 effects <- vapply(rates, function(rate) {
-  policy <- simulate(duty, tariffPost = imports * rate / (1 + rate))
+  policy <- simulate(duty, tariffPost = imports * tariff_rate(rate))
   change <- 100 * calcPriceDelta(policy)
   c(Imported = mean(change[imports]), Domestic = mean(change[!imports]))
 }, numeric(2))
