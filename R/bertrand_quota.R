@@ -158,9 +158,6 @@ result@mcPost <- calcMC(result,FALSE)
 
 
 ## Solve Non-Linear System for Price Changes
-result@pricePre  <- calcPrices(result,preMerger=TRUE,isMax=isMax,...)
-result@pricePost <- calcPrices(result,preMerger=FALSE,isMax=isMax,subset=subset,...)
-
-return(result)
-
+  .trade_solve_prices(result, isMax = isMax, ..., post_subset = subset,
+                      reuse = !isMax && ...length() == 0L)
 }

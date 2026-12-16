@@ -180,8 +180,5 @@ bargaining_tariff <- function(
   result@mcPre <- calcMC(result, TRUE)
   result@mcPost <- calcMC(result, FALSE)
 
-  result@pricePre <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result, preMerger = FALSE)
-
-  return(result)
+  .trade_solve_prices(result)
 }

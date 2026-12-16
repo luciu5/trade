@@ -94,3 +94,34 @@
 .tariff_mc_delta <- function(tariffPre, tariffPost) {
   (tariffPost - tariffPre)/(1 - tariffPost)
 }
+
+# Only compare stages of the same newly constructed market. A sequential
+# simulation can change demand even if the policy vectors are identical.
+.trade_same_stages <- function(model) {
+  if (!isTRUE(all(model@subset)) || !isTRUE(all(model@mcDelta == 0)) ||
+      !identical(model@ownerPre, model@ownerPost)) return(FALSE)
+  slots <- methods::slotNames(model)
+  paired <- c("tariff", "quota", "capacities", "products", "bargpower",
+              "mcfun", "vcfun", "mc")
+  for (field in paired) {
+    pre <- paste0(field, "Pre")
+    if (pre %in% slots &&
+        !identical(methods::slot(model, pre), methods::slot(model, paste0(field, "Post")))) {
+      return(FALSE)
+    }
+  }
+  TRUE
+}
+
+.trade_solve_prices <- function(model, ..., post_subset = NULL, reuse = TRUE) {
+  model@pricePre <- calcPrices(model, preMerger = TRUE, ...)
+  model@pricePost <- if (isTRUE(reuse) && !is(model, "TariffAIDS") &&
+                         !is(model, "Tariff2ndLogit") && .trade_same_stages(model)) {
+    model@pricePre
+  } else if (is.null(post_subset)) {
+    calcPrices(model, preMerger = FALSE, ...)
+  } else {
+    calcPrices(model, preMerger = FALSE, subset = post_subset, ...)
+  }
+  model
+}

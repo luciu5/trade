@@ -153,9 +153,5 @@ result@mcPre <-  calcMC(result,TRUE)
 result@mcPost <- calcMC(result,FALSE)
 
 ## Solve Non-Linear System for Price Changes
-result@pricePre  <- calcPrices(result,preMerger=TRUE)
-result@pricePost <- calcPrices(result,preMerger=FALSE)
-
-return(result)
-
+  .trade_solve_prices(result)
 }

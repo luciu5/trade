@@ -19,17 +19,12 @@ setMethod(
   signature= "TariffMonComLogit",
   definition=function(object){
 
-    ## Uncover Demand Coefficients
-
-
-    ownerPre     <-  object@ownerPre
-    shares       <-  object@shares
-    margins      <-  object@margins
-    prices       <-  object@prices
-    idx          <-  object@normIndex
-    mktElast     <-  object@mktElast
-    shareInside  <-  object@shareInside
-
+    shares <- object@shares
+    margins <- object@margins
+    prices <- object@prices
+    idx <- object@normIndex
+    mktElast <- object@mktElast
+    shareInside <- object@shareInside
 
     if(is.na(idx)){
       idxShare <- 1 - shareInside
@@ -40,79 +35,31 @@ setMethod(
       idxPrice <- prices[idx]
     }
 
-    ## Uncover price coefficient and mean valuation from margins and revenue shares
-
-
-    nprods <- length(shares)
-
-    avgPrice <- sum(shares * prices, na.rm=TRUE) / sum(shares)
-
-    ## identify which products have enough margin information
-    ##  to impute Bertrand margins
-    #isMargin    <- matrix(margins,nrow=nprods,ncol=nprods,byrow=TRUE)
-    #isMargin[ownerPre==0]=0
-    #isMargin    <- !is.na(rowSums(isMargin))
-
-
-    ## Minimize the distance between observed and predicted margins
-    minD <- function(alpha){
-
-
-      if(!is.na(mktElast) && shareInside < 1 ){
-        shareInside <-   1 - mktElast/( alpha * avgPrice )
-
-      }
-      else{shareInside <- NA_real_}
-
-      marginsCand <- -1/(alpha* prices)
-
-      m1 <- margins - marginsCand
-      m2 <- mktElast - alpha*avgPrice*( 1- shareInside)
-      measure <- sum(c(m1, m2 )^2,na.rm=TRUE)
-
-      return(measure)
+    # The fitted margin is beta / price, beta = -1 / alpha. With a
+    # market elasticity the outside share is implied by alpha and bounded.
+    avgPrice <- sum(shares * prices, na.rm = TRUE) / sum(shares)
+    known <- is.finite(margins) & is.finite(prices) & prices > 0
+    x <- 1 / prices[known]
+    minAlpha <- -sum(x^2) / sum(x * margins[known])
+    bounds <- if (is.na(mktElast)) c(-1e6, 0) else mktElast / avgPrice * c(1e4, 1)
+    if (!is.finite(minAlpha) || minAlpha <= bounds[1] || minAlpha >= bounds[2]) {
+      distance <- function(alpha) sum((margins + 1 / (alpha * prices))^2, na.rm = TRUE)
+      minAlpha <- stats::optimize(distance, bounds, tol = object@control.slopes$reltol)$minimum
     }
 
-    alphaBounds <- c(-1e6,0)
-    if(!is.na(mktElast)){
-
-      alphaBounds[2] <- mktElast/ avgPrice
-      alphaBounds[1] <- alphaBounds[2]/1e-4
-      }
-
-    minAlpha <- stats::optimize(minD, alphaBounds,
-                         tol=object@control.slopes$reltol)$minimum
-
-    if(!is.na(mktElast)){
-
-
-      object@shareInside <-    1 - mktElast/(minAlpha * avgPrice )
-      idxShare <-  1 - object@shareInside
+    if (!is.na(mktElast)) {
+      object@shareInside <- 1 - mktElast / (minAlpha * avgPrice)
+      idxShare <- 1 - object@shareInside
       idxPrice <- object@priceOutside
       object@normIndex <- NA_integer_
-
-
     }
-
     meanval <- log(shares) - log(idxShare) - minAlpha * (prices - idxPrice)
-
-
-
-
-
-    names(meanval)   <- object@labels
-
-
-
-    object@slopes    <- list(alpha=minAlpha,meanval=meanval)
+    names(meanval) <- object@labels
+    object@slopes <- list(alpha = minAlpha, meanval = meanval)
     object@priceOutside <- idxPrice
     object@mktSize <- object@insideSize / sum(shares)
-
-
-    return(object)
-  }
-
-  )
+    object
+  })
 
 #' @rdname TariffMonComRUM-methods
 #' @export
@@ -121,100 +68,56 @@ setMethod(
   signature= "TariffMonComCES",
   definition=function(object){
 
-## Uncover Demand Coefficents
+    shares <- object@shares
+    margins <- object@margins
+    prices <- object@prices
+    idx <- object@normIndex
+    shareInside <- object@shareInside
+    mktElast <- object@mktElast
+    insideSize <- object@insideSize
+
+    alpha <- if (shareInside <= 1 && shareInside > 0) 1 / shareInside - 1
+
+    ## if sum of shares is less than 1, add numeraire
+    if(is.na(idx)){
+      idxShare <- 1 - sum(shares)
+      idxPrice <- object@priceOutside
+    }
+    else{
+      idxShare <- shares[idx]
+      idxPrice <- prices[idx]
+    }
 
 
-ownerPre     <-  object@ownerPre
-shares       <-  object@shares
-margins      <-  object@margins
-prices       <-  object@prices
-idx          <-  object@normIndex
-shareInside  <-  object@shareInside
+    # Trade minimizes squared errors in margins, including the outside-share
+    # residual when the supplied market elasticity identifies one.
+    minGamma <- 1 / mean(margins, na.rm = TRUE)
+    bounds <- c(1, 1e6)
+    if (!is.na(mktElast) && mktElast < -1) {
+      bounds <- c(-mktElast, 1 - (mktElast + 1) / 1e-4)
+    }
+    joint <- !is.na(mktElast) && shareInside < 1
+    if (joint || !is.finite(minGamma) || minGamma <= bounds[1] || minGamma >= bounds[2]) {
+      distance <- function(gamma) {
+        outside <- if (joint) (1 - shareInside) - (mktElast + 1) / (1 - gamma)
+        sum(c(margins - 1 / gamma, outside)^2, na.rm = TRUE)
+      }
+      minGamma <- stats::optimize(distance, bounds, tol = object@control.slopes$reltol)$minimum
+    }
 
-mktElast     <-  object@mktElast
-
-mktSize     <-  object@mktSize
-insideSize   <-  object@insideSize
-
-## uncover Numeraire Coefficients
-if(shareInside <= 1 && shareInside>0) {alpha <- 1/shareInside - 1}
-else{alpha <- NULL}
-
-## if sum of shares is less than 1, add numeraire
-if(is.na(idx)){
-  idxShare <- 1 - sum(shares)
-  idxPrice <- object@priceOutside
-}
-else{
-  idxShare <- shares[idx]
-  idxPrice <- prices[idx]
-}
-
-
-## Uncover price coefficient and mean valuation from margins and revenue shares
-
-
-nprods <- length(shares)
-
-
-
-#avgPrice <- sum(shares * prices, na.rm=TRUE) / sum(shares)
-
-
-## Minimize the distance between observed and predicted margins
-minD <- function(gamma){
-
-  if(!is.na(mktElast) && shareInside < 1 ){
-    sOut <- (mktElast + 1)/(1-gamma)
-  }
-
-  else{sOut <- NA_real_}
-
-  marginsCand <- 1/(gamma)
-
-  m1 <- margins - marginsCand
-  m2 <- (1-shareInside) - sOut
-  measure <- sum(c(m1, m2 )^2,na.rm=TRUE)
-
-  return(measure)
-}
-
-
-gammaBounds <- c(1,1e6)
-if(!is.na(mktElast) && mktElast < -1){
-  gammaBounds[1] <- -mktElast
-  gammaBounds[2] <-  1 - (mktElast+1)/1e-4
-  }
-
-
-minGamma <- stats::optimize(minD,gammaBounds,
-                     tol=object@control.slopes$reltol)$minimum
-
-
-if(!is.na(mktElast) && mktElast < -1){
-
-
-  object@shareInside <-    1 - (mktElast + 1)/(1-minGamma )
-  idxShare <-  1 - object@shareInside
-  idxPrice <- object@priceOutside
-  object@normIndex <- NA_integer_
-
-}
-
-meanval <- log(shares) - log(idxShare) + (minGamma - 1) * (log(prices) - log(idxPrice))
-meanval <- exp(meanval)
-
-names(meanval)   <- object@labels
-
-object@slopes    <- list(alpha=alpha,gamma=minGamma,meanval=meanval)
-object@priceOutside <- idxPrice
-object@mktSize <- insideSize*(1+alpha)
-
-
-return(object)
-}
-)
-
+    if (!is.na(mktElast) && mktElast < -1) {
+      object@shareInside <- 1 - (mktElast + 1) / (1 - minGamma)
+      idxShare <- 1 - object@shareInside
+      idxPrice <- object@priceOutside
+      object@normIndex <- NA_integer_
+    }
+    meanval <- log(shares) - log(idxShare) + (minGamma - 1) * (log(prices) - log(idxPrice))
+    names(meanval) <- object@labels
+    object@slopes <- list(alpha = alpha, gamma = minGamma, meanval = exp(meanval))
+    object@priceOutside <- idxPrice
+    object@mktSize <- insideSize * (1 + alpha)
+    object
+  })
 
 #' @rdname TariffMonComRUM-methods
 #' @export

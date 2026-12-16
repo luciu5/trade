@@ -179,7 +179,11 @@ cournot_tariff <- function(
 
 
   result@quantityPre  <- calcQuantities(result, preMerger = TRUE,...)
-  result@quantityPost <- calcQuantities(result,preMerger = FALSE,...)
+  result@quantityPost <- if (...length() == 0L && .trade_same_stages(result)) {
+    result@quantityPre
+  } else {
+    calcQuantities(result, preMerger = FALSE, ...)
+  }
 
   result@pricePre  <- calcPrices(result, preMerger = TRUE)
   result@pricePost <- calcPrices(result,preMerger = FALSE)

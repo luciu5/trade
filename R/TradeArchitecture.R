@@ -954,19 +954,27 @@ setMethod("respecify", "TradeFit", function(object, demand = NULL,
   result
 })
 
-.trade_baseline_reader <- function(reader) {
+.trade_baseline_reader <- function(reader, stored = NULL) {
   force(reader)
   function(object, preMerger = TRUE, ...) {
     if (!identical(preMerger, TRUE)) {
       stop("TradeFit represents a baseline. Use simulate(fit, counterfactual(...)) to inspect a policy scenario.", call. = FALSE)
     }
-    reader(object@model, preMerger = TRUE, ...)
+    model <- object@model
+    # Extra arguments may request a fresh solve or a different reporting basis.
+    if (...length() == 0L && !is.null(stored) &&
+        isTRUE(object@diagnostics$route %in% c("calibrate", "specify", "respecify")) &&
+        object@spec$demand != "blp" && !is(model, "Tariff2ndLogit")) {
+      value <- .trade_slot(model, stored)
+      if (length(value)) return(value)
+    }
+    reader(model, preMerger = TRUE, ...)
   }
 }
-setMethod("calcPrices", "TradeFit", .trade_baseline_reader(calcPrices))
+setMethod("calcPrices", "TradeFit", .trade_baseline_reader(calcPrices, "pricePre"))
 setMethod("calcMargins", "TradeFit", .trade_baseline_reader(calcMargins))
 setMethod("calcMC", "TradeFit", .trade_baseline_reader(calcMC))
 setMethod("calcShares", "TradeFit", .trade_baseline_reader(calcShares))
-setMethod("calcQuantities", "TradeFit", .trade_baseline_reader(calcQuantities))
+setMethod("calcQuantities", "TradeFit", .trade_baseline_reader(calcQuantities, "quantityPre"))
 setMethod("calcRevenues", "TradeFit", .trade_baseline_reader(calcRevenues))
 setMethod("calcProducerSurplus", "TradeFit", .trade_baseline_reader(calcProducerSurplus))

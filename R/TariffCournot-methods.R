@@ -37,6 +37,29 @@ setMethod("calcMC", "TariffCournot", function(object, preMerger = TRUE) {
   }
 }
 
+# Inspect once before iteration. Only closures from our own factory qualify.
+# Old serialized fits and arbitrary user-supplied functions stay callable.
+.cournot_mc_evaluator <- function(functions) {
+  standard <- vapply(functions, function(fun) {
+    env <- environment(fun)
+    !is.null(env) && !identical(env, emptyenv()) &&
+      identical(parent.env(env), environment(.cournot_cost_function)) &&
+      exists("parameter", env, inherits = FALSE) && exists("linear", env, inherits = FALSE) &&
+      identical(body(fun), body(.cournot_cost_function(env$parameter, env$linear))) &&
+      identical(formals(fun), formals(.cournot_cost_function(env$parameter, env$linear)))
+  }, logical(1))
+  if (!all(standard)) {
+    return(function(q) vapply(seq_len(nrow(q)), function(i) functions[[i]](q[i, ]), numeric(1)))
+  }
+  parameter <- vapply(functions, function(f) environment(f)$parameter, numeric(1))
+  linear <- vapply(functions, function(f) environment(f)$linear, logical(1))
+  function(q) {
+    mc <- parameter
+    mc[linear] <- rowSums(q, na.rm = TRUE)[linear] / parameter[linear]
+    mc
+  }
+}
+
 .cournot_controls <- function(control, start) {
   # L-BFGS-B expresses its relative stopping criterion in machine epsilons.
   if (!is.null(control$reltol)) {
@@ -187,6 +210,7 @@ setMethod(
     }
 
     retention <- 1 - tariff
+    marginal_cost <- .cournot_mc_evaluator(mcfun)
     nplants <- nrow(productMask)
     nprods <- ncol(productMask)
     linearDemand <- rep(object@demand, length.out = nprods) == "linear"
@@ -231,9 +255,7 @@ setMethod(
       marginalRevenue <- (t(quantity * retention) * partial) %*% owner +
         t(netPrice)
       gradient <- t(marginalRevenue)
-      mc <- vapply(seq_len(nplants), function(i) {
-        mcfun[[i]](quantity[i, ])
-      }, numeric(1))
+      mc <- marginal_cost(quantity)
       if (!preMerger) mc <- mc * (1 + object@mcDelta)
       gradient <- sweep(gradient, 1L, mc, "-")
 

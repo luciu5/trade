@@ -236,8 +236,6 @@ logit_cournot_tariff <- function(prices,
   result@mcPre <- calcMC(result,TRUE)
   result@mcPost <- calcMC(result,FALSE)
 
-  result@pricePre <- calcPrices(result,preMerger=TRUE,isMax=isMax,...)
-  result@pricePost <- calcPrices(result,preMerger=FALSE,isMax=isMax,...)
-
-  return(result)
+  .trade_solve_prices(result, isMax = isMax, ...,
+                      reuse = !isMax && ...length() == 0L)
 }

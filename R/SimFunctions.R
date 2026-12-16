@@ -388,13 +388,9 @@ NULL
 
 
   ## Solve Non-Linear System for Price Changes
-  result@pricePre  <- calcPrices(result,TRUE,...)
-  if(supply=="auction2nd"){
-    result@pricePost <- calcPrices(result,FALSE,...)
-  }
-  else{
-    result@pricePost <- calcPrices(result,FALSE,subset=subset,...)
-  }
+  result <- .trade_solve_prices(result, ...,
+    post_subset = if (supply != "auction2nd") subset,
+    reuse = ...length() == 0L && all(subset))
 
   if(demand=="logit"){result@mktSize <- insideSize/sum(calcShares(result))}
   else if ( demand =="ces"){result@mktSize <- insideSize*(1+result@slopes$alpha)}
