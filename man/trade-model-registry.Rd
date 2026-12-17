@@ -26,23 +26,25 @@ values currently include \code{"tariff"} and \code{"quota"}.}
 \code{model_spec} returns a small normalized specification containing
   \code{demand}, \code{conduct}, \code{variant}, \code{policy}, and \code{id}.
   \code{supportedModels}
-  returns a data frame describing the complete registered models, including
-  a \code{promote} capability and a \code{promotion_handler} for baseline
-  policy state. Promotion additionally requires an exact matching model
-  specification in the antitrust registry.
+  returns one row per registered model. \code{class} and
+  \code{promotion_handler} describe the underlying implementation.
 }
 \description{
 Normalize trade demand, conduct, variant, and policy names and inspect the
 complete economic model combinations implemented by \pkg{trade}.
 }
 \details{
-The registry describes complete implemented economic models. It does not
-mechanically combine arbitrary demand and conduct modules. Its entries
-point to the legacy trade constructors whose calibration and equilibrium
-equations remain authoritative.
+Read \code{default_route} and the logical fields \code{ownership}
+(mergers), \code{costs} (efficiencies), \code{entry}, \code{exit},
+\code{tariff} and \code{quota} for default promotion of a compatible
+output fit with \code{\link{as_trade_fit}}. The \code{standard} and
+\code{accounting} columns identify available routes. The standard
+route keeps ownership fixed. Direct calibration and specification
+use standard wrappers. Role games require post-merger role IDs.
+Ownership changes need not change prices under monopolistic competition.
 }
 \examples{
 models <- supportedModels()
 subset(models, policy == "tariff" & conduct == "cournot",
-  select = c(demand, conduct, variant))
+  select = c(demand, variant, default_route, ownership, costs, entry))
 }

@@ -62,7 +62,7 @@ test_that("heterogeneous baseline promotion preserves only a compatible fitted g
                class = "trade_tariff_incompatible_baseline")
   source <- .retained_test_fit(retention = 1 - tau)
   before <- serialize(source, NULL)
-  fit <- suppressWarnings(trade::as_trade_fit(source, tariffPre = tau))
+  fit <- suppressWarnings(trade::as_trade_fit(source, tariffPre = tau, route = "standard"))
   expect_equal(fit@model@pricePre, source@model@pricePre)
   result <- suppressWarnings(trade::simulate(fit, tariffPost = tau))
   expect_equal(as.numeric(result@pricePost), as.numeric(source@model@pricePre),
@@ -79,9 +79,9 @@ test_that("foreign tariffs approach the domestic-only Bertrand equilibrium", {
   high <- suppressWarnings(trade::simulate(fit, tariffPost = c(0, .95)))
   domestic_only <- suppressWarnings(antitrust::simulate(source,
     ownerPost = c("domestic", "foreign"), subset = c(TRUE, FALSE)))
-  expect_gt(moderate@pricePost[1], source@model@pricePre[1])
-  expect_gt(high@pricePost[1], moderate@pricePost[1])
-  expect_equal(as.numeric(high@pricePost[1]), as.numeric(domestic_only@pricePost[1]),
+  expect_gt(calcPrices(moderate, FALSE)[1], source@model@pricePre[1])
+  expect_gt(calcPrices(high, FALSE)[1], calcPrices(moderate, FALSE)[1])
+  expect_equal(as.numeric(calcPrices(high, FALSE)[1]), as.numeric(domestic_only@pricePost[1]),
                tolerance = 1e-5)
   expect_lt(antitrust::calcShares(high, FALSE)[2], 1e-8)
 })
@@ -115,7 +115,7 @@ test_that("auction promotion rejects mixed portfolios even with matching retenti
 
 test_that("native auction wrappers reject mixed near-prohibitive tariffs", {
   for (demand in c("logit", "blp")) {
-    fit <- suppressWarnings(trade::as_trade_fit(.retained_test_fit(demand, "auction2nd")))
+    fit <- suppressWarnings(trade::as_trade_fit(.retained_test_fit(demand, "auction2nd"), route = "standard"))
     expect_error(trade::simulate(fit, tariffPost = c(1 - 1e-12, 1 - 1e-11, .2)),
                  "mixed revenue retention")
     exited <- suppressWarnings(trade::simulate(fit, tariffPost = c(.1, .2, .3),

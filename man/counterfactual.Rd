@@ -53,7 +53,7 @@ auction, bargaining, and LogitCap-descended quota); unsupported for
 AIDS and linear/loglin Cournot tariff models, which have no \code{meanval}.}
 
 \item{entry}{An entrant specification. Entry is available through the
-explicit \code{TariffGameFit} route for its implemented ordinary output models;
+accounting route for its implemented ordinary output models;
 historical \code{TradeFit}, quota, and native coordination entry remain
 unsupported. Entrant extra \code{tariff} overrides the fit's \code{entrant_tariff}
 default, and a simultaneous \code{tariff} field overrides both.}

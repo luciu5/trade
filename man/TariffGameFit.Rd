@@ -22,9 +22,9 @@
 \code{TariffGameFit} preserves a fitted output-market game and records its
 consumer-price tariff fractions, effective costs, recovered physical costs,
 ownership, roles, and immutable source fit. Promotion does not recalibrate or
-solve the baseline. It supports ordinary output Logit/CES fits and standard
-output Logit second-score auction fits under the explicit tariff contract and
-the four native coordination classes
+solve the baseline. By default, \code{as_trade_fit()} selects this class for
+output Logit and CES Bertrand, Cournot and monopolistic competition,
+standard output Logit second-score auctions and the four role games
 \code{StackelbergLogit}, \code{StackelbergCES}, \code{CoreFringeLogit}, and
 \code{CoreFringeCES}.
 }
@@ -113,7 +113,7 @@ return values for that stored game.
 source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
   ownerPre = c("A", "B", "C"), insideSize = 100,
   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
-fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
+fit <- as_trade_fit(source_fit)
 proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
 proposal <- add_step(proposal, costs = c(Prod1 = -.05), label = "Lower cost")
 path <- simulate(fit, proposal)

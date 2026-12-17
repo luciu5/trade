@@ -29,7 +29,7 @@ imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
 fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
-duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+duty <- as_trade_fit(fit)
 tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 ```

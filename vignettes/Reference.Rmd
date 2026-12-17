@@ -53,20 +53,18 @@ through the whole tariff. The government then receives 25 of the buyer's
 125. Enter the **fraction of the buyer's price** collected by government,
 $t/(1+t)$ for a statutory rate $t$ on the seller's price.
 
-`as_trade_fit()` keeps demand, ownership and costs from `fit`. Use
-`route = "accounting"` for producer and government accounts. With a
-nonzero initial tariff, also specify `cost_basis = "effective"` and
-`margin_basis = "net_revenue"` if those assumptions describe the source.
-For this Bertrand model, `calcMC()` reports physical costs on the accounting
-route and tariff-adjusted costs on the standard route. The latter divide
-physical costs by the share of the buyer price retained by the seller.
-Omitting the route preserves the existing selection by basis or entrant
-arguments. Convert statutory duties once, before building each proposal.
+`as_trade_fit()` preserves the fitted market. This Logit model defaults
+to the accounting route, which also supports mergers. For existing duties,
+supply `tariffPre`, `cost_basis = "effective"` and `margin_basis = "net_revenue"`
+when those assumptions match the fit. Here `calcMC()` reports physical
+costs. The older `route = "standard"` keeps ownership fixed and reports
+physical costs divided by the share of the buyer price the seller retains.
+Convert statutory duties once before building the proposal.
 With zero initial duty, effective and physical costs coincide. We change
 only the tariff and allow all firms to set prices again.
 
 ```{r impose}
-duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+duty <- as_trade_fit(fit)
 tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 pre <- tariff_accounts(taxed, preMerger = TRUE)
@@ -185,8 +183,7 @@ roles <- coordination::core_fringe(
   prices = c(10, 12, 11, 9), shares = c(.25, .20, .18, .17),
   margins = c(.40, .38, .35, .25), ownerPre = c("A", "B", "C", "D"),
   corePre = c("A", "B"), conduct = "bertrand", insideSize = 1000)
-core <- as_trade_fit(roles, tariffPre = 0, cost_basis = "effective",
-                     margin_basis = "net_revenue")
+core <- as_trade_fit(roles)
 fringe_tax <- simulate(core, tariffPost = c(0, 0, .2, .2))
 round(100 * calcPriceDelta(fringe_tax), 2)
 ```

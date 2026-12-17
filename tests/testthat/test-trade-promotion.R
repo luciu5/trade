@@ -146,7 +146,7 @@ test_that("selective tariffs leave domestic firms responsive in every direct pro
     entry <- registry[i, , drop = FALSE]
     key <- .promotion_key(entry)
     source <- suppressWarnings(.promotion_source_fit(key))
-    fit <- suppressWarnings(trade::as_trade_fit(source))
+    fit <- suppressWarnings(trade::as_trade_fit(source, route = "standard"))
     tau <- .promotion_policy_zero(source, entry)
     tau[length(tau)] <- .3
     result <- suppressWarnings(trade::simulate(fit, tariffPost = tau))
@@ -267,7 +267,7 @@ test_that("every exact tariff overlap has a direct promotion route", {
     source <- suppressWarnings(suppressMessages(.promotion_source_fit(key)))
     source_model_before <- source@model
     promoted <- suppressWarnings(suppressMessages(
-      trade::as_trade_fit(source, policy = "tariff")
+      trade::as_trade_fit(source, route = "standard", policy = "tariff")
     ))
 
     expect_true(methods::is(promoted, "TradeFit"), info = key)
@@ -405,7 +405,7 @@ test_that("promotion copies baseline state without recalibration or a price solv
   for (key in names(sources)) {
     source <- sources[[key]]
     promoted <- suppressWarnings(suppressMessages(
-      trade::as_trade_fit(source, policy = "tariff")
+      trade::as_trade_fit(source, route = "standard", policy = "tariff")
     ))
     expect_equal(unname(promoted@model@pricePre), unname(source@model@pricePre),
                  tolerance = 0, info = key)
@@ -437,7 +437,7 @@ test_that("tariff baseline state is retained and policy shocks are relative", {
   tariff_pre <- c(.10, .10, .20)
   tariff_post <- c(.25, .05, .30)
   promoted <- suppressWarnings(suppressMessages(
-    trade::as_trade_fit(source, policy = "tariff", tariffPre = tariff_pre)
+    trade::as_trade_fit(source, route = "standard", policy = "tariff", tariffPre = tariff_pre)
   ))
 
   expect_equal(promoted@model@tariffPre, tariff_pre, tolerance = 0)
@@ -470,7 +470,7 @@ test_that("promotion resets stale source post-state without mutating the source"
   source_before <- source@model
 
   promoted <- suppressWarnings(suppressMessages(
-    trade::as_trade_fit(source, policy = "tariff")
+    trade::as_trade_fit(source, route = "standard", policy = "tariff")
   ))
   expect_equal(promoted@model@pricePre, source@model@pricePre, tolerance = 0)
   expect_equal(promoted@model@pricePost, source@model@pricePre, tolerance = 0)
@@ -491,7 +491,7 @@ test_that("nonzero policy states work for each specialized tariff wrapper", {
     pre <- c(.05, .05, .10)
     post <- c(.20, .20, .25)
     promoted <- suppressWarnings(suppressMessages(
-      trade::as_trade_fit(source, policy = "tariff", tariffPre = pre)
+      trade::as_trade_fit(source, route = "standard", policy = "tariff", tariffPre = pre)
     ))
     unchanged <- suppressWarnings(suppressMessages(
       trade::simulate(promoted, tariffPost = pre)
@@ -621,23 +621,23 @@ test_that("promotion validates policy-specific arguments", {
     "unsupported policy|policy"
   )
   expect_error(
-    trade::as_trade_fit(source, policy = "tariff", tariffPre = c(0, 0)),
+    trade::as_trade_fit(source, route = "standard", policy = "tariff", tariffPre = c(0, 0)),
     "tariffPre.*length|length-k"
   )
   named <- trade::as_trade_fit(
-    source, policy = "tariff",
+    source, route = "standard", policy = "tariff",
     tariffPre = setNames(rep(0, 3), .promotion_labels)
   )
   expect_equal(unname(named@model@tariffPre), rep(0, 3), tolerance = 0)
-  scalar <- trade::as_trade_fit(source, policy = "tariff", tariffPre = 0)
+  scalar <- trade::as_trade_fit(source, route = "standard", policy = "tariff", tariffPre = 0)
   expect_equal(scalar@model@tariffPre, rep(0, 3), tolerance = 0)
   expect_error(
-    trade::as_trade_fit(source, policy = "tariff",
+    trade::as_trade_fit(source, route = "standard", policy = "tariff",
                         tariffPre = 0, tariffPre = 0),
     "more than once|duplicate|once"
   )
   expect_error(
-    trade::as_trade_fit(source, policy = "tariff", quotaPre = rep(Inf, 3)),
+    trade::as_trade_fit(source, route = "standard", policy = "tariff", quotaPre = rep(Inf, 3)),
     "quotaPre|policy|not meaningful|unsupported"
   )
 

@@ -31,23 +31,19 @@ fallback error method.}
 \item{policy}{The registered trade policy family, currently \code{"tariff"}
 or \code{"quota"}.}
 
-\item{...}{The baseline policy state. Select \code{route = "standard"}
-for ordinary tariff or quota promotion or \code{route = "accounting"}
-for tariff accounts on supported games. With the route omitted, basis
-arguments or an entrant tariff select accounting for ordinary games.
-Native coordination games always use accounting. Tariff models accept \code{tariffPre},
-defaulting to zero; the Logit quota model accepts \code{quotaPre},
-defaulting to \code{Inf} (unconstrained). The post-policy state is
-initialized to the same value. The explicit tariff-reuse route also accepts
-\code{entrant_tariff}, a finite scalar below one (default zero), for new
-products that do not declare their own tariff.}
+\item{...}{Baseline policy and optional \code{route}. Supported output
+  games default to \code{"accounting"}. Use \code{"standard"} to retain
+  the historical wrapper where available. Supplying a basis or an
+  entrant tariff requests accounting. Tariff models accept \code{tariffPre},
+  defaulting to zero; the Logit quota model accepts \code{quotaPre},
+  defaulting to \code{Inf} (unconstrained). The post-policy state is
+  initialized to the same value. The accounting route also accepts
+  \code{entrant_tariff}, a finite scalar below one (default zero), for new
+  products that do not declare their own tariff.}
 }
 \value{
-A \code{TradeFit} for quotas or ordinary tariff promotion.
-The accounting route returns a \code{TariffGameFit}. Supplying a
-cost basis, margin basis or entrant tariff for a compatible ordinary game
-selects \code{\link{TariffGameFit}}. Supported \pkg{coordination} role
-games also return a \code{TariffGameFit}.
+A \code{\link{TariffGameFit}} for accounting or a \code{TradeFit}
+for standard promotion, including quotas.
 }
 \description{
 \code{as_trade_fit()} adds a tariff or quota to a compatible fitted
@@ -75,27 +71,28 @@ entries become \code{Inf}. A quota below one is incompatible with the
 copied baseline for a product with positive fitted output and is rejected.
 Unsupported or irrelevant policy arguments are rejected.
 
-For an ordinary output Logit/CES or standard output Logit second-score auction
-\code{AntitrustFit}, explicitly supplying
-\code{cost_basis}, \code{margin_basis}, or \code{entrant_tariff} opts into the
-no-reestimation tariff route and returns a \code{TariffGameFit}.  A nonzero
-\code{tariffPre} requires \code{cost_basis = "effective"} and
-\code{margin_basis = "net_revenue"}; an all-zero baseline can infer those
-two values.  Tariffs use the consumer-price fraction convention, must be
-finite and less than one. Relative to saved source retention, baseline
-retention may change only by a constant within each active strategic
-firm.  Physical-cost basis is not supported in this initial route.  Calls
-without these optional arguments or a route retain historical behavior.
-With zero initial tariffs, \code{route = "accounting"} alone suffices.
+Output Logit and CES Bertrand, Cournot and monopolistic competition
+games, standard output Logit second-score auctions and supported
+coordination games use accounting by default. This allows ownership
+and tariff changes in the same proposal. Costs must be positive and
+firms must own their products outright. Auctions require uniform
+retention within each active bidder. Invalid inputs are rejected
+without changing routes. Check \code{\link{supportedModels}} for coverage.
+
+With zero initial tariffs, call \code{as_trade_fit(fit)}. With nonzero
+initial tariffs, accounting requires \code{cost_basis = "effective"} and
+\code{margin_basis = "net_revenue"}. Relative to saved source retention,
+baseline retention may change only by a constant within each active
+strategic firm. A tariff is a fraction of the buyer price.
 For differentiated Bertrand games, \code{calcMC()} on a standard tariff
 simulation gives effective costs. On the accounting route it gives
 physical costs. Use \code{tariff_accounts()} to see both. Convert statutory
 duties once with \code{tariff_rate()} before supplying policy values.
 
 Both routes support \code{calcPriceDelta()} on the simulated result.
-For itemized government receipts and physical profits use the explicit
-tariff route in the example. Only that route supports
-\code{\link{tariff_accounts}} and \code{\link{tariff_welfare}}.
+Only accounting supports ownership changes, \code{\link{tariff_accounts}}
+and \code{\link{tariff_welfare}}. Use the standard route for the original
+policy wrappers, including their quality changes where supported.
 For quotas use \code{policy = "quota"} on the original fitted market.
 A post-policy limit of 0.8 permits sales of 80 percent of baseline output.
 }
@@ -105,8 +102,12 @@ imports <- b$product \%in\% c("OTHER-LITE", "OTHER-REG")
 fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
-duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+duty <- as_trade_fit(fit)
 tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 100 * calcPriceDelta(taxed)
+# Compare the same tariff with and without Miller acquiring BUD.
+merged <- simulate(duty, counterfactual(ownership = c(BUD = "MILLER"),
+                                       tariff = tau * imports))
+calcPrices(merged, FALSE) - calcPrices(taxed, FALSE)
 }

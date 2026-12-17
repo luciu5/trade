@@ -3,7 +3,7 @@
 ## (`add_step()`, `final_result()`, `result_at()`) directly via
 ## `import(antitrust)`; only the trade-specific capability validation and
 ## exit-subset handling live here. Historical TradeFit models reject entry;
-## the explicit TariffGameFit route assigns entrant tariffs using its policy
+## the accounting TariffGameFit route assigns entrant tariffs using its policy
 ## default, entrant extras, or a simultaneous tariff field.
 
 #' Define a post-calibration trade-policy counterfactual
@@ -36,7 +36,7 @@
 #'   auction, bargaining, and LogitCap-descended quota); unsupported for
 #'   AIDS and linear/loglin Cournot tariff models, which have no `meanval`.
 #' @param entry An entrant specification. Entry is available through the
-#'   explicit `TariffGameFit` route for its implemented ordinary output models;
+#'   accounting route for its implemented ordinary output models;
 #'   historical `TradeFit`, quota, and native coordination entry remain
 #'   unsupported. Entrant extra `tariff` overrides the fit's `entrant_tariff`
 #'   default, and a simultaneous `tariff` field overrides both.

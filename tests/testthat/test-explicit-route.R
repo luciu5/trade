@@ -6,7 +6,9 @@ test_that("shared proposals and explicit routes preserve the physical and effect
     shares = c(.35,.25,.2), margins = c(.4,.35,.3), ownerPre = LETTERS[1:3], insideSize = 100)
   ordinary <- suppressWarnings(as_trade_fit(x, route = "standard"))
   accounts <- as_trade_fit(x, route = "accounting")
-  expect_identical(class(ordinary), class(suppressWarnings(as_trade_fit(x))))
+  expect_false(methods::is(ordinary, "TariffGameFit"))
+  expect_identical(as_trade_fit(x), accounts)
+  expect_error(as_trade_fit(x, tariffPre = .1), "cost_basis")
   expect_s4_class(accounts, "TariffGameFit")
   expect_error(tariff_accounts(ordinary), "route = 'accounting'")
   expect_error(tariff_welfare(ordinary), "route = 'accounting'")
@@ -28,4 +30,20 @@ test_that("shared proposals and explicit routes preserve the physical and effect
   duty <- counterfactual(tariff = c(0,tariff_rate(.25),0))
   path <- simulate(accounts, add_step(duty, costs = rep(-.01,3)))
   expect_equal(unname(tariff_accounts(final_result(path))$tau), c(0,.2,0))
+})
+
+test_that("promotion capabilities distinguish fixed ownership, ordinary games and role games", {
+  models <- trade::supportedModels()
+  expect_true(all(models$standard | models$accounting))
+  expect_equal(models$default_route, ifelse(models$accounting, "accounting", "standard"))
+  expect_true(all(models$exit))
+  expect_true(all(models$ownership == models$costs))
+  fixed <- subset(models, quota | demand %in% c("linear", "loglin", "blp", "aids") |
+                    conduct == "bargaining")
+  expect_true(all(fixed$standard & !fixed$ownership & !fixed$entry))
+  roles <- subset(models, conduct %in% c("core_fringe", "stackelberg"))
+  expect_true(all(roles$ownership & !roles$entry & !roles$standard))
+  ordinary <- subset(models, tariff & demand %in% c("logit", "ces") &
+                       conduct %in% c("bertrand", "cournot", "moncom", "auction2nd"))
+  expect_true(all(ordinary$accounting & ordinary$ownership & ordinary$entry))
 })

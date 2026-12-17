@@ -11,21 +11,23 @@
 #' @param policy The policy state represented by the legacy model. Supported
 #'   values currently include \code{"tariff"} and \code{"quota"}.
 #' @details
-#' The registry describes complete implemented economic models. It does not
-#' mechanically combine arbitrary demand and conduct modules. Its entries
-#' point to the legacy trade constructors whose calibration and equilibrium
-#' equations remain authoritative.
+#' Read \code{default_route} and the logical fields \code{ownership}
+#' (mergers), \code{costs} (efficiencies), \code{entry}, \code{exit},
+#' \code{tariff} and \code{quota} for default promotion of a compatible
+#' output fit with \code{\link{as_trade_fit}}. The \code{standard} and
+#' \code{accounting} columns identify available routes. The standard
+#' route keeps ownership fixed. Direct calibration and specification
+#' use standard wrappers. Role games require post-merger role IDs.
+#' Ownership changes need not change prices under monopolistic competition.
 #' @return \code{model_spec} returns a small normalized specification containing
 #'   \code{demand}, \code{conduct}, \code{variant}, \code{policy}, and \code{id}.
 #'   \code{supportedModels}
-#'   returns a data frame describing the complete registered models, including
-#'   a \code{promote} capability and a \code{promotion_handler} for baseline
-#'   policy state. Promotion additionally requires an exact matching model
-#'   specification in the antitrust registry.
+#'   returns one row per registered model. \code{class} and
+#'   \code{promotion_handler} describe the underlying implementation.
 #' @examples
 #' models <- supportedModels()
 #' subset(models, policy == "tariff" & conduct == "cournot",
-#'   select = c(demand, conduct, variant))
+#'   select = c(demand, variant, default_route, ownership, costs, entry))
 #' @name trade-model-registry
 NULL
 
@@ -155,6 +157,20 @@ NULL
     } else {
       "tariff_vector"
     }
+    role <- entry$conduct %in% c("stackelberg", "core_fringe")
+    entry$accounting <- entry$policy == "tariff" && (
+      role ||
+      (entry$demand %in% c("logit", "ces") &&
+       entry$conduct %in% c("bertrand", "cournot", "moncom") &&
+       entry$variant %in% c("standard", "alm")) ||
+      (entry$demand == "logit" && entry$conduct == "auction2nd" &&
+       entry$variant == "standard")
+    )
+    entry$standard <- entry$promotion_handler != "tariff_reuse"
+    entry$default_route <- if (entry$accounting) "accounting" else "standard"
+    entry$ownership <- entry$costs <- entry$accounting
+    entry$entry <- entry$accounting && !role
+    entry$exit <- TRUE
     entry$observed_synthetic <- if (identical(entry$variant, "standard") &&
         ((identical(entry$policy, "quota") &&
           identical(entry$demand, "logit") &&
@@ -286,9 +302,10 @@ supportedModels <- function() {
   entries <- .trade_registry()
   character_fields <- c(
     "id", "demand", "conduct", "variant", "policy", "class",
-    "legacy_calibrator", "promotion_handler", "observed_synthetic"
+    "legacy_calibrator", "promotion_handler", "observed_synthetic", "default_route"
   )
-  fields <- c(character_fields, "promote", "calibrate", "specify", "simulate", "tariff", "quota")
+  fields <- c(character_fields, "promote", "calibrate", "specify", "simulate", "tariff", "quota",
+              "standard", "accounting", "ownership", "costs", "entry", "exit")
   result <- lapply(fields, function(field) {
     if (field %in% character_fields) {
       vapply(entries, function(entry) entry[[field]], character(1))
@@ -321,9 +338,7 @@ supportedModels <- function() {
     ## (linear/loglin Cournot demand) have no meanval slot and stay
     ## excluded.
     quality = entry$class %in% .quality_supported_trade_classes,
-    ## Entry is not implemented for trade in this release: an entrant's
-    ## tariff/quota treatment is an economically substantive primitive not
-    ## specified by the existing policy state.
+    ## Standard policy wrappers have no entrant policy state.
     entry = FALSE
   )
 }

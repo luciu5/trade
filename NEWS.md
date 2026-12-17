@@ -2,7 +2,8 @@
 
 - Re-export `calibrate_model()` and `specify_model()` for specification-based dispatch. Saved update calls use `trade::calibrate()`.
 
-- Select `route = "accounting"` or `"standard"` in `as_trade_fit()`. Omitting it preserves the previous selection.
+- `as_trade_fit()` now defaults to `TariffGameFit` for supported output tariff games. Merge firms and change tariffs in one proposal. Nonzero baseline duties require explicit cost and margin bases. For differentiated Bertrand, `calcMC()` now reports physical costs. Use `route = "standard"` to retain the previous wrapper where available.
+- `supportedModels()` lists available routes and counterfactual capabilities for default promotion.
 - Re-export the antitrust proposal constructors directly. Convert statutory duties once with `tariff_rate()`.
 
 - Clarify quota units and unlimited quotas. Verify consumer and total welfare for unit-elastic Cournot tariffs.

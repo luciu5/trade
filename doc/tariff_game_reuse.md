@@ -86,7 +86,7 @@ entry and exit through sequential counterfactual paths. Native Stackelberg and
 core-fringe games support paths but not entry, and require explicit leader/core
 IDs when ownership changes. Endogenous quality, capacity, quota, income feedback
 and input markets are outside this fitted-game route.
-The explicit route also supports standard Logit second-score auctions with
+The accounting route also supports standard Logit second-score auctions with
 firm-uniform retention. Ordinary trade adapters separately support Logit/BLP
 bargaining and auctions. Unsupported cases fail explicitly.
 
@@ -94,8 +94,10 @@ bargaining and auctions. Unsupported cases fail explicitly.
 
 `as_trade_fit()` returns a `TariffGameFit` extending `TradeFit` through the common
 `StructuralFit` lifecycle. Native coordination models dispatch directly.
-Ordinary `AntitrustFit` objects enter this route when a basis argument is
-supplied; historical ordinary promotion calls retain their old tariff adapter.
+Compatible output games select accounting automatically. Check
+`trade::supportedModels()` for the default route and ownership, cost and
+entry capabilities. Use `route = "standard"` for the historical fixed-ownership
+wrapper where available. Quotas always use the standard route.
 At nonzero baseline tariff, both bases must be explicitly declared:
 
 ```r

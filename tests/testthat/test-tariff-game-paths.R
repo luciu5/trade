@@ -311,9 +311,9 @@ test_that("A: auction paths carry cumulative cost-relative win probabilities and
 test_that("A: extended native and ordinary game paths preserve role and policy state across promotion", {
   trade_skip_unless_tier("extended")
   for (demand in c("logit", "ces")) {
-    fits <- list(B = .path_fit(demand, "bertrand"),
-                 C = .path_fit(demand, "cournot"),
-                 MC = .path_fit(demand, "moncom"))
+    fits <- list(B = as_trade_fit(.path_source(demand, "bertrand")),
+                 C = as_trade_fit(.path_source(demand, "cournot")),
+                 MC = as_trade_fit(.path_source(demand, "moncom")))
     for (game in c("stackelberg", "core_fringe")) for (conduct in c("bertrand", "cournot")) {
       args <- list(prices = c(2, 2.2, 2.4, 2.6), shares = c(.15, .12, .1, .08),
         margins = rep(NA_real_, 4), ownerPre = c("A", "A", "B", "C"),
@@ -365,4 +365,21 @@ test_that("a failed tariff equilibrium cannot hide behind a passing baseline", {
   checks <- antitrust::checkEquilibrium(taxed)
   expect_true(any(checks$status[checks$stage == "post"] == "fail"))
   expect_false(any(checks$status[checks$stage == "pre"] == "fail"))
+})
+
+test_that("default promotion preserves physical costs when a merger combines differently taxed products", {
+  source <- .path_source()
+  fit <- as_trade_fit(source)
+  before <- tariff_accounts(fit)
+  expect_equal(before$price, as.numeric(calcPrices(source)))
+  expect_equal(before$physical_cost, as.numeric(calcMC(source)))
+  tau <- c(0, 0, .2, 0)
+  result <- simulate(fit, counterfactual(ownership = c(c = "A"),
+    tariff = tau, costs = c(c = -.1)))
+  after <- tariff_accounts(result)
+  expect_equal(after$firm, c("A", "A", "A", "C"))
+  expect_equal(after$tau, tau)
+  expect_equal(after$physical_cost, before$physical_cost * c(1, 1, .9, 1))
+  .path_expect_foc(result)
+  expect_equal(tariff_accounts(fit), before)
 })

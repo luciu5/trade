@@ -82,7 +82,7 @@ guide. Then set **separate** quotas equal to the resulting import volumes.
 Each policy starts from the same untaxed market.
 
 ```{r match}
-duty <- as_trade_fit(fit, tariffPre = 0, route = "accounting")
+duty <- as_trade_fit(fit)
 tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 under_tax <- tariff_accounts(taxed)

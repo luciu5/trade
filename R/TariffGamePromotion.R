@@ -104,50 +104,13 @@ NULL
 }
 
 .trade_game_spec_ordinary <- function(object) {
-  source <- object@spec
-  if (!is.list(source) || any(!c("demand", "conduct", "variant") %in% names(source))) {
+  spec <- tryCatch(.trade_promotion_source_spec(object, "tariff"),
+    error = function(e) .trade_game_error("trade_tariff_unsupported_model", conditionMessage(e)))
+  if (!.trade_registry_entry(spec)$accounting) {
     .trade_game_error("trade_tariff_unsupported_model",
-                      "the AntitrustFit does not contain a normalized model specification")
+                      paste("accounting is unavailable for", spec$id))
   }
-  source <- try(antitrust::model_spec(source$demand, source$conduct,
-                                      variant = source$variant), silent = TRUE)
-  if (inherits(source, "try-error")) {
-    .trade_game_error("trade_tariff_unsupported_model",
-                      "tariff reuse requires a registered AntitrustFit model specification")
-  }
-  auction <- identical(source$demand, "logit") &&
-    identical(source$conduct, "auction2nd") &&
-    identical(source$variant, "standard")
-  ordinary <- source$demand %in% c("logit", "ces") &&
-    source$conduct %in% c("bertrand", "cournot", "moncom") &&
-    source$variant %in% c("standard", "alm")
-  if (!ordinary && !auction) {
-    .trade_game_error("trade_tariff_unsupported_model",
-                      "tariff reuse supports ordinary output Logit/CES Bertrand, Cournot, or MonCom fits plus standard output Logit second-score auction fits")
-  }
-  source_registry <- try(antitrust::supportedModels(), silent = TRUE)
-  source_key <- paste(source$demand, source$conduct, source$variant, sep = "::")
-  if (inherits(source_registry, "try-error") ||
-      !is.data.frame(source_registry) ||
-      !all(c("demand", "conduct", "variant", "class") %in%
-           names(source_registry))) {
-    .trade_game_error("trade_tariff_unsupported_model",
-                      "cannot verify the AntitrustFit class against antitrust::supportedModels()")
-  }
-  source_match <- paste(source_registry$demand, source_registry$conduct,
-                        source_registry$variant, sep = "::") == source_key
-  registered_classes <- unique(source_registry$class[source_match])
-  if (!length(registered_classes) ||
-      !class(object@model)[[1L]] %in% registered_classes) {
-    .trade_game_error(
-      "trade_tariff_unsupported_model",
-      paste0("source model class '", class(object@model)[[1L]],
-             "' does not match antitrust::supportedModels() for '",
-             source_key, "'")
-    )
-  }
-  model_spec(source$demand, source$conduct, variant = source$variant,
-             policy = "tariff")
+  spec
 }
 
 .trade_game_state <- function(model, tariff, kappa, source_model,
@@ -238,7 +201,8 @@ NULL
   result
 }
 
-.trade_game_promote <- function(object, policy, arguments, native = .trade_game_native(object)) {
+.trade_game_promote <- function(object, policy, arguments, native = .trade_game_native(object),
+                                spec = NULL) {
   if (!identical(.normalize_trade_policy(policy), "tariff")) {
     .trade_game_error("trade_tariff_unsupported_policy",
                       "TariffGameFit supports policy = 'tariff' only")
@@ -288,7 +252,9 @@ NULL
     source_model@mcPre <- source_model@mcPost <- kappa
     source_model <- antitrust::initialize_cost_state(source_model)
   }
-  spec <- if (native) .trade_game_spec_native(model) else .trade_game_spec_ordinary(object)
+  if (is.null(spec)) {
+    spec <- if (native) .trade_game_spec_native(model) else .trade_game_spec_ordinary(object)
+  }
   source_fit <- if (native) NULL else object
   if (!is.null(source_fit)) source_fit@model <- source_model
   state <- .trade_game_state(model, tau, kappa, source_model, source_fit, spec)
