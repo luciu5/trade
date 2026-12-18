@@ -24,6 +24,15 @@
 #'   \code{supportedModels}
 #'   returns one row per registered model. \code{class} and
 #'   \code{promotion_handler} describe the underlying implementation.
+#'   The logical columns \code{path}, \code{ownership}, \code{costs},
+#'   \code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
+#'   indicate support for sequential scenarios and individual changes.
+#'   \code{welfare} indicates consumer compensating variation for a solved
+#'   scenario with suitable inputs. Flags do not guarantee every combination.
+#'   \code{validation} identifies the main economic condition checked by
+#'   \code{checkEquilibrium()}. \code{full_check} names the extra test for
+#'   eligible cases or \code{none}. Neither column certifies a particular solution.
+#'   Flags describe default promotion. Use the standard route for eligible quality changes. Plant Cournot checks use retained marginal revenue.
 #' @examples
 #' models <- supportedModels()
 #' subset(models, policy == "tariff" & conduct == "cournot",
@@ -314,7 +323,20 @@ supportedModels <- function() {
     }
   })
   names(result) <- fields
-  as.data.frame(result, stringsAsFactors = FALSE)
+  m <- as.data.frame(result, stringsAsFactors = FALSE)
+  m$path <- m$simulate
+  m$quality <- m$default_route == "standard" & m$class %in% .quality_supported_trade_classes
+  m$welfare <- TRUE
+  m$validation <- "stationarity"
+  m$validation[m$conduct %in% c("auction2nd", "bargaining")] <- "payment_identity"
+  m$validation[m$conduct %in% c("stackelberg", "core_fringe")] <- "role_stationarity"
+  m$validation[m$class == "TariffCournot"] <- "quantity_kkt"
+  m$validation[m$class == "TariffAIDS"] <- "unavailable"
+  m$validation[m$quota] <- "complementarity"
+  m$full_check <- "none"
+  m$full_check[m$conduct == "bertrand" & m$validation == "stationarity"] <- "curvature"
+  m$full_check[m$conduct == "stackelberg"] <- "follower_response"
+  m
 }
 
 .trade_counterfactual_capabilities <- function(spec) {

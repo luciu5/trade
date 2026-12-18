@@ -1,5 +1,6 @@
 # trade 0.9.1
 
+- Report verification and default-route capabilities. Check tariff Cournot plant conditions including binding capacity and zero output.
 - Re-export `calibrate_model()` and `specify_model()` for specification-based dispatch. Saved update calls use `trade::calibrate()`.
 
 - `as_trade_fit()` now defaults to `TariffGameFit` for supported output tariff games. Merge firms and change tariffs in one proposal. Nonzero baseline duties require explicit cost and margin bases. For differentiated Bertrand, `calcMC()` now reports physical costs. Use `route = "standard"` to retain the previous wrapper where available.

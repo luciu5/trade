@@ -55,6 +55,8 @@ test_that("linear Cournot tariffs use retention and solve the analytic equilibri
     vcfunPost = lapply(cost_slope, linear_vc)
   ))
 
+  checks <- subset(antitrust::checkEquilibrium(result), stage == "post")
+  expect_true(any(checks$check == "quantity_kkt") && all(checks$status == "pass"))
   expected_post <- linear_cournot_solution(
     intercept, slope, cost_slope, retention_post
   )
@@ -103,6 +105,8 @@ test_that("log-linear Cournot tariffs satisfy the plant-level FOCs", {
   ))
 
   quantity <- result@quantityPost[, 1]
+  checks <- subset(antitrust::checkEquilibrium(result), stage == "post")
+  expect_true(any(checks$check == "quantity_kkt") && all(checks$status == "pass"))
   total <- sum(quantity)
   price <- exp(result@intercepts) * total^result@slopes
   partial <- exp(result@intercepts) * result@slopes *
@@ -162,6 +166,11 @@ test_that("finite Cournot plant capacities enter the KKT conditions", {
   expect_equal(unname(quantity), c(2, 2), tolerance = 1e-6)
   expect_equal(unname(result@pricePost), 6, tolerance = 1e-6)
   expect_equal(unname(sum(quantity)), 4, tolerance = 1e-6)
+  checks <- subset(antitrust::checkEquilibrium(result), stage == "post")
+  expect_true(any(checks$check == "quantity_kkt") && all(checks$status == "pass"))
+  slack <- result
+  slack@capacitiesPost[] <- Inf
+  expect_true(any(antitrust::checkEquilibrium(slack)$status == "fail"))
   expect_gt(gradient["plant1"], 0)
   expect_equal(unname(gradient["plant2"]), 0, tolerance = 1e-6)
 })
@@ -199,6 +208,8 @@ test_that("a high tariff permits a zero-output Cournot corner", {
   gradient <- retention_post * price - cost -
     retention_post * quantity
   expect_equal(unname(gradient["foreign"]), 0, tolerance = 1e-6)
+  checks <- subset(antitrust::checkEquilibrium(result), stage == "post")
+  expect_true(any(checks$check == "quantity_kkt") && all(checks$status == "pass"))
   expect_lte(gradient["domestic"], 1e-7)
   expect_equal(as.numeric(calcMC(result, FALSE)), cost, tolerance = 1e-12)
 })

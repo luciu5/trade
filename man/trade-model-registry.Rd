@@ -28,6 +28,15 @@ values currently include \code{"tariff"} and \code{"quota"}.}
   \code{supportedModels}
   returns one row per registered model. \code{class} and
   \code{promotion_handler} describe the underlying implementation.
+The logical columns \code{path}, \code{ownership}, \code{costs},
+\code{entry}, \code{exit}, \code{quality}, \code{tariff} and \code{quota}
+indicate support for sequential scenarios and individual changes.
+\code{welfare} indicates consumer compensating variation for a solved
+scenario with suitable inputs. Flags do not guarantee every combination.
+\code{validation} identifies the main economic condition checked by
+\code{checkEquilibrium()}. \code{full_check} names the extra test for
+eligible cases or \code{none}. Neither column certifies a particular solution.
+Flags describe default promotion. Use the standard route for eligible quality changes. Plant Cournot checks use retained marginal revenue.
 }
 \description{
 Normalize trade demand, conduct, variant, and policy names and inspect the

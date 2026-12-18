@@ -220,6 +220,10 @@ test_that("A: native core roles can change through the public path API and resum
   full <- suppressWarnings(simulate(fit, add_step(cf, tariff = .2)))
   expect_equal(trade::tariff_accounts(final_result(resumed)),
                trade::tariff_accounts(final_result(full)), tolerance = 1e-8)
+  checks <- antitrust::checkEquilibrium(resumed)
+  expect_identical(unique(checks$stage), c("pre", paste0("step_", 1:3)))
+  expect_true(all(checks$status == "pass"))
+  expect_true(all(checks$check %in% c("core_stationarity", "fringe_stationarity")))
   expect_identical(final_result(resumed)@tariff_state$corePost, "A")
   expect_equal(final_result(resumed)@tariff_state$cPost, fit@tariff_state$cPre)
   expect_error(simulate(fit, counterfactual(entry = antitrust::entrant("e", 1, .9, 2))),

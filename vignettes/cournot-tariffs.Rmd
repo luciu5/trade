@@ -115,6 +115,7 @@ knitr::kable(data.frame(plant = seq_len(n), q_pre = as.numeric(plant_q_pre),
   q_post = as.numeric(plant_q_post)), digits = 3)
 c(price_pre = antitrust::calcPrices(plant, TRUE),
   price_post = antitrust::calcPrices(plant, FALSE))
+with(antitrust::checkEquilibrium(plant), table(check, status))
 ```
 
 ```{r checks, include=FALSE}
@@ -128,6 +129,9 @@ Plant 1 cuts output from 2.34 to 1.93. The four domestic plants expand
 by about 0.13 units together, replacing only part of the 0.41 units
 lost. Total sales fall and the common price rises from 6.43 to 6.50.
 The downward-sloping market demand here lets buyers reduce purchases.
+
+The `quantity_kkt` check compares retained marginal revenue with physical
+marginal cost. A plant at capacity can profitably want to expand.
 
 See `?cournot_tariff` for shared plant ownership and the
 [model reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md)

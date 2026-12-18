@@ -29,6 +29,9 @@ test_that("shared proposals and explicit routes preserve the physical and effect
   }
   duty <- counterfactual(tariff = c(0,tariff_rate(.25),0))
   path <- simulate(accounts, add_step(duty, costs = rep(-.01,3)))
+  checks <- antitrust::checkEquilibrium(path)
+  expect_identical(unique(checks$stage[checks$check == "stationarity" &
+    checks$status == "pass"]), c("pre", "step_1", "step_2"))
   expect_equal(unname(tariff_accounts(final_result(path))$tau), c(0,.2,0))
 })
 
