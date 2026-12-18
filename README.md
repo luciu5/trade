@@ -17,6 +17,10 @@ source("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools
 install_iovrse(packages = "trade")
 ```
 
+Early development builds of `antitrust` 1.0.1 lack Cournot quantity checks.
+If you installed one, refresh `antitrust` in a fresh session before using
+`checkEquilibrium()`. The tested revision is [4230a70](https://github.com/luciu5/antitrust/commit/4230a7086967dc437b748b2917da8f0db1af6d0b).
+
 ## Start with a market you know
 
 Take the beer market from antitrust. Suppose the two OTHER categories
