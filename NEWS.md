@@ -1,3 +1,7 @@
+# trade 0.9.1.9001
+
+- Add `compare()` for final predictions and within-model counterfactual changes.
+
 # trade 0.9.1
 
 - Report verification and default-route capabilities. Check tariff Cournot plant conditions including binding capacity and zero output.

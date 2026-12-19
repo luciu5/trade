@@ -1,7 +1,7 @@
 Package: trade
 Type: Package
 Title: Tools for Trade Practitioners
-Version: 0.9.1
+Version: 0.9.1.9001
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+trader@gmail.com",
                   role = c("aut", "cre"))
                   )
@@ -9,10 +9,10 @@ Author: Charles Taragin [aut, cre]
 Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
-Imports: antitrust (>= 1.0.1), coordination (>= 0.1.1), methods, stats
+Imports: antitrust (>= 1.0.1.9001), coordination (>= 0.1.1.9001), methods, stats
 Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
-Remotes: luciu5/antitrust@4230a7086967dc437b748b2917da8f0db1af6d0b,
-    luciu5/coordination@3817f7c46408407732f098764f86edb8373411c7
+Remotes: luciu5/antitrust@9555d99279fe352a15050d5c5c677947dda55d41,
+    luciu5/coordination@387df4334c22509c5a64ecaea53eedce162348f0
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Description: A collection of tools for trade practitioners, including the ability to calibrate different consumer demand systems and simulate the effects of tariffs and quotas under different competitive regimes. These tools are derived from Anderson et al. (2001) <doi:10.1016/S0047-2727(00)00085-2> and Froeb et al. (2003) <doi:10.1016/S0304-4076(02)00166-5>.
@@ -56,5 +56,6 @@ Collate:
     'trade-deprecated.R'
     'trade-utils.R'
     'trade_shiny.R'
+    'Comparison.R'
 NeedsCompilation: no
 Config/roxygen2/version: 8.0.0

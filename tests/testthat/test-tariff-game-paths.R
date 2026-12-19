@@ -387,3 +387,13 @@ test_that("default promotion preserves physical costs when a merger combines dif
   .path_expect_foc(result)
   expect_equal(tariff_accounts(fit), before)
 })
+
+test_that("compare separates physical profit and importing government receipts", {
+  fit <- .path_fit()
+  expect_error(compare(fit), "simulate")
+  x <- simulate(fit, counterfactual(tariff = c(a = .1, b = .2, c = 0, d = 0)))
+  a <- tariff_accounts(x)
+  y <- compare(x)
+  expect_equal(y$post[y$outcome == "government_revenue"], sum(a$tau * a$price * a$q))
+  expect_equal(y$post[y$outcome == "profit"], sum(a$producer_profit))
+})

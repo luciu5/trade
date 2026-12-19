@@ -163,6 +163,9 @@ test_that("the tariff marker reflects positive exposure, including a removed dut
   b <- antitrust::beer
   x <- bertrand_tariff("logit", b$prices, 100 * b$shares, b$margins, owner = b$ownerPre,
                        tariffPre = c(.1, rep(0, 5)), tariffPost = c(0, -.1, 0, 0, .1, 0))
+  receipts <- compare(x, market = FALSE, outcomes = "government_revenue")
+  expect_lt(receipts$post[2], 0)
+  expect_equal(receipts$post, as.numeric(x@tariffPost * x@pricePost * calcQuantities(x, FALSE)))
   printed <- capture.output(detail <- summary(x))
   expect_identical(as.character(detail$isForeign), c("*", " ", " ", " ", "*", " "))
   expect_true(any(grepl("positive tariff in either period", printed)))

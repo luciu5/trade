@@ -36,6 +36,7 @@ articles:
 reference:
 - title: Start with a market
   contents:
+  - compare
   - trade-package
   - trade-model-registry
   - trade-architecture

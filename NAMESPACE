@@ -112,3 +112,8 @@ S3method(calibrate_model,trade_model_spec)
 importFrom(antitrust,specify_model)
 export(specify_model)
 S3method(specify_model,trade_model_spec)
+
+export(compare)
+importFrom(antitrust,compare)
+importFrom(antitrust,comparison_data)
+exportMethods(comparison_data)
