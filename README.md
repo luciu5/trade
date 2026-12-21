@@ -7,19 +7,24 @@ accounts for producer profits and government receipts.
 
 [Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/trade/issues/new?template=bug_report.yml)
 
-## Install
+## Installation
 
-The [shared installer](https://github.com/luciu5/competitiontoolbox/tree/master/tools)
-installs compatible versions of trade, antitrust and coordination.
+In a fresh R session, install from [R-universe](https://oligopod.r-universe.dev/packages).
 
 ```r
-source("https://raw.githubusercontent.com/luciu5/competitiontoolbox/master/tools/install_iovrse.R")
-install_iovrse(packages = "trade")
+install.packages("trade", repos = c(
+  oligopod = "https://oligopod.r-universe.dev",
+  CRAN = "https://cloud.r-project.org"
+))
 ```
 
-Early development builds of `antitrust` 1.0.1 lack Cournot quantity checks.
-If you installed one, refresh `antitrust` in a fresh session before using
-`checkEquilibrium()`. The tested revision is [4230a70](https://github.com/luciu5/antitrust/commit/4230a7086967dc437b748b2917da8f0db1af6d0b).
+For GitHub development builds, use the [shared installer](https://github.com/oligopod/ioverse).
+It builds guides with Pandoc by default. Set `build_vignettes = FALSE` to skip them.
+
+```r
+source("https://raw.githubusercontent.com/oligopod/ioverse/main/tools/install_ioverse.R")
+install_ioverse("trade")
+```
 
 ## Start with a market you know
 
@@ -90,5 +95,5 @@ See the [model equations](https://github.com/luciu5/trade/blob/master/doc/tariff
 [fitted-game guide](https://github.com/luciu5/trade/blob/master/doc/tariff_game_reuse.md) for nonzero initial duties,
 ownership changes, entry, exit and reuse of posterior draws.
 For the optional graphical interface, install
-`install_iovrse(packages = "competitiontoolbox")` and run
+`install_ioverse(packages = "competitiontoolbox")` and run
 `competitiontoolbox::ct_shiny()`.
