@@ -65,6 +65,12 @@ calcPrices(merged, FALSE) - calcPrices(taxed, FALSE)
 Use `subset(trade::supportedModels(), ownership & tariff)` to find
 models that support both changes when promoted from a fitted market.
 
+For named simulations, `compare(tariff = taxed, both = merged)` reports
+final price levels. Add `reference = "initial"` for percentage changes.
+Use `checkEquilibrium(merged)` before interpreting them. To combine ownership
+and policy, follow the fitted-market promotion above. A direct synthetic
+tariff model can have a narrower set of allowed changes.
+
 ## Choose a guide
 
 | Question | Guide | What you will add to an antitrust analysis |

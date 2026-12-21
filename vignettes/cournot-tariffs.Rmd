@@ -57,6 +57,13 @@ price scale and there is no outside share. Domestic output expands
 without an increase in domestic prices. That pattern depends on the
 demand specification and normalization.
 
+If a merger also changes ownership of the reference product, its portfolio
+share relative to that product enters the Cournot markup. Under this
+normalization even a small reference share can generate very large price
+changes. Check the fitted margins, the equilibrium diagnostics and the
+sensitivity to the reference product. Use a positive outside share only
+when it is justified by the market definition.
+
 **How credible is the comparison?** Both models reproduce the starting
 prices, but the inferred price sensitivities and costs can differ.
 Compare the margins implied by each model with the observations.

@@ -1,3 +1,8 @@
+# trade 0.9.1.9003
+
+- Require the corrected Logit Cournot solver for combined merger and tariff
+  simulations. Explain the sensitivity to an inside reference product.
+
 # trade 0.9.1.9002
 
 - Preserve fit metadata across both tariff promotion routes.
