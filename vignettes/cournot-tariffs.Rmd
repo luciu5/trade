@@ -11,10 +11,14 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Do buyers face the same price increases if firms choose quantities
-instead of prices? Start with the [tariff guide](Reference.html)'s
-six products. Then look at a market where all plants sell an identical
-good and buyers pay one price.
+How much of an import tariff reaches buyers when firms choose output
+instead of prices? We fit both models to the six beers in the
+[tariff guide](Reference.html) and compare each model's price changes
+from its untaxed baseline.
+
+When every plant makes the same good, buyers pay a single price.
+The second example asks how much of the decline in imports domestic
+plants replace.
 
 ## The same tariff under two forms of competition
 

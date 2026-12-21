@@ -11,10 +11,14 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-A tariff changes what an importer keeps per unit. A quota limits the
-number of units it can sell. Could the two policies produce the same
-prices? We start with the [tariff guide](Reference.html)'s beer market
-and keep its demand, costs and ownership fixed.
+If a quota limits imports to the volume sold under a tariff, will
+shoppers pay the same prices? And who gets the money that would have
+gone to the government?
+
+We start from the untaxed beer market in the [tariff guide](Reference.html).
+With demand, costs and ownership fixed, we first check which quotas
+constrain sales, then match each import's quota to its sales under a
+25% tariff.
 
 ## Limit sales of the two imported products
 

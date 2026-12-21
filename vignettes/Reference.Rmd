@@ -14,9 +14,13 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Suppose a country imposes a 25% tariff on imported beer. Do shoppers pay
-25% more? What happens to the prices of domestic substitutes? We can
-answer both questions with the Logit market from `antitrust`.
+A country imposes a 25% tariff on imported beer. How much more do
+shoppers pay, how much less do importers keep per sale, and what
+happens to domestic beer prices?
+
+Starting from the untaxed beer market in `antitrust`, we vary the duty
+while keeping ownership fixed. We then compare the loss to consumers
+with domestic producers' gains and government receipts.
 
 ## Start with the familiar market
 

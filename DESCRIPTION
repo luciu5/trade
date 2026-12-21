@@ -11,8 +11,8 @@ URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
 Imports: antitrust (>= 1.0.1.9004), coordination (>= 0.1.1.9001), methods, stats
 Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
-Remotes: luciu5/antitrust@66d2331a347dd0217066a2b5b50b901479285801,
-    luciu5/coordination@8953454f5c63fa552fa2b25c5059dad50d65684e
+Remotes: luciu5/antitrust@db5a0548a17099b2298c1d2cb91db9722adec259,
+    luciu5/coordination@027eaf8519af98d7e27ed1df93bd6f13778b699b
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Description: Simulate the effects of tariffs, import quotas, subsidies, and
