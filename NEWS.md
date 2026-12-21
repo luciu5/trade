@@ -1,3 +1,8 @@
+# trade 0.9.1.9004
+
+- Allow product repositioning alongside entry, exit, mergers and tariffs
+  in ordinary fitted tariff games. Native role games remain excluded.
+
 # trade 0.9.1.9003
 
 - Require the corrected Logit Cournot solver for combined merger and tariff

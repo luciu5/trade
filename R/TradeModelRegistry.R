@@ -32,7 +32,7 @@
 #'   \code{validation} identifies the main economic condition checked by
 #'   \code{checkEquilibrium()}. \code{full_check} names the extra test for
 #'   eligible cases or \code{none}. Neither column certifies a particular solution.
-#'   Flags describe default promotion. Use the standard route for eligible quality changes. Plant Cournot checks use retained marginal revenue.
+#'   Flags describe default promotion. Accounting models with entry support also allow named quality changes. Plant Cournot checks use retained marginal revenue.
 #' @examples
 #' models <- supportedModels()
 #' subset(models, policy == "tariff" & conduct == "cournot",
@@ -325,7 +325,8 @@ supportedModels <- function() {
   names(result) <- fields
   m <- as.data.frame(result, stringsAsFactors = FALSE)
   m$path <- m$simulate
-  m$quality <- m$default_route == "standard" & m$class %in% .quality_supported_trade_classes
+  m$quality <- (m$accounting & m$entry) |
+    (m$default_route == "standard" & m$class %in% .quality_supported_trade_classes)
   m$welfare <- TRUE
   m$validation <- "stationarity"
   m$validation[m$conduct %in% c("auction2nd", "bargaining")] <- "payment_identity"

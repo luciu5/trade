@@ -95,7 +95,9 @@ physical cost is converted to effective cost exactly once. Tariff precedence
 is a simultaneous tariff field, the entrant's tariff extra, then the fit's
 \code{entrant_tariff} default. Entry is implemented only for supported ordinary
 output models, and pre-entry output is zero. A newly entered product can
-receive a named ownership update on the same step. Native coordination paths require
+receive a named ownership or quality update on the same step. Quality changes
+compound and persist until changed again. Native coordination paths exclude
+quality changes and require
 explicit leader/core roles when ownership changes; native entry, quota policies
 and re-estimation remain unsupported. \code{calcMC()} reports physical costs, while
 \code{calcMargins(level = TRUE)} reports physical net unit profit and

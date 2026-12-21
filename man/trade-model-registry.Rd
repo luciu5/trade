@@ -36,7 +36,7 @@ scenario with suitable inputs. Flags do not guarantee every combination.
 \code{validation} identifies the main economic condition checked by
 \code{checkEquilibrium()}. \code{full_check} names the extra test for
 eligible cases or \code{none}. Neither column certifies a particular solution.
-Flags describe default promotion. Use the standard route for eligible quality changes. Plant Cournot checks use retained marginal revenue.
+Flags describe default promotion. Accounting models with entry support also allow named quality changes. Plant Cournot checks use retained marginal revenue.
 }
 \description{
 Normalize trade demand, conduct, variant, and policy names and inspect the

@@ -1,7 +1,7 @@
 Package: trade
 Type: Package
 Title: Counterfactual Analysis of Tariffs, Quotas, Subsidies, and Mergers
-Version: 0.9.1.9003
+Version: 0.9.1.9004
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+trader@gmail.com",
                   role = c("aut", "cre"))
                   )
@@ -9,10 +9,10 @@ Author: Charles Taragin [aut, cre]
 Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
-Imports: antitrust (>= 1.0.1.9003), coordination (>= 0.1.1.9001), methods, stats
+Imports: antitrust (>= 1.0.1.9004), coordination (>= 0.1.1.9001), methods, stats
 Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
-Remotes: luciu5/antitrust@72f6e8fe71995392ebd49f6ce1afc08dcc81226c,
-    luciu5/coordination@9691138f7503e9068b662e38eeefc849525d73eb
+Remotes: luciu5/antitrust@66d2331a347dd0217066a2b5b50b901479285801,
+    luciu5/coordination@8953454f5c63fa552fa2b25c5059dad50d65684e
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Description: Simulate the effects of tariffs, import quotas, subsidies, and

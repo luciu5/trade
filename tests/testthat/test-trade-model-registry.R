@@ -22,7 +22,7 @@ test_that("registry contains only complete implemented trade models", {
   expect_true(all(registry$simulate))
   expect_true(all(registry$promote))
   expect_true(all(registry$validation[registry$class == "TariffCournot"] == "quantity_kkt"))
-  expect_false(any(registry$quality[registry$accounting]))
+  expect_equal(registry$quality[registry$accounting], registry$entry[registry$accounting])
   expect_true(all(registry$tariff | registry$quota))
 
   reuse <- registry[registry$promotion_handler == "tariff_reuse", , drop = FALSE]

@@ -15,6 +15,7 @@
     .trade_game_error("trade_tariff_invalid_simulation", "expected a Counterfactual")
   }
   supported <- c("ownership", "costs", "exit", "tariff", "leader", "core", "entry")
+  if (!.trade_game_native_fit(object)) supported <- c(supported, "quality")
   for (step in cf@steps) {
     bad <- setdiff(names(step@changes), supported)
     if (length(bad)) {
@@ -59,8 +60,9 @@
   # A policy default has no economic role in antitrust's market expansion.
   # Entry supplies physical costs under retention one. The post-step tariff
   # then transforms these to effective costs exactly once.
-  environment <- new("CounterfactualStep", changes =
-    if (added) list(entry = entrants) else list())
+  # Apply demand changes after entry, before solving with the new policy.
+  environment <- new("CounterfactualStep",
+    changes = changes[intersect(c("entry", "quality"), names(changes))])
   model <- antitrust::advance_market(object@model, environment)
   state <- previous
   for (post in c("tariffPost", "retentionPost", "kappaPost", "cPost",
@@ -104,7 +106,7 @@
   state$physical_cost_post <- state$cPost
   state$mcDeltaPhysical <- NULL
   state$mcDeltaEffective <- NULL
-  state$environment_changed <- added > 0L
+  state$environment_changed <- added > 0L || !is.null(changes$quality)
   model <- antitrust::setRetention(model, retentionPre = state$retentionPre,
                                    retentionPost = state$retentionPre)
   # Start at the preceding equilibrium where possible; retain a finite old

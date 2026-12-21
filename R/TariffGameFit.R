@@ -29,7 +29,9 @@
 #' `counterfactual(ownership = c(Prod2 = "A"))`. Omitted owners retain their
 #' current firm IDs. A complete vector includes inactive products and is
 #' matched by label when named. Each entrant starts as a new firm and can
-#' receive a named ownership change on the same step.
+#' receive a named ownership or quality change on the same step.
+#' Quality changes compound and persist until changed again. Native
+#' coordination games do not support quality changes.
 #' Pre-step entrant output is zero. Native Stackelberg and CoreFringe games
 #' support paths but require explicit `leader` or `core` IDs when ownership
 #' changes and do not support entry. Standard Logit auctions retain the
