@@ -1,5 +1,7 @@
 # trade 0.9.1.9001
 
+- Remove the retired application files from `inst/trade_shiny`. The deprecated `trade_shiny()` still warns. Use `competitiontoolbox::ct_shiny()` for the interface.
+
 - Add `compare()` for final predictions and within-model counterfactual changes.
 
 # trade 0.9.1

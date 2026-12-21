@@ -2,8 +2,10 @@
 
 This is an output-market extension of existing fitted structural games. It
 preserves demand and conduct and performs no inference or recalibration.
-Supported games are ordinary Logit/CES Bertrand, Cournot and MonCom and native
-coordination Logit/CES core-fringe and noncooperative Stackelberg games.
+Supported games include Logit/CES Bertrand, Cournot and MonCom, standard
+output Logit second-score auctions and native coordination Logit/CES
+core-fringe and noncooperative Stackelberg games. See the
+[promotion guide](../docs/promotion.md) for standard policy wrappers.
 
 ## Exact cost transformation
 
@@ -92,13 +94,14 @@ bargaining and auctions. Unsupported cases fail explicitly.
 
 ## Lifecycle and public methods
 
-`as_trade_fit()` returns a `TariffGameFit` extending `TradeFit` through the common
+On the accounting route, `as_trade_fit()` returns a `TariffGameFit` extending `TradeFit` through the common
 `StructuralFit` lifecycle. Native coordination models dispatch directly.
 Compatible output games select accounting automatically. Check
 `trade::supportedModels()` for the default route and ownership, cost and
 entry capabilities. Use `route = "standard"` for the historical fixed-ownership
 wrapper where available. Quotas always use the standard route.
-At nonzero baseline tariff, both bases must be explicitly declared:
+At nonzero baseline tariffs, declare both bases explicitly. Here a uniform
+10% fraction of buyer prices is already in force on all products.
 
 ```r
 library(trade)
@@ -110,7 +113,7 @@ source_fit <- antitrust::specify(
   insideSize = 100, labels = c("a", "b", "c", "d"),
   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2, 1.5))
 )
-policy_fit <- as_trade_fit(source_fit, tariffPre = 0,
+policy_fit <- as_trade_fit(source_fit, tariffPre = 0.1,
   cost_basis = "effective", margin_basis = "net_revenue")
 # tau is a fraction of consumer price: statutory 25% corresponds to tau=.20.
 scenario <- simulate(policy_fit, tariffPost = c(.20, .20, 0, 0))

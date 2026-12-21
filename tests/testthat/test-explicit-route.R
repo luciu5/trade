@@ -4,8 +4,11 @@ test_that("shared proposals and explicit routes preserve the physical and effect
   expect_identical(tariff_rate, antitrust::tariff_rate)
   x <- antitrust::calibrate("logit", "bertrand", prices = c(2,2.2,2.5),
     shares = c(.35,.25,.2), margins = c(.4,.35,.3), ownerPre = LETTERS[1:3], insideSize = 100)
+  # Losing a fitted model's non-slot provenance breaks downstream draw tracking.
+  attr(x@model, "draw_origin") <- list(index = 2L, weight = .25)
   ordinary <- suppressWarnings(as_trade_fit(x, route = "standard"))
   accounts <- as_trade_fit(x, route = "accounting")
+  expect_identical(attr(ordinary@model, "draw_origin"), attr(x@model, "draw_origin"))
   expect_false(methods::is(ordinary, "TariffGameFit"))
   expect_identical(as_trade_fit(x), accounts)
   expect_error(as_trade_fit(x, tariffPre = .1), "cost_basis")
@@ -21,6 +24,7 @@ test_that("shared proposals and explicit routes preserve the physical and effect
     tau <- c(0, tariff_rate(d), 0)
     direct <- simulate(ordinary, tariffPost = tau)
     result <- simulate(accounts, counterfactual(tariff = tau))
+    expect_identical(attr(result@model, "draw_origin"), attr(x@model, "draw_origin"))
     previous <- simulate(old, tariffPost = c(0, d/(1+d), 0))
     expect_equal(unname(calcPrices(direct,FALSE)), unname(calcPrices(result,FALSE)), tolerance = 1e-6)
     expect_equal(unname(calcMC(direct,FALSE) * (1-tau)), unname(calcMC(result,FALSE)), tolerance = 1e-6)

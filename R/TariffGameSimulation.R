@@ -228,7 +228,7 @@ NULL
   ## provenance attributes.  Carry the immutable source model's attributes
   ## forward when available; wrapper attributes are copied separately below.
   if (!unchanged) {
-    result_model <- .trade_game_copy_attributes(state$source_model, result_model)
+    result_model <- .trade_promotion_copy_attributes(state$source_model, result_model)
     result_model <- antitrust::setRetention(result_model,
       retentionPre = state$retentionPre, retentionPost = rpost)
   }

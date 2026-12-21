@@ -1,5 +1,4 @@
-## Migration parity B (temporary): remove after antitrust >= 0.99.42 becomes
-## the first supported released baseline (see tests/testthat/TESTING.md).
+# A zero tariff must preserve prices, costs and substitution patterns.
 test_that("zero-tariff flat demand agrees with antitrust", {
   prices <- c(.04, .03, .04, .04, .04, .05)
   owner <- c("A", "B", "C", "C", "D", "E")

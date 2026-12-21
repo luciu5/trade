@@ -10,10 +10,10 @@ select `extended` or `nightly`. Higher tiers include lower-tier tests.
   BLP integration-state checks.
 - **extended:** exhaustive registered promotion routes and output-game policy
   matrices, plus BLP calibration against supplied integration points and weights.
-- **nightly:** both Gauss-Hermite and Monte Carlo BLP parameter-recovery runs,
-  plus the migration-only supplied-parameter parity matrix. This parity matrix
-  is migration parity B (temporary); remove it after the first antitrust
-  release at or above 0.99.42 becomes the supported dependency baseline.
+- **nightly:** both Gauss-Hermite and Monte Carlo BLP parameter-recovery runs.
+
+The fast tier checks zero-tariff equivalence for Logit and CES and independently
+reconstructs auction effective costs, shares and prices from the structural model.
 
 The prior all-tests baseline was 143 `test_that()` blocks and 113.7 seconds
 under local source loading; two BLP calibration blocks consumed 82.6 seconds.

@@ -1,31 +1,24 @@
 # Promoting an `antitrust` fit to `trade`
 
-`as_trade_fit()` turns an already fitted or specified
-`antitrust::AntitrustFit` into a `trade::TradeFit` when the two packages have
-the same normalized demand, conduct, and variant in their registries. The
-promotion layer changes the policy environment represented by the object. It
-does not recalibrate demand, infer structural parameters, or solve a baseline
-or post-policy equilibrium.
+Use `as_trade_fit(fit)` to add policy to a fitted market without recalibration.
+Inspect `trade::supportedModels()` for current `default_route`, `standard`,
+`accounting`, ownership and entry capabilities.
 
-The public interface is an S4 generic:
+- Supported output tariff games default to `TariffGameFit`. This route
+  supports ownership changes, reports physical marginal costs and separates
+  producer profit from government receipts. For nonzero initial tariffs, set
+  `cost_basis = "effective"` and `margin_basis = "net_revenue"`. See the
+  [accounting guide](../doc/tariff_game_reuse.md) for the assumptions.
+- Use `route = "standard"` where supported for a fixed-ownership `TradeFit`.
+  Differentiated Bertrand tariffs on this route report effective costs.
+  Quotas use this route automatically.
+- Native Stackelberg and core/fringe games from coordination support only
+  the accounting route. Invalid inputs fail on the selected route.
 
-```r
-as_trade_fit(object, policy = "tariff", ...)
-```
-
-The primary method accepts an `AntitrustFit`. A `StructuralFit` for which
-there is no registered promotion route raises an informative error. The
-generic lives in `trade`; `antitrust` has no dependency on `trade`.
-
-This interface requires `antitrust >= 0.99.43` and `coordination >= 0.1.0`. Its ALM class validation
-distinguishes fitted demand state from calibration inputs, so the trade
-wrappers can retain a known outside share without replacing the source
-normalization with a calibration marker.
-
-Ordinary dependency-stack CI uses antitrust `master` and coordination `main`
-and records their resolved SHAs. Release certification requires explicit full
-SHAs for antitrust and coordination and verifies the coordination exports
-used by the trade integration tests.
+The examples and tables below describe the standard policy wrappers.
+For minimum dependency versions see [DESCRIPTION](../DESCRIPTION).
+[QA pins](../ci/release-dependencies.json) select the exact sources for
+mainline and release checks. See [test tiers](../tests/testthat/TESTING.md).
 
 ## Eligibility is registry based
 
@@ -75,13 +68,6 @@ class is the policy-aware wrapper constructed by promotion.
 | Logit | bargaining | standard | tariff | `BargainingLogit` | `TariffBargainingLogit` |
 | CES | bargaining | standard | tariff | `BargainingCES` | `TariffBargainingCES` |
 | Logit | Bertrand | standard | quota | `Logit` | `QuotaLogit` |
-
-The table lists the direct policy wrappers. Four additional antitrust routes
-use `TariffGameFit`: standard CES Cournot, Logit Bertrand ALM, CES Bertrand ALM,
-and CES Cournot ALM. They require the explicit effective-cost/net-revenue
-contract. Four native coordination routes also use `TariffGameFit`: Logit/CES
-Stackelberg and Logit/CES core/fringe, each supporting its native Bertrand and
-Cournot choices. This gives 24 tariff registry entries in total.
 
 Antitrust's nested demand, capacity, and PCAIDS entries are not promoted where
 the requested trade policy has no exact registered counterpart. The AIDS
@@ -191,7 +177,7 @@ source_fit <- antitrust::specify(
 
 trade_fit <- trade::as_trade_fit(
   source_fit,
-  policy = "tariff",
+  policy = "tariff", route = "standard",
   tariffPre = c(0, 0, 0)
 )
 
@@ -229,22 +215,20 @@ would defeat the purpose of this interface.
 
 ## Sequential tariff reuse
 
-An explicit `entrant_tariff` argument also selects `TariffGameFit` for its
-implemented output Logit/CES Bertrand, Cournot and MonCom models, including
-registered ALM variants, and standard output Logit second-score auctions.
-It defaults to zero. The historical adapter selected without a tariff-reuse
-argument retains its existing capabilities.
+Use the accounting route for sequential ownership and tariff changes.
+The entry example below applies to ordinary games with `entry = TRUE`.
+`entrant_tariff` defaults to zero and requires accounting.
 
 ```r
-fit <- as_trade_fit(source_fit, entrant_tariff = 0.1)
+library(trade)
+fit <- as_trade_fit(source_fit, route = "accounting", entrant_tariff = 0.1)
 cf <- counterfactual(entry = antitrust::entrant(
   "new", meanval = 1, cost = 0.9, priceStart = 2, tariff = 0.2))
-cf <- add_step(cf, ownership = owners_after_first_merger)
-cf <- add_step(cf, ownership = owners_after_second_merger)
-cf <- add_step(cf, tariff = final_product_tariffs)
+cf <- add_step(cf, ownership = c(new = "B"))
+cf <- add_step(cf, tariff = c(0.10, 0, 0, 0.15))
 cf <- add_step(cf, exit = "new")
 path <- simulate(fit, cf)
-continued <- simulate(path, counterfactual(costs = c(existing_product = -0.05)))
+continued <- simulate(path, counterfactual(costs = c(A = -0.05)))
 ```
 
 Each path step starts from the preceding solved market without recalibration.

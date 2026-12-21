@@ -663,9 +663,7 @@ wish, but they can also modify and extend the software as they see
 fit.  We hope that having this collection of tools on a common, open
 source platform will facilitate discussion and collaboration among practitioners.
 
-Third, `trade` includes a web interface built using `shiny`. While this interface does not give users access to the full array of functionality in `trade`, it is simple to use and may provide first-time users, particularly those who are unfamiliar with **R**, a gentler introduction to `trade`. The interface may be invoked using the  `ct_shiny` function in the `competitiontoolbox` package.
-
-
+Third, the separately installed `competitiontoolbox` package provides a graphical interface for selected trade models through `competitiontoolbox::ct_shiny()`.
 
 Finally, the functions included in `trade` typically require relatively little information to generate a prediction.
 

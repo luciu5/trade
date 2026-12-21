@@ -1,15 +1,6 @@
 #' @include TariffGameFit.R
 NULL
 
-.trade_game_copy_attributes <- function(source, target) {
-  source_attributes <- attributes(source)
-  ignored <- c(methods::slotNames(source), "class")
-  for (name in setdiff(names(source_attributes), ignored)) {
-    attr(target, name) <- source_attributes[[name]]
-  }
-  target
-}
-
 .trade_game_baseline_model <- function(model) {
   out <- model
   n <- .trade_game_n(out)

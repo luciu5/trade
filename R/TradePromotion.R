@@ -254,7 +254,7 @@ setGeneric(
 }
 
 .trade_promotion_copy_attributes <- function(source, target) {
-  ## S4 slot values are copied below.  Preserve package-independent attributes
+  ## Leave S4 slots and the target class unchanged.  Preserve package-independent attributes
   ## attached by antitrust, especially antitrust_cost_state and BLP metadata.
   source_attributes <- attributes(source)
   ignored <- c(methods::slotNames(source), "class")
