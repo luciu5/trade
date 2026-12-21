@@ -2,12 +2,14 @@
 \name{trade-package}
 \alias{trade-package}
 \alias{trade}
-\title{Import tariffs and quotas in imperfectly competitive markets}
+\title{Counterfactual Analysis of Tariffs, Quotas, Subsidies, and Mergers}
 \description{
-Use an existing \pkg{antitrust} market to ask who pays an import duty,
-how domestic rivals respond and whether a quota binds. Alternatively,
-\code{\link{calibrate}} from observations or \code{\link{specify}} a model
-with supplied parameters. See \code{\link{supportedModels}} for availability.
+Compare tariffs, quotas, subsidies and mergers in a market fitted with
+\pkg{antitrust}. Use a negative tariff to represent a subsidy. To isolate
+the effect of a merger under a given policy, compare two scenarios with
+the same policy and different ownership.
+Alternatively, \code{\link{calibrate}} from observations or \code{\link{specify}}
+a model with supplied parameters. See \code{\link{supportedModels}} for availability.
 }
 \details{
 Start with \code{vignette("Reference", package = "trade")}. The example

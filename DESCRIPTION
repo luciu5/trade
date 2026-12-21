@@ -1,6 +1,6 @@
 Package: trade
 Type: Package
-Title: Tools for Trade Practitioners
+Title: Counterfactual Analysis of Tariffs, Quotas, Subsidies, and Mergers
 Version: 0.9.1.9002
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+trader@gmail.com",
                   role = c("aut", "cre"))
@@ -15,7 +15,13 @@ Remotes: luciu5/antitrust@9b3f63335552fa6c99ccf9a83908546b66889d79,
     luciu5/coordination@269fcf4e88f9ffe9e91eea62bd0b4dee42499fac
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Description: A collection of tools for trade practitioners, including the ability to calibrate different consumer demand systems and simulate the effects of tariffs and quotas under different competitive regimes. These tools are derived from Anderson et al. (2001) <doi:10.1016/S0047-2727(00)00085-2> and Froeb et al. (2003) <doi:10.1016/S0304-4076(02)00166-5>.
+Description: Simulate the effects of tariffs, import quotas, subsidies, and
+    mergers in imperfectly competitive markets. Use a market fitted with
+    'antitrust' to compare prices and quantities across policies. For tariffs
+    and subsidies, calculate changes in profits, consumer welfare, and
+    government receipts. The models draw on Anderson et al. (2001)
+    <doi:10.1016/S0047-2727(00)00085-2> and Froeb et al. (2003)
+    <doi:10.1016/S0304-4076(02)00166-5>.
 License: CC0
 Encoding: UTF-8
 LazyLoad: yes

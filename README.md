@@ -1,9 +1,11 @@
 # trade
 
-How much of a tariff do buyers pay? What happens to domestic rivals?
-Can an import quota produce the same prices? **trade** extends
-[antitrust](https://github.com/luciu5/antitrust) with tariffs, quotas and
-accounts for producer profits and government receipts.
+How much of a tariff do buyers pay? Would a merger change the answer?
+
+`trade` extends [antitrust](https://github.com/luciu5/antitrust) so you can
+compare trade policy counterfactuals in the same market. Impose a tariff,
+subsidize imports, or limit their volume with a quota. Compare the effects
+on buyers and domestic rivals with and without a merger.
 
 [Release notes](NEWS.md) · [Report a bug](https://github.com/luciu5/trade/issues/new?template=bug_report.yml)
 
