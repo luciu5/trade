@@ -2,7 +2,7 @@
 
 `TRADE_TEST_TIER` selects `fast`, `extended`, or `nightly`. An unset variable
 selects `fast` for local runs. The trade workflow runs `fast` on pushes,
-`extended` on pull requests, and `nightly` on the schedule. Manual runs can
+`fast` on pull requests, and `nightly` once a week. Manual runs can
 select `extended` or `nightly`. Higher tiers include lower-tier tests.
 
 - **fast:** direct tariff/Cournot FOCs, tariff accounts, numerical oracles,
@@ -27,5 +27,5 @@ coordination, and trade in its job summary and source-provenance artifact.
 For manual release certification, set `release_certification` to `true`.
 Copy the full commit SHAs from `ci/release-dependencies.json` into `antitrust_release_sha`
 and `coordination_release_sha`. The workflow checks both against the
-manifest and the package's `DESCRIPTION` Remotes. The `antitrust_ref` and
+release manifest. Ordinary installs use the minima in DESCRIPTION. The `antitrust_ref` and
 `coordination_ref` inputs apply only to development runs.

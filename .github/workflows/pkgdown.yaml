@@ -2,6 +2,19 @@ name: Package documentation
 on:
   push:
     branches: [master]
+    paths:
+      - README*
+      - NEWS*
+      - DESCRIPTION
+      - NAMESPACE
+      - R/**
+      - man/**
+      - data/**
+      - inst/**
+      - vignettes/**
+      - pkgdown/**
+      - _pkgdown.yml
+      - .github/workflows/pkgdown.yaml
   workflow_dispatch:
 
 permissions:
@@ -25,10 +38,11 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r@v2
         with:
+          extra-repositories: https://oligopod.r-universe.dev, https://stan-dev.r-universe.dev
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: any::pkgdown, any::knitr, any::rmarkdown, any::bookdown, any::ggplot2, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, github::luciu5/antitrust@master, github::luciu5/coordination@main
+          packages: any::pkgdown, any::knitr, any::rmarkdown, any::bookdown, any::ggplot2, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, any::antitrust, any::coordination
           dependencies: '"hard"'
       - run: R CMD INSTALL .
       - name: Link the site home page to rendered guides

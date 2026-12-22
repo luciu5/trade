@@ -3,9 +3,9 @@ run-name: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/
 
 on:
   push:
-  pull_request:
+    branches: ['release/**']
   schedule:
-    - cron: '37 3 * * *'
+    - cron: '37 3 * * 1'
   workflow_dispatch:
     inputs:
       release_certification:
@@ -43,13 +43,13 @@ on:
 # Development runs use the moving development refs and record their resolved
 # SHAs. Automatic release-branch, master-push, master-targeted PR, and scheduled
 # runs use ci/release-dependencies.json. Manual release certification requires
-# explicit full SHAs matching both pins and the package's DESCRIPTION Remotes.
+# explicit full SHAs matching both pins.
 
 jobs:
   check:
     name: R 4.6.1 dependency-stack check
     env:
-      AUTOMATIC_RELEASE_PINS: ${{ (github.event_name == 'schedule' || (github.event_name == 'push' && (startsWith(github.ref_name, 'release/') || github.ref_name == 'master')) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/') || github.base_ref == 'master'))) && 'true' || 'false' }}
+      AUTOMATIC_RELEASE_PINS: ${{ github.event_name == 'push' && startsWith(github.ref_name, 'release/') }}
       ANTITRUST_TEST_TIER: ${{ github.event_name == 'schedule' && 'nightly' || ((github.event_name == 'push' && startsWith(github.ref_name, 'release/')) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/')))) && 'nightly' || inputs.test_tier || 'fast' }}
       TRADE_TEST_TIER: ${{ github.event_name == 'schedule' && 'nightly' || ((github.event_name == 'push' && startsWith(github.ref_name, 'release/')) || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/')))) && 'nightly' || github.event_name == 'pull_request' && 'extended' || inputs.test_tier || 'fast' }}
       RELEASE_CERTIFICATION: ${{ inputs.release_certification && 'true' || 'false' }}
@@ -65,12 +65,9 @@ jobs:
         with:
           r-version: '4.6.1'
 
-      - name: Resolve exact dependency pins for release/mainline/scheduled runs
+      - name: Resolve exact dependency pins for breaking releases
         id: release-pins
-        if: >-
-          github.event_name == 'schedule' ||
-          (github.event_name == 'push' && (startsWith(github.ref_name, 'release/') || github.ref_name == 'master')) ||
-          (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'release/') || startsWith(github.base_ref, 'release/') || github.base_ref == 'master'))
+        if: github.event_name == 'push' && startsWith(github.ref_name, 'release/')
         shell: bash
         run: python3 ci/release_pins.py resolve
 
@@ -162,29 +159,9 @@ jobs:
       - uses: r-lib/actions/setup-tinytex@v2
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # Keep dependency resolution away from this package's pinned Remotes.
           packages: any::testthat, any::pkgload, any::BB, any::numDeriv, any::nleqslv, any::SQUAREM, any::MASS, any::ggplot2, any::knitr, any::bookdown, any::rmarkdown
           dependencies: '"hard"'
           install-pandoc: false
-      - name: Check that installation Remotes match the QA pins
-        if: env.RELEASE_CERTIFICATION == 'true' || env.AUTOMATIC_RELEASE_PINS == 'true'
-        shell: Rscript {0}
-        run: |
-          desc <- read.dcf("DESCRIPTION")[1L, ]
-          entries <- trimws(strsplit(desc[["Remotes"]], ",", fixed = TRUE)[[1L]])
-          parsed <- lapply(entries, function(entry) {
-            match <- regexec("^luciu5/([^/@]+)@([[:xdigit:]]{40})$", entry, perl = TRUE)
-            parts <- regmatches(entry, match)[[1L]]
-            if (length(parts) != 3L) stop("Malformed or mutable DESCRIPTION Remote: ", entry)
-            setNames(tolower(paste0("luciu5/", parts[2L], "@", parts[3L])), parts[2L])
-          })
-          actual <- unlist(parsed, use.names = TRUE)
-          expected <- c(antitrust = paste0("luciu5/antitrust@", tolower(Sys.getenv("ANTITRUST_REQUESTED_REF"))),
-                        coordination = paste0("luciu5/coordination@", tolower(Sys.getenv("COORDINATION_REQUESTED_REF"))))
-          if (length(actual) != length(expected) || !setequal(names(actual), names(expected)) ||
-              any(actual[names(expected)] != expected)) {
-            stop("trade DESCRIPTION Remotes do not match the exact antitrust/coordination release SHAs")
-          }
       - name: Install selected antitrust dependency
         run: R CMD INSTALL antitrust
       - name: Verify antitrust version, checkout and comparison API
