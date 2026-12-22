@@ -36,15 +36,13 @@ fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
 quota_fit <- as_trade_fit(fit, policy = "quota")
 ```
 
-The unchanged-ownership warning is expected here. No firm has merged.
-This route copies the original fit. Calling `bertrand_quota()` directly
-instead fits a capacity model from the observations and can imply a
-different outside share. Changing the calibration as well as the policy
-would make it harder to explain the result.
+The unchanged-ownership warning is expected because we vary only the quota.
+Promoting `fit` preserves the untaxed calibration. Calling `bertrand_quota()`
+fits a capacity model directly and can imply a different outside share.
 
-`quotaPost` is a multiple of each product's baseline quantity. Set
-the two import ceilings to 80% of baseline sales and leave domestic
-producers unconstrained. Solve the unconstrained case too.
+`quotaPost` expresses each ceiling as a multiple of baseline sales. Set it
+to `.8` for the two imports and `Inf` for domestic products. Solve the
+unconstrained benchmark alongside the capped market.
 
 ```{r limit}
 limits <- ifelse(imports, .8, Inf)
@@ -65,14 +63,14 @@ Their prices rise about 13.7% and 10.7%. The 6.44 units displaced from
 imports all go to domestic sellers because total purchases are fixed.
 With an outside option, some buyers could stop buying altogether.
 
-A ceiling above the quantity a seller would choose has no effect on
-sales. It still affects how `summary()` groups products. A finite quota
-in either period places a product in the foreign group, even if the quota
-never binds. Here that rule matches our choice of imports. In other
-markets, check the origin of the products separately.
-A useful check is to inspect feasibility and complementarity. The
-latter checks whether each firm's incentive to expand is consistent
-with its constraint. Only `pass` confirms a check.
+A ceiling above the seller's unconstrained sales leaves sales unchanged.
+For reporting, `summary()` places a product in the foreign group if it has a
+finite quota in either period, even when the quota never binds. That rule
+matches product origin here. In other markets, check origin separately.
+
+Feasibility asks whether sales respect each ceiling. Complementarity checks
+whether any remaining incentive to expand is consistent with a binding limit.
+Look for `pass` on both checks.
 
 ```{r quota-checks}
 checks <- checkEquilibrium(tight)
@@ -81,9 +79,9 @@ table(checks$check, checks$status)
 
 ## Match the quantities under a tariff
 
-Return to the original fit. Apply the 25% statutory tariff from the first
-guide. Then set **separate** quotas equal to the resulting import volumes.
-Each policy starts from the same untaxed market.
+Starting from the untaxed fit, apply the 25% statutory tariff and record each
+import's sales. In a separate simulation from the same fit, set each import's
+quota equal to its own sales under the tariff.
 
 ```{r match}
 duty <- as_trade_fit(fit)
@@ -115,11 +113,10 @@ can reallocate sales across several constrained products.
 ## Who gets the scarcity rents?
 
 The tariff generated `r round(sum(under_tax$government_revenue), 3)` in
-government receipts. The matched quotas give consumers the same prices,
-but the right to sell scarce imports now has value. Free licenses can
-leave that value with license holders. Auctioning licenses could transfer
-some or all of it to government. The quantity constraint alone leaves
-the allocation of rents unspecified.
+government receipts. Consumers pay the same prices under the matched quotas,
+but who receives the scarcity rents depends on how licenses are allocated.
+Free licenses can leave the rents with license holders, while an auction
+could transfer some or all of them to the government.
 
 For the value of relaxing a binding limit by one unit, see the
 [quota shadow value derivation](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md#the-value-of-relaxing-a-quota).

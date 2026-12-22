@@ -16,9 +16,9 @@ instead of prices? We fit both models to the six beers in the
 [tariff guide](Reference.html) and compare each model's price changes
 from its untaxed baseline.
 
-When every plant makes the same good, buyers pay a single price.
-The second example asks how much of the decline in imports domestic
-plants replace.
+The beer comparison follows prices brand by brand. When plants supply the
+same good, buyers pay a common market price. How much of the lost import
+volume do domestic plants replace?
 
 ## The same tariff under two forms of competition
 
@@ -77,11 +77,12 @@ against an observed 38.3%. The poor fit gives us reason to question
 the size of the predicted effect. The difference between the columns
 reflects both conduct and recalibration. With independent information
 on aggregate demand elasticity, `?logit_cournot_tariff` also describes
-how to estimate an outside share. (When extending this normalized model
-to a merger that changes ownership of the reference product, even a small
-reference share can generate very large price changes, so check fitted
-margins, equilibrium diagnostics, and sensitivity to the reference product;
-use a positive outside share only when justified by the market definition.)
+how to estimate an outside share.
+
+If a merger changes ownership of the reference product, even a small reference
+share can generate large price changes in this normalized model. Check fitted
+margins, equilibrium diagnostics and sensitivity to the reference product.
+Use a positive outside share only when the market definition supports it.
 
 ## Can domestic plants replace lost imports?
 
@@ -101,6 +102,7 @@ n <- 5
 capacity_parameter <- c(.4, .45, .5, .55, .6)
 intercept <- 10
 slope <- -.25
+# Each row is one plant's output condition: foc %*% q0 = -intercept.
 foc <- matrix(slope, n, n)
 diag(foc) <- 2 * slope - 1 / capacity_parameter
 q0 <- as.numeric(solve(foc, rep(-intercept, n)))
@@ -127,19 +129,18 @@ stopifnot(max(abs(as.numeric(plant_q_pre) - q0)) < 1e-3,
           max(abs(antitrust::calcPrices(cournot, TRUE) - b$prices)) < 1e-6)
 ```
 
-Plant 1 cuts output from 2.34 to 1.93. The four domestic plants expand
-by about 0.13 units together, replacing only part of the 0.41 units
-lost. Total sales fall and the common price rises from 6.43 to 6.50.
-The downward-sloping market demand here lets buyers reduce purchases.
+Plant 1 cuts output from 2.34 to 1.93. The four domestic plants supply about
+0.13 additional units between them, replacing less than a third of the 0.41
+units lost. With downward-sloping demand, total sales fall and buyers pay a
+common price of 6.50, up from 6.43.
 
 The `quantity_kkt` check compares retained marginal revenue with physical
-marginal cost. A plant at capacity can profitably want to expand.
-
-Here only plant 1 faces a positive tariff, so the summary's exposure
-groups match our origin assumptions. If a single plant supplies both
-tariffed and untariffed products, it incurs a joint cost, and the market
-summary prints the total profit change while reporting `NA` for separate
-group profits and domestic harm.
+marginal cost. At a binding capacity limit, a plant can still have an incentive
+to expand. Here only plant 1 faces a tariff, so the summary's exposure groups
+match our origin assignments. If a plant supplies both tariffed and untariffed
+products, its joint cost prevents a separate profit calculation for each group.
+The summary reports the total profit change and returns `NA` for group profits
+and domestic harm.
 
 See `?cournot_tariff` for shared plant ownership and the
 [model reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md)

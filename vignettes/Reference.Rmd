@@ -33,8 +33,7 @@ illustration, we treat the two residual categories (`OTHER-LITE` and
 library(trade)
 b <- antitrust::beer
 imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
-market <- antitrust::model_spec("logit", "bertrand")
-fit <- with(b, calibrate_model(market, prices = prices,
+fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
 ```
@@ -48,9 +47,9 @@ how well the model fits the reported margins.
 
 A seller who receives 100 before duty charges the buyer 125 if it passes
 through the whole tariff, so the government collects 25 of the buyer's 125.
-Enter the **fraction of the buyer's price** collected by government,
-$\tau = t/(1+t)$ for a statutory rate $t$ on the seller's price—converting
-each statutory duty once with `tariff_rate()`.
+For a statutory rate $t$ on the seller's price, the government collects a
+fraction $\tau = t/(1+t)$ of the buyer's price. Use `tariff_rate()` to
+convert each statutory duty once.
 
 `as_trade_fit()` preserves the calibrated market without refitting, using
 the accounting route (which reports physical production costs in `calcMC()`
@@ -72,18 +71,16 @@ incidence <- data.frame(
 knitr::kable(incidence, digits = 2, row.names = FALSE)
 ```
 
-For OTHER-LITE, buyers pay about 14.4% more while the seller receives
-8.5% less per unit. These percentages need not add to 25. The tax applies
-to the **new** seller price. Sales fall from 9.9 to about 8 units.
+Buyers pay about 14.4% more for OTHER-LITE, its seller receives 8.5% less
+per unit, and sales fall from 9.9 to about 8 units. The percentages need
+not add to 25% because the duty applies to the seller's new price.
 
-Even untaxed producers respond. Buyers switch to domestic brands,
-making a price increase more attractive. Miller raises both prices by
-about 4%. When a customer switches between its brands, Miller keeps
-the sale. Bud raises its price by less than 1%.
+As buyers switch to domestic beers, Miller raises both prices by about 4%,
+while Bud raises its price by less than 1%. Miller keeps the margin on sales
+that switch between its two brands. Bud owns only one brand in this market.
 
-The gap widens as the statutory rate rises. Each line averages the
-percentage price changes across brands in that group, giving each brand
-equal weight.
+The gap between imported and domestic price changes widens as the statutory
+rate rises. Each line gives equal weight to each brand in its group.
 
 ```{r incidence-curve, fig.width=7, fig.height=3.7, fig.alt="Import prices rise much faster than domestic prices as the tariff increases."}
 rates <- seq(0, .40, .025)
@@ -101,9 +98,9 @@ legend("topleft", rownames(effects), col = cols, lty = 1:2, lwd = 2, bty = "n")
 
 ## Follow the money
 
-The seller keeps `(1 - tau) * price` per unit. Subtract physical unit
-cost and multiply by quantity to obtain profit. Government collects
-`tau * price * q`. Adding the duty again as a production cost would
+The seller keeps `(1 - tau) * price` per unit. Subtract physical unit cost
+from that receipt and multiply by sales to get profit. The government receives
+`tau * price * q`, so charging the duty again as a production cost would
 count it twice.
 
 ```{r accounts}
@@ -125,24 +122,23 @@ knitr::kable(data.frame(Change = changes), digits = 3)
 negative. We split producer profits using the import designations above
 and count tariff receipts as domestic income.
 
-Domestic firms use their market power to raise prices as buyers switch
-to their brands. Their profit gains and the tariff receipts outweigh
-consumers' losses. Domestic welfare rises by 0.232, almost exactly what
-foreign producers lose (0.231).
+Domestic producers gain as buyers switch to their brands and domestic prices
+rise. Their profit gains and government receipts together exceed the consumer
+loss by 0.232, almost exactly the 0.231 that foreign producers lose.
 
-With total purchases fixed at 100 units, the tariff changes the mix of
-beers sold. Because markups already differ across brands, switching can
-offset some existing distortions. World welfare rises by just 0.001 in
-this example. That small gain depends on which brands buyers choose.
+Total purchases stay at 100 units, so the tariff changes the mix of beers
+sold. With different markups across brands, that shift can offset some of the
+initial distortion. Here world welfare rises by just 0.001.
 
-The fitted-game summary reports producer surplus across all countries; use
-the import indicator above to isolate domestic producers.
+The market summary pools producer surplus across countries. To recover the
+domestic producer gain in the table above, use the import indicator.
 
 ```{r tariff-summary}
 summary(taxed, market = TRUE)
 ```
 
-Check both equilibria before interpreting the welfare comparison.
+The welfare comparison uses two equilibria. Check the firms' pricing
+conditions both before and after the tariff.
 
 ```{r equilibrium}
 checks <- checkEquilibrium(taxed, level = "full")
@@ -165,9 +161,9 @@ stopifnot(all(c("pre", "post") %in% checks$stage), all(checks$status == "pass"),
 
 In the beer market above, every firm prices strategically. What happens
 if only an atomistic fringe imports while a strategic core produces
-domestically? Using the core-fringe model from `coordination`—where A and B
-price strategically and C and D take the market price index as given—we can
-promote the fitted game with `as_trade_fit()` and tax the fringe.
+domestically? In the core-fringe model from `coordination`, A and B set
+prices strategically while C and D take the market price index as given.
+We promote that fit with `as_trade_fit()` and tax the fringe.
 
 ```{r fringe}
 roles <- coordination::core_fringe(
@@ -194,11 +190,11 @@ roles from the original game.
   `quantities` and `owner`), or set `policy = "quota"` for a quota model.
 - **Legacy routes and foreign-group proxies.** The older `route = "standard"`
   keeps ownership fixed and reports effective costs (physical costs divided
-  by seller retention) in `calcMC()`. In legacy tariff summaries, the
-  foreign group includes products with a positive tariff in either period—a
-  proxy that can misclassify duty-free, exempt, or subsidized imports and
-  multinational firms—so verify product origin before reading domestic harm
-  as national welfare.
+  by seller retention) in `calcMC()`. Legacy tariff summaries group products
+  as foreign if they face a positive tariff in either period. That rule can
+  misclassify duty-free, exempt or subsidized imports and products sold by
+  multinational firms. Verify product origin before interpreting domestic
+  harm as national welfare.
 
 For another policy on the beer market, see [import quotas](quotas.html).
 For another model of firm behavior, see [quantity competition](cournot-tariffs.html).
