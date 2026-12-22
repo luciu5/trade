@@ -24,9 +24,10 @@ with domestic producers' gains and government receipts.
 
 ## Start with the familiar market
 
-For this exercise, treat OTHER-LITE and OTHER-REG as imports. The labels
-describe residual categories in `?antitrust::beer`. Their origin is our
-assumption. Miller owns two products. Ownership stays fixed throughout.
+We start from the six-brand beer market in `antitrust` (`?antitrust::beer`),
+where Miller owns two brands and four other firms own one each. For
+illustration, we treat the two residual categories (`OTHER-LITE` and
+`OTHER-REG`) as imports and hold ownership fixed throughout the analysis.
 
 ```{r baseline}
 library(trade)
@@ -38,34 +39,24 @@ fit <- with(b, calibrate_model(market, prices = prices,
   labels = product, insideSize = 100))
 ```
 
-The specification selects the package even when several are attached.
-Here we first fit the ordinary market and then promote it for tariff
-accounting. For direct tariff calibration from quantities, use
-`trade::model_spec("logit", "bertrand", policy = "tariff")` with the
-same generic and supply `quantities` and `owner`. A quota specification
-requires `policy = "quota"` when building the specification.
-
-We scale sales to 100 units. The unit shares sum to one, so buyers can
-switch beers but cannot leave this market. The cost and demand estimates
-depend on that assumption. Use `calcDiagnostics(fit)` to assess how well
-the model fits the reported margins.
+We scale sales to 100 units. Because the unit shares sum to one, buyers can
+switch beers but cannot leave the market; the recovered demand and cost
+estimates depend on that assumption. Use `calcDiagnostics(fit)` to assess
+how well the model fits the reported margins.
 
 ## Change the tariff
 
 A seller who receives 100 before duty charges the buyer 125 if it passes
-through the whole tariff. The government then receives 25 of the buyer's
-125. Enter the **fraction of the buyer's price** collected by government,
-$t/(1+t)$ for a statutory rate $t$ on the seller's price.
+through the whole tariff, so the government collects 25 of the buyer's 125.
+Enter the **fraction of the buyer's price** collected by government,
+$\tau = t/(1+t)$ for a statutory rate $t$ on the seller's price—converting
+each statutory duty once with `tariff_rate()`.
 
-`as_trade_fit()` preserves the fitted market. This Logit model defaults
-to the accounting route, which also supports mergers. For existing duties,
-supply `tariffPre`, `cost_basis = "effective"` and `margin_basis = "net_revenue"`
-when those assumptions match the fit. Here `calcMC()` reports physical
-costs. The older `route = "standard"` keeps ownership fixed and reports
-physical costs divided by the share of the buyer price the seller retains.
-Convert statutory duties once before building the proposal.
-With zero initial duty, effective and physical costs coincide. We change
-only the tariff and allow all firms to set prices again.
+`as_trade_fit()` preserves the calibrated market without refitting, using
+the accounting route (which reports physical production costs in `calcMC()`
+and also supports ownership changes). With zero initial duty, effective and
+physical costs coincide. We change only the tariff and let all firms set
+prices again.
 
 ```{r impose}
 duty <- as_trade_fit(fit)
@@ -144,18 +135,12 @@ beers sold. Because markups already differ across brands, switching can
 offset some existing distortions. World welfare rises by just 0.001 in
 this example. That small gain depends on which brands buyers choose.
 
-The fitted-game summary reports producer surplus across all countries.
-Use the import indicator above to isolate domestic producers.
+The fitted-game summary reports producer surplus across all countries; use
+the import indicator above to isolate domestic producers.
 
 ```{r tariff-summary}
 summary(taxed, market = TRUE)
 ```
-
-In legacy tariff summaries, the foreign group includes products with a
-positive tariff in either period. This proxy can place duty-free, exempt
-or subsidized imports in the domestic group. A multinational firm can
-sell products in both groups. Check the assumed origin of each product
-before interpreting domestic harm as a national welfare measure.
 
 Check both equilibria before interpreting the welfare comparison.
 
@@ -178,9 +163,11 @@ stopifnot(all(c("pre", "post") %in% checks$stage), all(checks$status == "pass"),
 
 ## An optional extension with coordination
 
-In the core-fringe example from `coordination`, A and B price strategically.
-C and D take the market price index as given. Suppose only the fringe
-imports. Can a tariff on C and D affect the core?
+In the beer market above, every firm prices strategically. What happens
+if only an atomistic fringe imports while a strategic core produces
+domestically? Using the core-fringe model from `coordination`—where A and B
+price strategically and C and D take the market price index as given—we can
+promote the fitted game with `as_trade_fit()` and tax the fringe.
 
 ```{r fringe}
 roles <- coordination::core_fringe(
@@ -195,6 +182,23 @@ round(100 * calcPriceDelta(fringe_tax), 2)
 A and B raise prices by roughly 2% and 1.3% even though neither pays a
 duty. The tariff shifts demand toward them. This example reuses the
 roles from the original game.
+
+## Practical options: existing duties, direct calibration, and legacy routes
+
+- **Nonzero initial duties.** When promoting a fit that already faces
+  baseline tariffs, supply `tariffPre`, `cost_basis = "effective"`, and
+  `margin_basis = "net_revenue"` when those assumptions match the fit.
+- **Direct calibration and quotas.** To calibrate a trade model directly
+  from quantities without first fitting in `antitrust`, use
+  `trade::model_spec("logit", "bertrand", policy = "tariff")` (supplying
+  `quantities` and `owner`), or set `policy = "quota"` for a quota model.
+- **Legacy routes and foreign-group proxies.** The older `route = "standard"`
+  keeps ownership fixed and reports effective costs (physical costs divided
+  by seller retention) in `calcMC()`. In legacy tariff summaries, the
+  foreign group includes products with a positive tariff in either period—a
+  proxy that can misclassify duty-free, exempt, or subsidized imports and
+  multinational firms—so verify product origin before reading domestic harm
+  as national welfare.
 
 For another policy on the beer market, see [import quotas](quotas.html).
 For another model of firm behavior, see [quantity competition](cournot-tariffs.html).

@@ -61,13 +61,6 @@ price scale and there is no outside share. Domestic output expands
 without an increase in domestic prices. That pattern depends on the
 demand specification and normalization.
 
-If a merger also changes ownership of the reference product, its portfolio
-share relative to that product enters the Cournot markup. Under this
-normalization even a small reference share can generate very large price
-changes. Check the fitted margins, the equilibrium diagnostics and the
-sensitivity to the reference product. Use a positive outside share only
-when it is justified by the market definition.
-
 **How credible is the comparison?** Both models reproduce the starting
 prices, but the inferred price sensitivities and costs can differ.
 Compare the margins implied by each model with the observations.
@@ -84,7 +77,11 @@ against an observed 38.3%. The poor fit gives us reason to question
 the size of the predicted effect. The difference between the columns
 reflects both conduct and recalibration. With independent information
 on aggregate demand elasticity, `?logit_cournot_tariff` also describes
-how to estimate an outside share.
+how to estimate an outside share. (When extending this normalized model
+to a merger that changes ownership of the reference product, even a small
+reference share can generate very large price changes, so check fitted
+margins, equilibrium diagnostics, and sensitivity to the reference product;
+use a positive outside share only when justified by the market definition.)
 
 ## Can domestic plants replace lost imports?
 
@@ -92,12 +89,6 @@ Five independently owned plants supply one good. Plant 1 imports and
 plants 2 through 5 produce domestically. When imports fall, the common
 price rises. How far will domestic suppliers expand if their marginal
 costs rise with output?
-
-Here only plant 1 faces a positive tariff, so the summary's exposure
-groups match our assumptions about origin. A plant that supplies both
-tariffed and untariffed products incurs a joint cost. In that case the
-market summary prints the total profit change and reports `NA` for
-group profits and domestic harm.
 
 Use inverse demand $P=10-0.25Q$ and plant marginal cost $q_i/k_i$.
 The parameter $k_i$ controls cost curvature. A physical capacity limit
@@ -143,6 +134,12 @@ The downward-sloping market demand here lets buyers reduce purchases.
 
 The `quantity_kkt` check compares retained marginal revenue with physical
 marginal cost. A plant at capacity can profitably want to expand.
+
+Here only plant 1 faces a positive tariff, so the summary's exposure
+groups match our origin assumptions. If a single plant supplies both
+tariffed and untariffed products, it incurs a joint cost, and the market
+summary prints the total profit change while reporting `NA` for separate
+group profits and domestic harm.
 
 See `?cournot_tariff` for shared plant ownership and the
 [model reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md)
