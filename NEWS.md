@@ -1,3 +1,8 @@
+# trade 0.9.1.9005
+
+- Require antitrust 1.0.1.9009 for CES Cournot simulations. Check the
+  quantity incentives at each stage using the current expenditure shares.
+
 # trade 0.9.1.9004
 
 - Allow product repositioning alongside entry, exit, mergers and tariffs

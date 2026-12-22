@@ -52,18 +52,9 @@
   q <- demand(p)
   expect_true(all(is.finite(q) & q > 0))
   if (conduct == "cournot") {
-    if (methods::is(result@model, "CES")) {
-      # Legacy CES Cournot holds its calibrated outside-revenue alpha fixed.
-      # Its inverse demand derivative therefore differs from inverting the
-      # contemporaneous fixed-outside-price Bertrand demand Jacobian.
-      g <- result@model@slopes$gamma
-      a <- result@model@slopes$alpha
-      if (is.null(a)) a <- 0
-      b <- (g - 1) * (1 + a) / (g * (1 + g * a))
-      inverse <- -diag(p / (g * q)) - b * outer(p, p) / result@model@mktSize
-    } else {
-      inverse <- solve(numDeriv::jacobian(demand, p))
-    }
+    # Invert the quantity Jacobian at this stage's prices. For CES,
+    # entry, exit and repricing all change the outside expenditure share.
+    inverse <- solve(numDeriv::jacobian(demand, p))
     residual <- vapply(seq_along(p), function(j) {
       r[j] * p[j] - c[j] + sum((owner == owner[j]) * r * q * inverse[, j])
     }, numeric(1))
