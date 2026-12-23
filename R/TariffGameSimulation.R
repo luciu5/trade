@@ -92,7 +92,7 @@ NULL
   if (methods::is(tariffPost, "Counterfactual")) {
     validate_counterfactual(object, tariffPost)
     environment_change <- any(vapply(tariffPost@steps, function(x)
-      any(c("entry", "quality") %in% names(x@changes)), logical(1)))
+      any(c("entry", "quality", "combine") %in% names(x@changes)), logical(1)))
     if (length(tariffPost@steps) > 1L || environment_change) {
       supplied <- c(if (!is.null(ownerPost)) "ownerPost",
                     if (!is.null(leadersPost)) "leadersPost",
