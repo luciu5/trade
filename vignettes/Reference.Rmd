@@ -1,5 +1,6 @@
 ---
 title: "Who pays a tariff?"
+bibliography: ../inst/REFERENCES.bib
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -19,7 +20,7 @@ shoppers pay, how much less do importers keep per sale, and what
 happens to domestic beer prices?
 
 Starting from the untaxed beer market in `antitrust`, we vary the duty
-while keeping ownership fixed. We then compare the loss to consumers
+while keeping ownership fixed. The incidence analysis follows @Anderson2001. We then compare the loss to consumers
 with domestic producers' gains and government receipts.
 
 ## Start with the familiar market
@@ -200,3 +201,5 @@ For another policy on the beer market, see [import quotas](quotas.html).
 For another model of firm behavior, see [quantity competition](cournot-tariffs.html).
 See `?as_trade_fit` for existing duties and supported models, and
 `?TariffGameFit` for ownership and policy changes along a path.
+
+## References

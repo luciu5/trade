@@ -53,6 +53,7 @@
 #' proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
 #' calcPrices(simulate(fit, proposal), preMerger = FALSE)
 #' @name counterfactual
+#' @importFrom Rdpack insert_ref
 #' @importFrom antitrust counterfactual
 #' @export counterfactual
 antitrust::counterfactual

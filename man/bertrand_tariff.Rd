@@ -89,8 +89,7 @@ result <- with(b, bertrand_tariff(demand = "logit", prices = prices,
 100 * calcPriceDelta(result, levels = FALSE)
 }
 \references{
-Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,
-Journal of Public Economics, Volume 81, Issue 2, 2001, Pages 173-192.
+\insertRef{Anderson2001}{trade}
 }
 \seealso{
 \code{\link{monopolistic_competition_tariff}} to simulate the effects of a tariff under monopolistic competition.

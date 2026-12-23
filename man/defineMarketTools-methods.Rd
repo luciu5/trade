@@ -45,8 +45,6 @@ small, significant, and non-transitory amount (i.e. impose a SSNIP). The  main d
 \code{\link[antitrust]{HypoMonTest}} is this implementation does not check to see if \sQuote{prodIndex} contains a merging party's product.
 }
 \references{
-U.S. Department of Justice and Federal Trade Commission,
-\emph{Horizontal Merger Guidelines}. Washington DC: U.S. Department of Justice, 2010.
-\url{https://www.justice.gov/atr/horizontal-merger-guidelines-08192010} (accessed July 29, 2011).
+\insertRef{HMG2010}{trade}
 }
 \keyword{methods}

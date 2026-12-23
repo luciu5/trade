@@ -57,10 +57,7 @@
 #'
 #'
 #'@return \code{cournot_tariff} returns an instance of \link[antitrust]{Cournot-class} from package \pkg{antitrust}, depending upon the value of the ``demand'' argument.
-#'@references Simon P. Anderson, Andre de Palma, Brent Kreider,
-#'The efficiency of indirect taxes under imperfect competition,
-#'Journal of Public Economics,
-#'Volume 81, Issue 2, 2001,Pages 231-251.
+#' @references \insertRef{Anderson2001a}{trade}
 #' @examples
 #' ## Simulate the effect of a 75% ad valorem tariff in a
 #' ## 5-firm, single-product market with linear demand and quadratic costs

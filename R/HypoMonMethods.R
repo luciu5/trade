@@ -25,10 +25,7 @@
 #' \sQuote{prodIndex} would increase the price of at least one of the products in \sQuote{prodIndex} by a \sQuote{ssnip}, and
 #' FALSE otherwise.
 #'
-#' @references U.S. Department of Justice and Federal Trade Commission,
-#' \emph{Horizontal Merger Guidelines}. Washington DC: U.S. Department of Justice, 2010.
-#' \url{https://www.justice.gov/atr/horizontal-merger-guidelines-08192010} (accessed July 29, 2011).
-#'
+#' @references \insertRef{HMG2010}{trade}
 #' @include ps-methods.R
 #' @keywords methods
 NULL

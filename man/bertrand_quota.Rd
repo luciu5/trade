@@ -91,6 +91,5 @@ cbind(ceiling = limit * 100 * b$shares,
       sales = antitrust::calcQuantities(result, preMerger = FALSE))
 }
 \references{
-Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,
-Journal of Public Economics, Volume 81, Issue 2, 2001, Pages 173-192.
+\insertRef{Anderson2001}{trade}
 }

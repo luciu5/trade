@@ -48,8 +48,7 @@
 #' @seealso \code{\link{bertrand_tariff}} to simulate the effects of a tariff under a Bertrand pricing game and \code{\link{monopolistic_competition_tariff}} to simulate the effects of a tariff under monopolistic competition.
 #'
 #' @return \code{bargaining_tariff} returns an instance of class \code{\linkS4class{TariffBargainingLogit}} or \code{\linkS4class{TariffBargainingCES}}
-#' @references Simon P. Anderson, Andre de Palma, Brent Kreider, Tax incidence in differentiated product oligopoly,
-#' Journal of Public Economics, Volume 81, Issue 2, 2001, Pages 173-192.
+#' @references \insertRef{Anderson2001}{trade}
 #' @examples
 #' result <- bargaining_tariff("logit", prices = c(2, 2.2, 2.4),
 #'   shares = c(.30, .25, .20), margins = c(.22, .20, .18),

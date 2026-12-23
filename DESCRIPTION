@@ -9,7 +9,8 @@ Author: Charles Taragin [aut, cre]
 Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
-Imports: antitrust (>= 1.0.1.9010), coordination (>= 0.1.1.9001), methods, stats
+RdMacros: Rdpack
+Imports: Rdpack, antitrust (>= 1.0.1.9010), coordination (>= 0.1.1.9001), methods, stats
 Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
 Config/testthat/edition: 3
 VignetteBuilder: knitr
@@ -63,3 +64,4 @@ Collate:
     'Comparison.R'
 NeedsCompilation: no
 Config/roxygen2/version: 8.0.0
+RoxygenNote: 7.3.2

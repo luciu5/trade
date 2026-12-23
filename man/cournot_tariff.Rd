@@ -144,8 +144,5 @@ summary(result.c, market = FALSE)         # summarize tariff (detailed)
 
 }
 \references{
-Simon P. Anderson, Andre de Palma, Brent Kreider,
-The efficiency of indirect taxes under imperfect competition,
-Journal of Public Economics,
-Volume 81, Issue 2, 2001,Pages 231-251.
+\insertRef{Anderson2001a}{trade}
 }
