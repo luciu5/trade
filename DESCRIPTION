@@ -9,7 +9,7 @@ Author: Charles Taragin [aut, cre]
 Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://github.com/luciu5/trade
 BugReports: https://github.com/luciu5/trade/issues
-Imports: antitrust (>= 1.0.1.9009), coordination (>= 0.1.1.9001), methods, stats
+Imports: antitrust (>= 1.0.1.9010), coordination (>= 0.1.1.9001), methods, stats
 Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
 Config/testthat/edition: 3
 VignetteBuilder: knitr
