@@ -16,6 +16,8 @@
   }
   supported <- c("ownership", "costs", "exit", "tariff", "leader", "core", "entry")
   if (!.trade_game_native_fit(object)) supported <- c(supported, "quality")
+  if (!.trade_game_native_fit(object) && class(object@model)[1L] %in%
+      c("Logit", "LogitNests", "LogitALM", "LogitNestsALM")) supported <- c(supported, "combine")
   for (step in cf@steps) {
     bad <- setdiff(names(step@changes), supported)
     if (length(bad)) {
@@ -54,6 +56,16 @@
 
 .trade_game_step <- function(object, step) {
   previous <- object@tariff_state
+  if (!is.null(step@changes$combine)) {
+    current <- antitrust::advance_market(object@model)
+    attr(current, "antitrust_owner_pre") <- as.character(previous$ownerPost)
+    step <- antitrust::resolve_product_combination(current, step, costs = previous$cPost)
+    # Trade accepts full ownership vectors across a simultaneous exit.
+    labels <- c(previous$labels, vapply(step@changes$entry, function(e) e@label, character(1)))
+    owners <- .trade_game_entry_owners(previous$ownerPost, step@changes$entry)
+    step@changes$ownership <- .trade_game_normalize_owner(step@changes$ownership,
+      owners, labels, c(previous$subsetPost, rep(TRUE, length(step@changes$entry))))
+  }
   changes <- step@changes
   entrants <- changes$entry
   added <- length(entrants)

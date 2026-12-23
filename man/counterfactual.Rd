@@ -18,7 +18,8 @@ counterfactual(
   entry = NULL,
   core = NULL,
   ...,
-  label = NULL
+  label = NULL,
+  combine = FALSE
 )
 }
 \arguments{
@@ -57,6 +58,9 @@ accounting route for its implemented ordinary output models;
 historical \code{TradeFit}, quota, and native coordination entry remain
 unsupported. Entrant extra \code{tariff} overrides the fit's \code{entrant_tariff}
 default, and a simultaneous \code{tariff} field overrides both.}
+
+\item{combine}{On a Bertrand Logit accounting tariff fit, the replacement uses
+current physical marginal costs and the fit's usual entrant tariff policy.}
 
 \item{core}{Core-firm IDs for native CoreFringe tariff games.}
 

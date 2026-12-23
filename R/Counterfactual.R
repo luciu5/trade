@@ -40,6 +40,9 @@
 #'   historical `TradeFit`, quota, and native coordination entry remain
 #'   unsupported. Entrant extra `tariff` overrides the fit's `entrant_tariff`
 #'   default, and a simultaneous `tariff` field overrides both.
+#' @param combine On a Bertrand Logit accounting tariff fit, replace the selected
+#'   offerings using the antitrust combination rules. Costs are physical costs
+#'   before tariffs. The replacement follows the usual entrant tariff policy.
 #' @param core Core-firm IDs for native CoreFringe tariff games.
 #' @param ... Reserved. Model specification fields are rejected.
 #' @param label Optional step label for display and lookup by `result_at()`.
@@ -127,7 +130,7 @@ antitrust::combine_counterfactuals
 .validate_counterfactual_step <- function(step, spec) {
     capabilities <- .trade_counterfactual_capabilities(spec)
     unsupported <- names(step@changes)[!vapply(names(step@changes), function(name) {
-        isTRUE(capabilities[[name]])
+        isTRUE(unname(capabilities[name]))
     }, logical(1))]
     if (length(unsupported)) {
         stop("model '", spec$id, "' does not support counterfactual field(s): ",

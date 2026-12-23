@@ -388,3 +388,19 @@ test_that("compare separates physical profit and importing government receipts",
   expect_equal(y$post[y$outcome == "government_revenue"], sum(a$tau * a$price * a$q))
   expect_equal(y$post[y$outcome == "profit"], sum(a$producer_profit))
 })
+
+test_that("combination uses physical costs and applies the replacement tariff once", {
+  f <- .path_fit()
+  taxed <- simulate(f, counterfactual(tariff = c(a = .3, b = .1, c = .2, d = 0)))
+  proposal <- counterfactual(ownership = c(c = "A"),
+    combine = list(products = c("a", "c"), label = "Combined"))
+  z <- simulate(taxed, proposal)
+  idx <- c(1, 3)
+  mc <- min(taxed@tariff_state$cPost[idx])
+  mu <- max(taxed@model@slopes$meanval[idx])
+  direct <- simulate(taxed, counterfactual(entry = antitrust::entrant("Combined", mu, mc),
+    exit = c("a", "c"), ownership = c("A", "A", "A", "C", "A")))
+  expect_equal(z@model@pricePost, direct@model@pricePost)
+  expect_equal(unname(z@tariff_state$cPost["Combined"]), unname(mc))
+  expect_equal(unname(z@tariff_state$tariffPost["Combined"]), .17)
+})
