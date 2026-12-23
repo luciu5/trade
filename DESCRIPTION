@@ -24,6 +24,7 @@ Description: Simulate the effects of tariffs, import quotas, subsidies, and
 License: CC0
 Encoding: UTF-8
 LazyLoad: yes
+LazyData: true
 Collate: 
     'ModelConstruction.R'
     'Counterfactual.R'
