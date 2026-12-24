@@ -27,7 +27,7 @@ counterfactual(
 named update for selected active products. Legacy trade fits do not
 support ownership changes.}
 
-\item{costs}{Cost changes, unsupported unless registered.}
+\item{costs}{Proportional cost changes for supported models. Name products to update a subset. A value of -0.1 reduces cost by ten percent.}
 
 \item{exit}{Products to remove, or a logical active-product vector.}
 
@@ -40,7 +40,7 @@ support ownership changes.}
 
 \item{bargaining}{Bargaining-parameter changes, unsupported unless registered.}
 
-\item{leader}{Leader changes, unsupported unless registered.}
+\item{leader}{Post-change leader firm IDs for Stackelberg models. Supply the new IDs when ownership changes.}
 
 \item{products}{Product-structure changes, unsupported unless registered.}
 
@@ -83,7 +83,7 @@ steps from a previously constructed proposal.
 source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
   ownerPre = c("A", "B", "C"), insideSize = 100,
   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
-fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
-proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
+fit <- as_trade_fit(source_fit)
+proposal <- counterfactual(tariff = c(tariff_rate(.25), 0, 0), label = "Tariff")
 calcPrices(simulate(fit, proposal), preMerger = FALSE)
 }

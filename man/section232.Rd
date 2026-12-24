@@ -43,11 +43,12 @@ for (i in seq_len(nrow(section232))) {
   x <- section232[i, ]
   duty <- c(0, x$duty, 0)
   q <- c(x$domestic, x$imports * x$covered, x$imports * (1 - x$covered))
-  fit <- monopolistic_competition_tariff("ces", prices = 1 + duty,
+  base_fit <- calibrate("ces", "moncom", prices = 1 + duty,
     quantities = q, margins = rep(1 / x$substitution, 3),
-    tariffPre = tariff_rate(duty), tariffPost = numeric(3),
+    tariffPre = tariff_rate(duty),
     labels = c("Domestic", "Covered", "Uncovered"))
 
+  fit <- simulate(base_fit, counterfactual(tariff = numeric(3)))
   # The fitted state includes the tariff. Express its effect relative to removal.
   p <- calcPrices(fit, TRUE) / calcPrices(fit, FALSE)
   quantity <- calcQuantities(fit, TRUE) / calcQuantities(fit, FALSE)

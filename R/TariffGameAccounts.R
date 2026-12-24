@@ -108,18 +108,19 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
 #' @param object A `TariffGameFit`.
 #' @param preMerger If `TRUE`, report the stored baseline; otherwise report the
 #'   current post-policy state.
-#' @return A data frame with consumer prices, quantities, tariff fractions,
-#'   gross and net revenue, effective and physical costs, producer profit, and
-#'   government revenue.
+#' @return A data frame with columns \code{product}, \code{firm}, \code{price},
+#'   \code{q} (quantity), \code{tau} (tariff fraction), \code{gross_revenue},
+#'   \code{net_revenue}, \code{effective_cost}, \code{physical_cost},
+#'   \code{effective_unit_markup}, \code{physical_unit_profit}, \code{net_margin},
+#'   \code{producer_profit} and \code{government_revenue}.
 #' @examples
 #' b <- antitrust::beer
 #' imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
 #' fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
 #'   shares = shares, margins = margins, ownerPre = ownerPre,
 #'   labels = product, insideSize = 100))
-#' duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-#'                      margin_basis = "net_revenue")
-#' tau <- .25 / 1.25
+#' duty <- as_trade_fit(fit)
+#' tau <- tariff_rate(.25)
 #' taxed <- simulate(duty, tariffPost = tau * imports)
 #' accounts <- tariff_accounts(taxed)
 #' accounts[, c("product", "q", "producer_profit", "government_revenue")]
@@ -163,16 +164,20 @@ tariff_accounts <- function(object, preMerger = FALSE) {
 #' wrapper; no nationality is inferred.
 #'
 #' @param object A `TariffGameFit` with a solved post state.
-#' @return A named list containing the separate changes and their sum.
+#' @return A named list containing \code{physical_producer_surplus_delta},
+#'   \code{importing_government_revenue_delta}, their sum
+#'   \code{physical_plus_government_delta}, \code{consumer_variation},
+#'   its negative \code{monetary_consumer_change}, and the interpretation fields
+#'   \code{consumer_variation_sign}, \code{consumer_variation_scope},
+#'   \code{producer_scope} and \code{government_scope}.
 #' @examples
 #' b <- antitrust::beer
 #' imports <- b$product %in% c("OTHER-LITE", "OTHER-REG")
 #' fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
 #'   shares = shares, margins = margins, ownerPre = ownerPre,
 #'   labels = product, insideSize = 100))
-#' duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-#'                      margin_basis = "net_revenue")
-#' tau <- .25 / 1.25
+#' duty <- as_trade_fit(fit)
+#' tau <- tariff_rate(.25)
 #' taxed <- simulate(duty, tariffPost = tau * imports)
 #' # Positive variation is compensation owed. A negative monetary change is a loss.
 #' w <- tariff_welfare(taxed)

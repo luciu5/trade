@@ -7,7 +7,7 @@
 #' @param conduct A conduct name, such as \code{"bertrand"} or
 #'   \code{"cournot"}.
 #' @param variant An implemented model variant. The standard variant is
-#'   \code{"standard"}; \code{"alm"} is used by the ALM Logit-Cournot path.
+#'   \code{"standard"}; \code{"alm"} covers Logit and CES under Bertrand or Cournot competition. Check \code{supportedModels()} for available routes.
 #' @param policy The policy state represented by the legacy model. Supported
 #'   values currently include \code{"tariff"} and \code{"quota"}.
 #' @details

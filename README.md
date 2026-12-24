@@ -105,3 +105,10 @@ ownership changes, entry, exit and reuse of posterior draws.
 For the optional graphical interface, install
 `install_ioverse(packages = "competitiontoolbox")` and run
 `competitiontoolbox::ct_shiny()`.
+
+### Margin units
+
+For direct constructors, supply margins as proportions between zero and one
+to `bertrand_tariff()`, `cournot_tariff()`, `logit_cournot_tariff()`
+and `monopolistic_competition_tariff()`. Use level margins in currency
+per unit for `auction2nd_tariff()` and `bargaining_tariff()`.

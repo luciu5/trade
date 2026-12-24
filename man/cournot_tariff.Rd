@@ -87,7 +87,7 @@ the latter is supplied. A nonzero convergence code stops calibration.}
 \item{...}{Additional options to feed to the \code{\link[BB]{BBsolve}} optimizer used to solve for equilibrium quantities.}
 }
 \value{
-\code{cournot_tariff} returns an instance of \link[antitrust]{Cournot-class} from package \pkg{antitrust}, depending upon the value of the ``demand'' argument.
+\code{cournot_tariff} returns an instance of class \code{\linkS4class{TariffCournot}}.
 }
 \description{
 Simulate the effect of tariffs when firms play a cournot quantity setting game and consumer demand is either linear or log-linear

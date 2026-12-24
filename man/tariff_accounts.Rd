@@ -15,10 +15,11 @@ tariff_accounts(object, preMerger = FALSE)
 the current post-policy state.}
 }
 \value{
-A data frame with product, firm, consumer price, quantity, tariff fraction,
-gross revenue, net revenue, effective cost, physical cost,
-effective unit markup, physical unit profit, net-revenue margin, producer
-profit, and government revenue. Gross revenue is price times quantity;
+A data frame with columns \code{product}, \code{firm}, \code{price},
+\code{q} (quantity), \code{tau} (tariff fraction), \code{gross_revenue},
+\code{net_revenue}, \code{effective_cost}, \code{physical_cost},
+\code{effective_unit_markup}, \code{physical_unit_profit}, \code{net_margin},
+\code{producer_profit} and \code{government_revenue}. Gross revenue is price times quantity;
 government revenue is the tariff fraction times gross revenue.
 }
 \details{
@@ -37,9 +38,8 @@ imports <- b$product \%in\% c("OTHER-LITE", "OTHER-REG")
 fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
-duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-                     margin_basis = "net_revenue")
-tau <- .25 / 1.25
+duty <- as_trade_fit(fit)
+tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 accounts <- tariff_accounts(taxed)
 accounts[, c("product", "q", "producer_profit", "government_revenue")]

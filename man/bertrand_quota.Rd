@@ -91,5 +91,5 @@ cbind(ceiling = limit * 100 * b$shares,
       sales = antitrust::calcQuantities(result, preMerger = FALSE))
 }
 \references{
-\insertRef{Anderson2001}{trade}
+\insertRef{Froeb2003}{trade}
 }

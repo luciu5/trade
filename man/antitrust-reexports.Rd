@@ -78,9 +78,9 @@ proportional changes.}
 \item{...}{Additional arguments passed to the underlying \pkg{antitrust}
 method.}
 
-\item{path}{A `CounterfactualPath` object.}
+\item{path}{A \code{CounterfactualPath} object.}
 
-\item{i}{A single step index, for `result_at()`.}
+\item{i}{A single step index, for \code{result_at()}.}
 }
 \details{Convert a statutory duty to a buyer-price fraction with
 \code{\link[antitrust]{tariff_rate}}. For example, \code{tariff_rate(.25)}

@@ -15,7 +15,7 @@
 #' (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.
 #' @param parmStart A vector of starting values for demand calibration.
 #' @param priceStart A vector of length k whose elements equal initial guesses
-#'  for prices. When omitted, valid baseline `prices` are used.
+#'  for prices. When omitted, valid baseline \code{prices} are used.
 #' @param control.slopes A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer (typically the \code{calcSlopes} method).
 #' @param control.equ A list of  \code{\link[BB]{BBsolve}} control parameters passed to the non-linear equation solver (typically the \code{calcPrices} method).
 #' @param labels A k-length vector of labels.

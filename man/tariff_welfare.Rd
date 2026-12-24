@@ -13,11 +13,12 @@ tariff_welfare(object)
 \item{object}{A \code{TariffGameFit} with a stored post-policy state.}
 }
 \value{
-A named list containing physical producer-surplus change,
-importing-government revenue change, their sum, established antitrust
-consumer variation, and the negative of that variation as monetary consumer
-change. The list also records the CV sign convention and scopes: all included
-producers and the importing government.}
+A named list containing \code{physical_producer_surplus_delta},
+\code{importing_government_revenue_delta}, their sum
+\code{physical_plus_government_delta}, \code{consumer_variation},
+its negative \code{monetary_consumer_change}, and the interpretation fields
+\code{consumer_variation_sign}, \code{consumer_variation_scope},
+\code{producer_scope} and \code{government_scope}.}
 \details{
 The producer and government changes are physical accounting transfers and are
 reported separately from consumer variation. Consumer variation uses the
@@ -31,9 +32,8 @@ imports <- b$product \%in\% c("OTHER-LITE", "OTHER-REG")
 fit <- with(b, antitrust::calibrate("logit", "bertrand", prices = prices,
   shares = shares, margins = margins, ownerPre = ownerPre,
   labels = product, insideSize = 100))
-duty <- as_trade_fit(fit, tariffPre = 0, cost_basis = "effective",
-                     margin_basis = "net_revenue")
-tau <- .25 / 1.25
+duty <- as_trade_fit(fit)
+tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
 # Positive variation is compensation owed. A negative monetary change is a loss.
 w <- tariff_welfare(taxed)

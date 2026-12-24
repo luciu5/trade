@@ -25,8 +25,8 @@
 \arguments{
 \item{object}{an instance of class \code{TariffMonComLogit} or class  \code{TariffMonComCES}}
 
-\item{preMerger}{when TRUE, computes result  under the existing tariff regime. When FALSE, calculates
-tariffs under the new tariff regime. Default is TRUE.}
+\item{preMerger}{when TRUE, computes the result under the existing tariff regime. When FALSE, calculates
+prices or margins under the new tariff regime. Default is TRUE.}
 
 \item{level}{when TRUE, computes margins in dollars. When FALSE, calculates
 margins as a proportion of prices. Default is FALSE.}
@@ -35,11 +35,11 @@ margins as a proportion of prices. Default is FALSE.}
 methods for \code{TariffMonComLogit} and \code{TariffMonComCES}.}
 }
 \value{
-\code{calcSlopes} return a  \code{TariffMonComLogit} or  \code{TariffMonComCES} object containing estimated slopes. \code{CalcQuantities} returns
-a matrix of equilbrium quantities under either the current or new tariff.
+\code{calcSlopes} returns a \code{TariffMonComLogit} or  \code{TariffMonComCES} object containing estimated slopes. \code{calcPrices} and \code{calcMargins} return
+vectors of equilibrium prices and margins, respectively, under the selected tariff regime.
 }
 \description{
-\code{calcSlopes}, \code{Prices}, \code{Margins} methods for the \code{TariffMonComLogit} and \code{TariffMonComCES} classes
+\code{calcSlopes}, \code{calcPrices}, \code{calcMargins} methods for the \code{TariffMonComLogit} and \code{TariffMonComCES} classes
 }
 \details{
 Calibration minimizes squared margin errors. For logit, the

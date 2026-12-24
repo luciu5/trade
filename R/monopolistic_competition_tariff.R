@@ -21,14 +21,14 @@
 #' Using price, and quantity, information for all products
 #'in each market, as well as margin information for at least
 #' one product in each market, \code{monopolistic_competition_tariff} is able to
-#' recover the slopes and intercepts of a Logit demand
+#' recover the slopes and intercepts of a Logit or CES demand
 #' system. These parameters are then used to simulate the price
-#' effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a monopolisitcally competitive pricing game
+#' effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a monopolistically competitive pricing game
 #'
 #' @seealso \code{\link{bertrand_tariff}} to simulate the effects of a tariff under a Bertrand pricing game.
 #'
 #'
-#' @return \code{monopolistic_competition_tariff} returns an instance of class \code{\linkS4class{TariffMonComLogit}} , depending upon the value of the ``demand'' argument.
+#' @return \code{monopolistic_competition_tariff} returns an instance of class \code{\linkS4class{TariffMonComLogit}} or \code{\linkS4class{TariffMonComCES}}, depending upon the value of the ``demand'' argument.
 #' @references \insertRef{Anderson2001}{trade}
 #'
 #' \insertRef{anderson2024}{trade}
