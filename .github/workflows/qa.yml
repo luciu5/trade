@@ -99,13 +99,13 @@ jobs:
       - name: Check out antitrust dependency
         uses: actions/checkout@v4
         with:
-          repository: luciu5/antitrust
+          repository: oligopod/antitrust
           ref: ${{ steps.release-pins.outputs.antitrust || env.ANTITRUST_REQUESTED_REF }}
           path: antitrust
       - name: Check out coordination dependency
         uses: actions/checkout@v4
         with:
-          repository: luciu5/coordination
+          repository: oligopod/coordination
           ref: ${{ steps.release-pins.outputs.coordination || env.COORDINATION_REQUESTED_REF }}
           path: coordination
       - name: Record resolved source revisions and test tier

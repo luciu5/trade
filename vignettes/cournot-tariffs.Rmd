@@ -143,5 +143,5 @@ The summary reports the total profit change and returns `NA` for group profits
 and domestic harm.
 
 See `?cournot_tariff` for shared plant ownership and the
-[model reference](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md)
+[model reference](https://github.com/oligopod/trade/blob/master/doc/tariff_game_math.md)
 for the retained-revenue equations.

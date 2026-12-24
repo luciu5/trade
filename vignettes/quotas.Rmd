@@ -119,5 +119,5 @@ Free licenses can leave the rents with license holders, while an auction
 could transfer some or all of them to the government.
 
 For the value of relaxing a binding limit by one unit, see the
-[quota shadow value derivation](https://github.com/luciu5/trade/blob/master/doc/tariff_game_math.md#the-value-of-relaxing-a-quota).
+[quota shadow value derivation](https://github.com/oligopod/trade/blob/master/doc/tariff_game_math.md#the-value-of-relaxing-a-quota).
 For plant capacities see [quantity competition](cournot-tariffs.html).
