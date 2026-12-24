@@ -107,8 +107,8 @@ differentiated products Bertrand pricing game, 2nd price auction, or bargaining 
 
 Let k denote the number of products produced by all firms below.
 
-Parameterized paths that have a registered `specify()` and `simulate()`
-implementation use that boundary. Other historical `sim()` paths continue
+Parameterized paths that have a registered \code{specify()} and \code{simulate()}
+implementation use that boundary. Other historical \code{sim()} paths continue
 through the original implementation.
 }
 \details{

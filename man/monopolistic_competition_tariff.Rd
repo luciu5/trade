@@ -41,7 +41,7 @@ monopolistic_competition_tariff(
 \item{labels}{A k-length vector of labels.}
 }
 \value{
-\code{monopolistic_competition_tariff} returns an instance of class \code{\linkS4class{TariffMonComLogit}} , depending upon the value of the ``demand'' argument.
+\code{monopolistic_competition_tariff} returns an instance of class \code{\linkS4class{TariffMonComLogit}} or \code{\linkS4class{TariffMonComCES}}, depending upon the value of the ``demand'' argument.
 }
 \description{
 Simulate the effect of tariffs when firms play a Monopolistic Competition game and consumer demand is either Logit or CES
@@ -51,9 +51,9 @@ Let k denote the number of products produced by all firms.
 Using price, and quantity, information for all products
 in each market, as well as margin information for at least
 one product in each market, \code{monopolistic_competition_tariff} is able to
-recover the slopes and intercepts of a Logit demand
+recover the slopes and intercepts of a Logit or CES demand
 system. These parameters are then used to simulate the price
-effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a monopolisitcally competitive pricing game
+effects of an \emph{ad valorem} tariff under the assumption that the firms are playing a monopolistically competitive pricing game
 }
 \examples{
 b <- antitrust::beer

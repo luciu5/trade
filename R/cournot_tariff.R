@@ -56,7 +56,7 @@
 #'
 #'
 #'
-#'@return \code{cournot_tariff} returns an instance of \link[antitrust]{Cournot-class} from package \pkg{antitrust}, depending upon the value of the ``demand'' argument.
+#'@return \code{cournot_tariff} returns an instance of class \code{\linkS4class{TariffCournot}}.
 #' @references \insertRef{Anderson2001a}{trade}
 #' @examples
 #' ## Simulate the effect of a 75% ad valorem tariff in a

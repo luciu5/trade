@@ -3,7 +3,7 @@
 #' @name ps-methods
 #' @param object an instance of class \code{TariffBertrand} or \code{TariffCournot}
 #' @param preMerger when TRUE, calculates producer surplus under the existing tariff regime. When FALSE, calculates
-#' tariffs under the new tariff regime. Default is TRUE.
+#' producer surplus under the new tariff regime. Default is TRUE.
 #' @return product-level (or in the case of Cournot, plant-level) producer surplus
 #'@include TariffClasses.R
 NULL

@@ -40,8 +40,8 @@ calibrate(demand, conduct = NULL, variant = "standard",
 specify(demand, conduct = NULL, prices, parameters,
   variant = "standard", policy = "tariff", ...)
 
-\S4method{simulate}{TradeFit}(object, tariffPost, quotaPost, subset,
-  priceStart, bargpowerPost, isMax = FALSE, ...)
+\S4method{simulate}{TradeFit}(object, tariffPost = NULL, quotaPost = NULL,
+  subset = NULL, priceStart = NULL, bargpowerPost = NULL, isMax = FALSE, ...)
 
 \S4method{simulate_steps}{TradeFit}(object, last_result, steps, ...)
 
@@ -58,7 +58,7 @@ specify(demand, conduct = NULL, prices, parameters,
   \item{parameters}{A named list of supplied structural parameters.}
   \item{object}{A \code{TradeFit} returned by \code{calibrate} or
     \code{specify}.}
-  \item{tariffPost}{A post-policy ad valorem tariff vector.}
+  \item{tariffPost}{A post-policy ad valorem tariff vector or a \code{\link{counterfactual}()} object.}
   \item{quotaPost}{A post-policy quota vector.}
   \item{subset}{A logical vector selecting products in the post-policy market.}
   \item{priceStart}{Optional post-policy price starting values.}

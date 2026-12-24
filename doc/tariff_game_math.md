@@ -306,18 +306,17 @@ written as
 \end{align}
 
 
-The quota-constrained Bertrand complementarity equations suffer from an additional complication: the \verb@max@
+The quota-constrained Bertrand complementarity equations suffer from an additional complication: the `max`
 function introduces a kink that can make it difficult for the
 non-linear equation solver to find equilibrium
-prices. Froeb, Tschantz and Crooke (2003) suggests replacing  equation
-the complementarity condition with
+prices. Froeb, Tschantz and Crooke (2003) suggest replacing the complementarity condition with
 \begin{align*}
  FOC_i +  q_i - \overline{q}_i + \sqrt{FOC_i^2 + (q_i - \overline{q}_i)^2}=0,& i=1,\ldots,n
 \end{align*}
 
-which has the same roots as equation the complementarity condition, but is
-smoother. The \verb@calcPrices@ method for all classes based on the
-capacity-constrained Bertrand Model use this smoothed system to solve
+which has the same roots as the complementarity condition, but is
+smoother. The `calcPrices` method for all classes based on the
+capacity-constrained Bertrand model uses this smoothed system to solve
 for equilibrium prices when the constraint is binding.
 
 ### Calibrating Model Demand and Cost Parameters
@@ -328,8 +327,7 @@ the calibration strategy is the same. First, we
 assume that quantities/shares and (with the exception of LA-AIDS) prices are observed for *all* products in the
 market, and that margins for *some* products
 are observed. Our decision to treat quantities, prices, and
-margins as primitives comes directly from equation
-the retained-revenue FOC.
+margins as primitives comes directly from the retained-revenue FOC.
 
 In addition to quantities, prices, some margins and capacities, we assume that
 users observe diversion ratios. Diversion ratios come in two
@@ -352,8 +350,7 @@ Revenue diversion requires a separately stated revenue derivative and own-revenu
 
 Diversion conventions must distinguish quantities from revenue and specify diagonal normalization. Bounds for quantity diversion must not be applied automatically to a revenue derivative near zero own-revenue response.
 
-Although diversion ratios are not present in equation
-the retained-revenue FOC, these definitions indicate that diversion ratios may
+Although diversion ratios are not present in the retained-revenue FOC, these definitions indicate that diversion ratios may
 be helpful in recovering the matrix of own- and cross-price
 elasticities $E$. Indeed, for a number of the demand
 systems described below, diversions will be used for just this
@@ -366,7 +363,7 @@ represents the outcome of the unique current
 equilibrium for firms in the
 market playing the static Bertrand pricing game described above.
 We then substitute observed margins, shares and prices into
-equation the retained-revenue FOC, which is now solely a function of demand
+the retained-revenue FOC, which is now solely a function of demand
 parameters, and then solve for the coefficient(s) on prices. Once the
 price coefficients have been estimated, we use observed prices and the demand equations to estimate the intercepts.
 
@@ -598,6 +595,25 @@ The homogeneous plant model supports explicit changes in plant/product availabil
 
 The current Cournot plant model uses MC_i=sum(q_i)/k_i and VC_i=sum(q_i)^2/(2*k_i) for linear marginal cost, or constant MC_i=k_i and VC_i=k_i*sum(q_i). These parameterizations follow R/TariffCournot-methods.R; the former vignette used an inconsistent coefficient normalization. With retention r_ik=1-tau_ik, the marginal revenue for plant i, product k is r_ik*p_k + p_k' * sum_h o_hi*r_hk*q_hk, before subtracting physical marginal cost. Every commonly owned plant's retention enters the sum. A uniform-tariff special case must not be stated as the heterogeneous general case. Nonnegative outputs and plant capacities impose complementarity conditions. See the public cournot_tariff help for the implemented ownership orientation and constraints.
 
+
+## The value of relaxing a quota
+
+Consider a single-product importer with constant marginal cost $c$,
+a binding upper limit on sales and differentiable demand $q(p)$.
+Hold rival prices fixed. The local profit gain per additional unit of
+permitted sales is
+
+$$
+\lambda = \frac{d[(p-c)q]}{dq} = p-c + \frac{q}{q'(p)}.
+$$
+
+For flat Logit, $q'(p)=\alpha q(1-q/M)$, where $M$ is potential market
+size and $\alpha<0$. Use the derivative of unrestricted demand at the
+constrained price. A binding ceiling can have zero slack and a positive
+shadow value. An unconstrained seller at an interior optimum has zero
+shadow value. For a multiproduct firm, account for the other products'
+profits and constraints. This local derivative describes neither the
+equilibrium response when rivals adjust nor government license revenue.
 
 ## Historical source archive
 
@@ -1415,22 +1431,3 @@ Currently, `cournot` allows users to specify that product demand is either linea
 ````
 
 </details>
-
-## The value of relaxing a quota
-
-Consider a single-product importer with constant marginal cost $c$,
-a binding upper limit on sales and differentiable demand $q(p)$.
-Hold rival prices fixed. The local profit gain per additional unit of
-permitted sales is
-
-$$
-\lambda = \frac{d[(p-c)q]}{dq} = p-c + \frac{q}{q'(p)}.
-$$
-
-For flat Logit, $q'(p)=\alpha q(1-q/M)$, where $M$ is potential market
-size and $\alpha<0$. Use the derivative of unrestricted demand at the
-constrained price. A binding ceiling can have zero slack and a positive
-shadow value. An unconstrained seller at an interior optimum has zero
-shadow value. For a multiproduct firm, account for the other products'
-profits and constraints. This local derivative describes neither the
-equilibrium response when rivals adjust nor government license revenue.

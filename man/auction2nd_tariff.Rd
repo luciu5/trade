@@ -44,7 +44,7 @@ auction2nd_tariff(
 (expressed as a proportion of the consumer price) imposed on each product. Default is 0, which assumes no tariff.}
 
 \item{priceStart}{A vector of length k whose elements equal initial guesses
-for prices. When omitted, valid baseline `prices` are used.}
+for prices. When omitted, valid baseline \code{prices} are used.}
 
 \item{parmStart}{A vector of starting values for demand calibration.}
 

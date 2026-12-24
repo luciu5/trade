@@ -17,7 +17,7 @@
 \item{object}{an instance of class \code{TariffBertrand} or \code{TariffCournot}}
 
 \item{preMerger}{when TRUE, calculates producer surplus under the existing tariff regime. When FALSE, calculates
-tariffs under the new tariff regime. Default is TRUE.}
+producer surplus under the new tariff regime. Default is TRUE.}
 }
 \value{
 product-level (or in the case of Cournot, plant-level) producer surplus

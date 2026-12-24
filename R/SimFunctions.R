@@ -386,8 +386,8 @@ NULL
 
 #' Compatibility wrapper for supplied-parameter tariff simulations
 #'
-#' Parameterized paths that have a registered `specify()` and `simulate()`
-#' implementation use that boundary. Other historical `sim()` paths continue
+#' Parameterized paths that have a registered \code{specify()} and \code{simulate()}
+#' implementation use that boundary. Other historical \code{sim()} paths continue
 #' through the original implementation.
 #'
 #' @rdname Sim-Functions

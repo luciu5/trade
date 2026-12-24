@@ -34,18 +34,18 @@ synthetic_market(
 )
 }
 \arguments{
-\item{demand}{Demand-system name, with `"logit"` as the default.}
+\item{demand}{Demand-system name, with \code{"logit"} as the default.}
 
-\item{supply}{Supply/conduct name, with `"bertrand"` as the default.}
+\item{supply}{Supply/conduct name, with \code{"bertrand"} as the default.}
 
-\item{mode}{Either `"observed"` or `"primitives"`.}
+\item{mode}{Either \code{"observed"} or \code{"primitives"}.}
 
-\item{policy}{Baseline policy family, `"tariff"` or `"quota"`.}
+\item{policy}{Baseline policy family, \code{"tariff"} or \code{"quota"}.}
 
 \item{n_firms}{Number of inside firms; the reference firm is additional.}
 
 \item{n_products}{Number of products per inside firm. A scalar is recycled
-across firms; a vector must have length `n_firms`.}
+across firms; a vector must have length \code{n_firms}.}
 
 \item{dirichlet_alpha}{Positive product-level Dirichlet parameters, one per
 inside product. If omitted, all shapes equal one.}
@@ -56,14 +56,14 @@ inside product. If omitted, all shapes equal one.}
 
 \item{costs}{Optional complete positive physical marginal-cost vector.}
 
-\item{cost_rule}{`"common"` or `"uniform"` observed cost design.}
+\item{cost_rule}{\code{"common"} or \code{"uniform"} observed cost design.}
 
 \item{cost_level}{Positive common cost, default 80.}
 
 \item{cost_range}{Positive endpoints for heterogeneous uniform costs.}
 
-\item{reference_margin}{Proportional reference margin `(p_r-c_r)/p_r` in
-`(0,1)`. Its price is implied by `p_r=c_r/(1-reference_margin)`.}
+\item{reference_margin}{Proportional reference margin \code{(p_r-c_r)/p_r} in
+\code{(0,1)}. Its price is implied by \code{p_r=c_r/(1-reference_margin)}.}
 
 \item{reference_price}{Positive reference price in primitives mode only.}
 
@@ -80,51 +80,51 @@ inside product. If omitted, all shapes equal one.}
 \item{seed}{Optional explicit integer seed.}
 
 \item{passive_outside_share}{For observed Stackelberg games, a positive
-passive outside share. `NULL` draws uniformly from
-`passive_outside_range`; supplied `shares` remain conditional on active
-products and are scaled by `1-passive_outside_share` for the native game.}
+passive outside share. \code{NULL} draws uniformly from
+\code{passive_outside_range}; supplied \code{shares} remain conditional on active
+products and are scaled by \code{1-passive_outside_share} for the native game.}
 
 \item{passive_outside_range}{Endpoints for the passive outside-share draw.}
 
 \item{leadersPre}{Optional Stackelberg leader firm IDs. By default the
-largest firm by aggregate active-product share leads when `n_firms <= 3`;
-the three largest lead when `n_firms > 3`. The reference firm is eligible.}
+largest firm by aggregate active-product share leads when \code{n_firms <= 3};
+the three largest lead when \code{n_firms > 3}. The reference firm is eligible.}
 
-\item{stackelberg_conduct}{Underlying Stackelberg game, `"bertrand"` or
-`"cournot"`; default `"bertrand"`.}
+\item{stackelberg_conduct}{Underlying Stackelberg game, \code{"bertrand"} or
+\code{"cournot"}; default \code{"bertrand"}.}
 
-\item{...}{Model arguments forwarded to [specify()] or, for Stackelberg,
-[coordination::stackelberg()]. Bargaining power `bargpowerPre` defaults
+\item{...}{Model arguments forwarded to \code{\link{specify}()} or, for Stackelberg,
+\code{coordination::stackelberg()}. Bargaining power \code{bargpowerPre} defaults
 to 0.5 per product and may be overridden.}
 }
 \value{
-A [TradeFit] directly accepted by [simulate()].
+A \code{\linkS4class{TradeFit}} directly accepted by \code{\link[antitrust]{simulate}()}.
 }
 \description{
-`synthetic_market()` is the trade-native fake-market entry point. It draws
-product shares and ownership through [antitrust::fake_market()], then uses
+\code{synthetic_market()} is the trade-native fake-market entry point. It draws
+product shares and ownership through \code{\link[antitrust]{fake_market}()}, then uses
 trade's selected policy/model implementation to calibrate the baseline.
 Structural demand parameters can be difficult to choose directly. Observed
 mode instead begins with shares, ownership, positive physical marginal
 costs, a proportional reference margin, and policy state; it solves demand
 scale and equilibrium consumer prices. This is an intuition experiment, not
-an empirical data-generating process. For tariffs, physical cost `c` and
-effective cost `c/(1-tariffPre)` are distinguished explicitly.
+an empirical data-generating process. For tariffs, physical cost \code{c} and
+effective cost \code{c/(1-tariffPre)} are distinguished explicitly.
 Tariff CES Bertrand and monopolistic-competition routes use revenue shares
 and identify CES curvature from the reference margin after accounting for
 the reference tariff.
 Logit and CES Stackelberg routes additionally draw or accept a passive
 outside share and solve native leader/follower equilibrium. They require
 a common tariff rate within each firm because tariff reuse stores effective
-costs `c/(1-tariffPre)`.
+costs \code{c/(1-tariffPre)}.
 }
 \details{
 The active reference product is a real product in the ownership map. The
-`n_firms` argument counts inside firms and the reference firm is additional.
-`n_products` may be a scalar shared by all inside firms or a vector with one
+\code{n_firms} argument counts inside firms and the reference firm is additional.
+\code{n_products} may be a scalar shared by all inside firms or a vector with one
 count per firm.
 For now, a baseline must be either tariff-only or quota-only. Supplying both
-`tariffPre` and `quotaPre` is rejected explicitly because simultaneous
+\code{tariffPre} and \code{quotaPre} is rejected explicitly because simultaneous
 pre-policies are not yet implemented by the trade model registry.
 }
 \examples{

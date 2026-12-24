@@ -15,8 +15,8 @@
 #' @param party If TRUE, report a party-level result when supported.
 #' @param isMax If TRUE, run the underlying local maximum check when supported.
 #' @param index Price index to use for aggregate price changes.
-#' @param path A `CounterfactualPath` object.
-#' @param i A single step index, for `result_at()`.
+#' @param path A \code{CounterfactualPath} object.
+#' @param i A single step index, for \code{result_at()}.
 #' @param ... Additional arguments passed to the underlying \pkg{antitrust}
 #'   method.
 #'

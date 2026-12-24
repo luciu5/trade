@@ -1,9 +1,9 @@
 #'@title Additional methods for TariffMonComLogit, TariffMonComCES Classes
-#'@description \code{calcSlopes}, \code{Prices}, \code{Margins} methods for the \code{TariffMonComLogit} and \code{TariffMonComCES} classes
+#'@description \code{calcSlopes}, \code{calcPrices}, \code{calcMargins} methods for the \code{TariffMonComLogit} and \code{TariffMonComCES} classes
 #' @name TariffMonComRUM-methods
 #' @param object an instance of class \code{TariffMonComLogit} or class  \code{TariffMonComCES}
-#' @param preMerger when TRUE, computes result  under the existing tariff regime. When FALSE, calculates
-#' tariffs under the new tariff regime. Default is TRUE.
+#' @param preMerger when TRUE, computes the result under the existing tariff regime. When FALSE, calculates
+#' prices or margins under the new tariff regime. Default is TRUE.
 #' @param level when TRUE, computes margins in dollars. When FALSE, calculates
 #' margins as a proportion of prices. Default is FALSE.
 #' @param ... harmlessly pass the arguments used in other calcPrices methods to
@@ -14,8 +14,8 @@
 #' For CES, the elasticity equals the reciprocal of the mean observed margin.
 #' Bounded optimization handles solutions outside the admissible range and
 #' CES fits with a joint outside-share residual.
-#' @return \code{calcSlopes} return a  \code{TariffMonComLogit} or  \code{TariffMonComCES} object containing estimated slopes. \code{CalcQuantities} returns
-#' a matrix of equilbrium quantities under either the current or new tariff.
+#' @return \code{calcSlopes} returns a \code{TariffMonComLogit} or  \code{TariffMonComCES} object containing estimated slopes. \code{calcPrices} and \code{calcMargins} return
+#' vectors of equilibrium prices and margins, respectively, under the selected tariff regime.
 #'@include TariffClasses.R
 NULL
 #' @rdname TariffMonComRUM-methods

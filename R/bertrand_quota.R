@@ -39,7 +39,7 @@
 #'
 #'
 #' @return \code{bertrand_quota} returns an instance of class \code{\linkS4class{QuotaLogit}}.
-#' @references \insertRef{Anderson2001}{trade}
+#' @references \insertRef{Froeb2003}{trade}
 #' @examples
 #' b <- antitrust::beer
 #' # Recalibrate from quantities. To retain an existing fit see ?as_trade_fit.

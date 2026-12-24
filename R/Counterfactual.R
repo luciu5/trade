@@ -18,14 +18,14 @@
 #' @param ownership For a `TariffGameFit`, a full vector of firm IDs or a
 #'   named update for selected active products. Legacy trade fits do not
 #'   support ownership changes.
-#' @param costs Cost changes, unsupported unless registered.
+#' @param costs Proportional cost changes for supported models. Name products to update a subset. A value of -0.1 reduces cost by ten percent.
 #' @param exit Products to remove, or a logical active-product vector.
 #' @param capacity Capacity changes, unsupported unless registered.
 #' @param tariff Buyer-price fractions. Convert statutory rates once with
 #'   `tariff_rate()` before constructing the proposal.
 #' @param quota A post-counterfactual quota vector.
 #' @param bargaining Bargaining-parameter changes, unsupported unless registered.
-#' @param leader Leader changes, unsupported unless registered.
+#' @param leader Post-change leader firm IDs for Stackelberg models. Supply the new IDs when ownership changes.
 #' @param products Product-structure changes, unsupported unless registered.
 #' @param quality A named numeric vector of proportional attractiveness
 #' changes keyed by product label. Logit adds `log1p(quality)` to the
@@ -52,8 +52,8 @@
 #' source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
 #'   ownerPre = c("A", "B", "C"), insideSize = 100,
 #'   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
-#' fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
-#' proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
+#' fit <- as_trade_fit(source_fit)
+#' proposal <- counterfactual(tariff = c(tariff_rate(.25), 0, 0), label = "Tariff")
 #' calcPrices(simulate(fit, proposal), preMerger = FALSE)
 #' @name counterfactual
 #' @importFrom Rdpack insert_ref
@@ -77,8 +77,8 @@ antitrust::counterfactual
 #' source_fit <- antitrust::specify("logit", "bertrand", prices = c(2, 2.2, 2.4),
 #'   ownerPre = c("A", "B", "C"), insideSize = 100,
 #'   parameters = list(alpha = -1.5, meanval = c(3, 2.5, 2)))
-#' fit <- as_trade_fit(source_fit, cost_basis = "effective", margin_basis = "net_revenue")
-#' tariff <- counterfactual(tariff = c(.20, 0, 0))
+#' fit <- as_trade_fit(source_fit)
+#' tariff <- counterfactual(tariff = c(tariff_rate(.25), 0, 0))
 #' efficiency <- counterfactual(costs = c(Prod1 = -.05))
 #' result <- simulate(fit, combine_counterfactuals(tariff, efficiency))
 #' tariff_accounts(result)[, c("product", "tau", "physical_cost")]
