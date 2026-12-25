@@ -133,9 +133,9 @@ test_that("CES bargaining tariff preserves revenue accounting and tariff wedges"
   expect_equal(unname(tariff@shares), unname(revenue_shares), tolerance = 1e-12)
   expect_equal(tariff@ownerPre, owner_matrix, tolerance = 1e-12)
   expect_equal(tariff@ownerPost, owner_matrix, tolerance = 1e-12)
-  expect_equal(antitrust::getRetention(tariff, preMerger = TRUE),
+  expect_equal(antitrust::getRetention(tariff, pre = TRUE),
                expected_retention_pre, tolerance = 1e-12)
-  expect_equal(antitrust::getRetention(tariff, preMerger = FALSE),
+  expect_equal(antitrust::getRetention(tariff, pre = FALSE),
                expected_retention_post, tolerance = 1e-12)
   expect_equal(tariff@mcDelta, expected_mc_delta, tolerance = 1e-12)
   expect_equal(unname(tariff@pricePre), unname(x$prices), tolerance = 1e-7)

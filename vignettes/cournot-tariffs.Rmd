@@ -66,7 +66,7 @@ prices, but the inferred price sensitivities and costs can differ.
 Compare the margins implied by each model with the observations.
 
 ```{r margins}
-fitted <- antitrust::calcMargins(cournot, preMerger = TRUE)
+fitted <- antitrust::calcMargins(cournot, pre = TRUE)
 knitr::kable(data.frame(product = b$product, observed = b$margins,
   bertrand = antitrust::calcMargins(fit), cournot = fitted),
   digits = 3, row.names = FALSE)

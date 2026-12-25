@@ -35,7 +35,7 @@
 ## Attaching baseline policy may rescale a whole firm's payoff but cannot
 ## change its relative product weights without changing the fitted game.
 .trade_check_baseline_retention <- function(model, retention, owner = NULL) {
-  original <- antitrust::getRetention(model, preMerger = TRUE)
+  original <- antitrust::getRetention(model, pre = TRUE)
   if (is.null(owner)) owner <- model@ownerPre
   n <- length(retention)
   owner <- .owner_to_matrix(owner, n, "baseline ownership is not valid")
@@ -129,19 +129,19 @@
 }
 
 .trade_solve_prices <- function(model, ..., post_subset = NULL, reuse = TRUE) {
-  model@mcPre <- calcMC(model, preMerger = TRUE)
+  model@mcPre <- calcMC(model, pre = TRUE)
   # The auction cost routine expects an additive change.
   if (is(model, "Tariff2ndLogit")) model@mcDelta <- model@mcPre * model@mcDelta
-  model@mcPost <- calcMC(model, preMerger = FALSE)
+  model@mcPost <- calcMC(model, pre = FALSE)
 
-  model@pricePre <- calcPrices(model, preMerger = TRUE, ...)
+  model@pricePre <- calcPrices(model, pre = TRUE, ...)
   model@pricePost <- if (isTRUE(reuse) && !is(model, "TariffAIDS") &&
                          !is(model, "Tariff2ndLogit") && .trade_same_stages(model)) {
     model@pricePre
   } else if (is.null(post_subset)) {
-    calcPrices(model, preMerger = FALSE, ...)
+    calcPrices(model, pre = FALSE, ...)
   } else {
-    calcPrices(model, preMerger = FALSE, subset = post_subset, ...)
+    calcPrices(model, pre = FALSE, subset = post_subset, ...)
   }
   model
 }

@@ -119,5 +119,5 @@ fit <- as_trade_fit(source_fit)
 proposal <- counterfactual(tariff = c(.20, 0, 0), label = "Tariff")
 proposal <- add_step(proposal, costs = c(Prod1 = -.05), label = "Lower cost")
 path <- simulate(fit, proposal)
-calcPrices(result_at(path, "Lower cost"), preMerger = FALSE)
+calcPrices(result_at(path, "Lower cost"), pre = FALSE)
 }

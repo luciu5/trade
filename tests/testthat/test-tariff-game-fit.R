@@ -102,7 +102,7 @@ test_that("accounts expose net revenue, physical profit, and government revenue"
   fit <- trade::as_trade_fit(.tariff_game_fixture(), tariffPre = .1,
                              cost_basis = "effective",
                              margin_basis = "net_revenue")
-  accounts <- trade::tariff_accounts(fit, preMerger = TRUE)
+  accounts <- trade::tariff_accounts(fit, pre = TRUE)
   expect_equal(accounts$net_revenue,
                (1 - accounts$tau) * accounts$gross_revenue)
   expect_equal(accounts$producer_profit,

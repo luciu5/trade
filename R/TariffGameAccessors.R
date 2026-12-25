@@ -22,11 +22,11 @@ setMethod("checkEquilibrium", "TariffGameFit",
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcPrices", "TariffGameFit", function(object, preMerger = TRUE, ...) {
-  if (preMerger && !is.null(object@tariff_state$baseline_prices)) {
+setMethod("calcPrices", "TariffGameFit", function(object, pre = TRUE, ...) {
+  if (pre && !is.null(object@tariff_state$baseline_prices)) {
     return(object@tariff_state$baseline_prices)
   }
-  .trade_game_prices(object@model, preMerger)
+  .trade_game_prices(object@model, pre)
 })
 
 #' @rdname TariffGameFit
@@ -38,8 +38,8 @@ setMethod("calcPriceDelta", "TariffGameFit",
     state <- object@tariff_state
     # A path step can have a different baseline and product set from the
     # embedded model. Use the two stored policy states, including their masks.
-    pre <- calcPrices(object, preMerger = TRUE)
-    post <- calcPrices(object, preMerger = FALSE)
+    pre <- calcPrices(object, pre = TRUE)
+    post <- calcPrices(object, pre = FALSE)
     common <- state$subsetPre & state$subsetPost & is.finite(pre) & is.finite(post)
     if (!market && !party) {
       delta <- rep(NA_real_, length(pre))
@@ -60,7 +60,7 @@ setMethod("calcPriceDelta", "TariffGameFit",
       common <- common & rowSums(before != after) > 0
     }
     if (!any(common)) return(NA_real_)
-    q <- .trade_game_account_quantities(object, preMerger = index == "laspeyres")
+    q <- .trade_game_account_quantities(object, pre = index == "laspeyres")
     if (levels) {
       # As in antitrust, a subset contributes its share of the whole market.
       if (sum(q) <= 0) return(NA_real_)
@@ -73,20 +73,20 @@ setMethod("calcPriceDelta", "TariffGameFit",
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcShares", "TariffGameFit", function(object, preMerger = TRUE, ...) {
+setMethod("calcShares", "TariffGameFit", function(object, pre = TRUE, ...) {
   previous <- object@tariff_state$previous_model
-  if (preMerger && !is.null(previous)) {
-    values <- antitrust::calcShares(previous, preMerger = FALSE, ...)
+  if (pre && !is.null(previous)) {
+    values <- antitrust::calcShares(previous, pre = FALSE, ...)
     return(stats::setNames(c(as.numeric(values), rep(0,
       length(object@tariff_state$labels) - length(values))), object@tariff_state$labels))
   }
-  antitrust::calcShares(object@model, preMerger = preMerger, ...)
+  antitrust::calcShares(object@model, pre = pre, ...)
 })
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcQuantities", "TariffGameFit", function(object, preMerger = TRUE, ...) {
-  .trade_game_account_quantities(object, preMerger = preMerger)
+setMethod("calcQuantities", "TariffGameFit", function(object, pre = TRUE, ...) {
+  .trade_game_account_quantities(object, pre = pre)
 })
 
 #' @rdname antitrust-reexports
@@ -97,15 +97,15 @@ setMethod("calcSlopes", "TariffGameFit", function(object, ...) {
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcMC", "TariffGameFit", function(object, preMerger = TRUE, ...) {
-  value <- if (preMerger) object@tariff_state$cPre else object@tariff_state$cPost
+setMethod("calcMC", "TariffGameFit", function(object, pre = TRUE, ...) {
+  value <- if (pre) object@tariff_state$cPre else object@tariff_state$cPost
   stats::setNames(as.numeric(value), object@tariff_state$labels)
 })
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcProducerSurplus", "TariffGameFit", function(object, preMerger = TRUE, ...) {
-  accounts <- tariff_accounts(object, preMerger)
+setMethod("calcProducerSurplus", "TariffGameFit", function(object, pre = TRUE, ...) {
+  accounts <- tariff_accounts(object, pre)
   stats::setNames(accounts$producer_profit, accounts$product)
 })
 
@@ -120,20 +120,20 @@ setMethod("CV", "TariffGameFit", function(object, ...) {
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcRevenues", "TariffGameFit", function(object, preMerger = TRUE, ...) {
-  accounts <- tariff_accounts(object, preMerger = preMerger)
+setMethod("calcRevenues", "TariffGameFit", function(object, pre = TRUE, ...) {
+  accounts <- tariff_accounts(object, pre = pre)
   stats::setNames(accounts$gross_revenue, accounts$product)
 })
 
 #' @rdname antitrust-reexports
 #' @export
-setMethod("calcMargins", "TariffGameFit", function(object, preMerger = TRUE,
+setMethod("calcMargins", "TariffGameFit", function(object, pre = TRUE,
                                                      level = FALSE, ...) {
   ## Derive both reports from the same account rows used by producer surplus
   ## and government revenue.  This keeps the wrapper's public margin report
   ## exactly aligned with physical costs and net consumer revenue, including
   ## solver residuals in stored post-policy prices.
-  accounts <- tariff_accounts(object, preMerger = preMerger)
+  accounts <- tariff_accounts(object, pre = pre)
   value <- if (isTRUE(level)) accounts$physical_unit_profit else accounts$net_margin
   stats::setNames(as.numeric(value), accounts$product)
 })

@@ -2,8 +2,8 @@
 #'@description \code{calcSlopes}, \code{calcPrices}, \code{calcMargins} methods for the \code{TariffMonComLogit} and \code{TariffMonComCES} classes
 #' @name TariffMonComRUM-methods
 #' @param object an instance of class \code{TariffMonComLogit} or class  \code{TariffMonComCES}
-#' @param preMerger when TRUE, computes the result under the existing tariff regime. When FALSE, calculates
-#' prices or margins under the new tariff regime. Default is TRUE.
+#' @param pre Use \code{TRUE} for the state immediately before the current step
+#'   and \code{FALSE} for its outcome.
 #' @param level when TRUE, computes margins in dollars. When FALSE, calculates
 #' margins as a proportion of prices. Default is FALSE.
 #' @param ... harmlessly pass the arguments used in other calcPrices methods to
@@ -130,9 +130,9 @@ setMethod(
 setMethod(
   f= "calcMargins",
   signature= "TariffMonComLogit",
-  definition=function(object,preMerger=TRUE,level=FALSE){
+  definition=function(object,pre=TRUE,level=FALSE){
 
-    if(preMerger){prices <- object@pricePre}
+    if(pre){prices <- object@pricePre}
     else{ prices <- object@pricePost}
 
     result <- -1/(object@slopes$alpha * prices)
@@ -147,7 +147,7 @@ setMethod(
 setMethod(
   f= "calcMargins",
   signature= "TariffMonComCES",
-  definition=function(object,preMerger=TRUE,level=FALSE){
+  definition=function(object,pre=TRUE,level=FALSE){
 
     labels <- object@labels
     result <- rep(1/(object@slopes$gamma), length(labels))
@@ -155,7 +155,7 @@ setMethod(
 
 
     if(level){
-      if(preMerger){prices <- object@pricePre}
+      if(pre){prices <- object@pricePre}
       else{ prices <- object@pricePost}
 
       result <- result*prices
@@ -170,9 +170,9 @@ setMethod(
 setMethod(
   f= "calcPrices",
   signature= "TariffMonComLogit",
-  definition=function(object,preMerger=TRUE,...){
+  definition=function(object,pre=TRUE,...){
 
-    if(preMerger){mc <- object@mcPre}
+    if(pre){mc <- object@mcPre}
     else{         mc <- object@mcPost}
 
     result <- mc - 1/object@slopes$alpha
@@ -185,9 +185,9 @@ setMethod(
 setMethod(
   f= "calcPrices",
   signature= "TariffMonComCES",
-  definition=function(object,preMerger=TRUE,...){
+  definition=function(object,pre=TRUE,...){
 
-    if(preMerger){mc <- object@mcPre}
+    if(pre){mc <- object@mcPre}
     else{         mc <- object@mcPost}
 
     result <- mc/(1 - 1/object@slopes$gamma)

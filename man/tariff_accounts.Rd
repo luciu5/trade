@@ -7,12 +7,12 @@ Return product-level revenue, cost, producer-profit, and government-revenue
 accounts for a \code{TariffGameFit}.
 }
 \usage{
-tariff_accounts(object, preMerger = FALSE)
+tariff_accounts(object, pre = FALSE)
 }
 \arguments{
 \item{object}{A \code{TariffGameFit}.}
-\item{preMerger}{If \code{TRUE}, report the stored baseline; otherwise report
-the current post-policy state.}
+\item{pre}{Use \code{TRUE} for the state immediately before the current step
+and \code{FALSE} for its outcome.}
 }
 \value{
 A data frame with columns \code{product}, \code{firm}, \code{price},

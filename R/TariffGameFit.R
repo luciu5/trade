@@ -56,8 +56,8 @@ setClass(
   stop(condition)
 }
 
-.trade_game_validate_ownership_matrix <- function(object, preMerger = TRUE) {
-  field <- if (preMerger) "ownerPre" else "ownerPost"
+.trade_game_validate_ownership_matrix <- function(object, pre = TRUE) {
+  field <- if (pre) "ownerPre" else "ownerPost"
   value <- .trade_slot(object, field)
   if (is.null(value) || !is.matrix(value)) return(invisible(TRUE))
   ## antitrust ownership matrices are product-by-product block matrices.  A
@@ -156,19 +156,19 @@ setClass(
   labels
 }
 
-.trade_game_prices <- function(object, preMerger = TRUE) {
-  name <- if (preMerger) "pricePre" else "pricePost"
+.trade_game_prices <- function(object, pre = TRUE) {
+  name <- if (pre) "pricePre" else "pricePost"
   value <- .trade_slot(object, name)
   if (is.null(value) || !length(value)) value <- .trade_slot(object, "prices")
   as.numeric(value)
 }
 
-.trade_game_owner <- function(object, preMerger = TRUE, recorded = NULL) {
-  field <- if (preMerger) "firmOwnerPre" else "firmOwnerPost"
+.trade_game_owner <- function(object, pre = TRUE, recorded = NULL) {
+  field <- if (pre) "firmOwnerPre" else "firmOwnerPost"
   value <- .trade_slot(object, field)
   if (!is.null(value)) return(as.character(value))
-  .trade_game_validate_ownership_matrix(object, preMerger)
-  field <- if (preMerger) "ownerPre" else "ownerPost"
+  .trade_game_validate_ownership_matrix(object, pre)
+  field <- if (pre) "ownerPre" else "ownerPost"
   value <- .trade_slot(object, field)
   if (is.null(value)) {
     .trade_game_error("trade_tariff_invalid_model",
@@ -182,12 +182,12 @@ setClass(
       isTRUE(all(value == outer(recorded, recorded, "==")))) {
     return(as.character(recorded))
   }
-  as.character(antitrust::ownerToVec(object, preMerger = preMerger))
+  as.character(antitrust::ownerToVec(object, pre = pre))
 }
 
-.trade_game_roles <- function(object, preMerger = TRUE) {
-  leaders <- .trade_slot(object, if (preMerger) "leadersPre" else "leadersPost")
-  core <- .trade_slot(object, if (preMerger) "corePre" else "corePost")
+.trade_game_roles <- function(object, pre = TRUE) {
+  leaders <- .trade_slot(object, if (pre) "leadersPre" else "leadersPost")
+  core <- .trade_slot(object, if (pre) "corePre" else "corePost")
   list(
     leaders = if (is.null(leaders)) character() else as.character(leaders),
     core = if (is.null(core)) character() else as.character(core)

@@ -6,17 +6,17 @@
 # conversion in one package prevents the two transition graphs from drifting.
 
 .trade_translation_market_elasticity <- function(model) {
-  value <- try(elast(model, preMerger = TRUE, market = TRUE), silent = TRUE)
+  value <- try(elast(model, pre = TRUE, market = TRUE), silent = TRUE)
   if (inherits(value, "try-error")) NA_real_ else as.numeric(value)
 }
 
 .trade_translation_state <- function(fit) {
   model <- fit@model
   prices <- as.numeric(model@pricePre)
-  quantities <- as.numeric(calcQuantities(model, preMerger = TRUE))
-  qshares <- as.numeric(calcShares(model, preMerger = TRUE,
+  quantities <- as.numeric(calcQuantities(model, pre = TRUE))
+  qshares <- as.numeric(calcShares(model, pre = TRUE,
                                    revenue = FALSE))
-  rshares <- as.numeric(calcShares(model, preMerger = TRUE,
+  rshares <- as.numeric(calcShares(model, pre = TRUE,
                                    revenue = TRUE))
   if (any(!is.finite(quantities)) && is.numeric(fit@observed$quantities)) {
     quantities <- as.numeric(fit@observed$quantities)
@@ -49,7 +49,7 @@
     },
     owner = .trade_raw_owner(fit, model),
     labels = if (.trade_has_slot(model, "labels")) model@labels else names(prices),
-    elasticity = as.matrix(elast(model, preMerger = TRUE)),
+    elasticity = as.matrix(elast(model, pre = TRUE)),
     market_elasticity = .trade_translation_market_elasticity(model)
   )
 }
@@ -217,7 +217,7 @@
   if (target$demand == "ces" && .trade_has_slot(result@model, "mktSize")) {
     # CES uses expenditure at its own outside price, including when the
     # source Logit outside good was free. Keep all baseline slots consistent.
-    shares <- calcShares(result@model, preMerger = TRUE, revenue = TRUE)
+    shares <- calcShares(result@model, pre = TRUE, revenue = TRUE)
     result@model@shares <- shares
     result@model@shareInside <- sum(shares)
     result@model@mktSize <- inside_size / sum(shares)
@@ -244,15 +244,15 @@
     state, target, translated$parameters, translated$inside_size,
     translated$price_outside, conduct_arguments
   )
-  target_e <- as.matrix(elast(target_fit@model, preMerger = TRUE))
+  target_e <- as.matrix(elast(target_fit@model, pre = TRUE))
   target_market_elasticity <- .trade_translation_market_elasticity(
     target_fit@model
   )
   target_shares <- as.numeric(calcShares(
-    target_fit@model, preMerger = TRUE,
+    target_fit@model, pre = TRUE,
     revenue = identical(target$demand, "ces")
   ))
-  target_q <- as.numeric(calcQuantities(target_fit@model, preMerger = TRUE))
+  target_q <- as.numeric(calcQuantities(target_fit@model, pre = TRUE))
   # Check the final model against the source purchases, independently
   # of the intermediate antitrust translation.
   expected_shares <- state$quantity_shares

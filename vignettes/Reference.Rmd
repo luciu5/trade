@@ -62,7 +62,7 @@ prices again.
 duty <- as_trade_fit(fit)
 tau <- tariff_rate(.25)
 taxed <- simulate(duty, tariffPost = tau * imports)
-pre <- tariff_accounts(taxed, preMerger = TRUE)
+pre <- tariff_accounts(taxed, pre = TRUE)
 post <- tariff_accounts(taxed)
 incidence <- data.frame(
   product = post$product,

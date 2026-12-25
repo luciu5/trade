@@ -9,15 +9,15 @@
 \usage{
 \S4method{calcSlopes}{TariffCournot}(object)
 
-\S4method{calcQuantities}{TariffCournot}(object, preMerger = TRUE, market = FALSE)
+\S4method{calcQuantities}{TariffCournot}(object, pre = TRUE, market = FALSE)
 
-\S4method{calcMC}{TariffCournot}(object, preMerger = TRUE)
+\S4method{calcMC}{TariffCournot}(object, pre = TRUE)
 }
 \arguments{
 \item{object}{an instance of class \code{TariffCournot}}
 
-\item{preMerger}{Use TRUE for the baseline tariff regime and FALSE for
-the new tariff regime.}
+\item{pre}{Use \code{TRUE} for the state immediately before the current step
+and \code{FALSE} for its outcome.}
 
 \item{market}{Use TRUE for total output across plants and products or FALSE for
 quantities by plant and product.}

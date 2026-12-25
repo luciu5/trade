@@ -2,14 +2,14 @@
 #'@description Producer Surplus methods for the \code{TariffBertrand} and \code{TariffCournot} classes
 #' @name ps-methods
 #' @param object an instance of class \code{TariffBertrand} or \code{TariffCournot}
-#' @param preMerger when TRUE, calculates producer surplus under the existing tariff regime. When FALSE, calculates
-#' producer surplus under the new tariff regime. Default is TRUE.
+#' @param pre Use \code{TRUE} for the state immediately before the current step
+#'   and \code{FALSE} for its outcome.
 #' @return product-level (or in the case of Cournot, plant-level) producer surplus
 #'@include TariffClasses.R
 NULL
 
-.trade_producer_surplus <- function(object, preMerger = TRUE) {
-  .legacy_tariff_accounts(object, preMerger)$producer_profit
+.trade_producer_surplus <- function(object, pre = TRUE) {
+  .legacy_tariff_accounts(object, pre)$producer_profit
 }
 
 #' @rdname ps-methods

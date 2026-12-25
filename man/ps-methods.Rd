@@ -7,17 +7,17 @@
 \alias{calcProducerSurplus,TariffCournot-method}
 \title{Methods To Calculate Producer Surplus}
 \usage{
-\S4method{calcProducerSurplus}{TariffBertrand}(object, preMerger = TRUE)
+\S4method{calcProducerSurplus}{TariffBertrand}(object, pre = TRUE)
 
-\S4method{calcProducerSurplus}{TariffLogitCournotModels}(object, preMerger = TRUE)
+\S4method{calcProducerSurplus}{TariffLogitCournotModels}(object, pre = TRUE)
 
-\S4method{calcProducerSurplus}{TariffCournot}(object, preMerger = TRUE)
+\S4method{calcProducerSurplus}{TariffCournot}(object, pre = TRUE)
 }
 \arguments{
 \item{object}{an instance of class \code{TariffBertrand} or \code{TariffCournot}}
 
-\item{preMerger}{when TRUE, calculates producer surplus under the existing tariff regime. When FALSE, calculates
-producer surplus under the new tariff regime. Default is TRUE.}
+\item{pre}{Use \code{TRUE} for the state immediately before the current step
+and \code{FALSE} for its outcome.}
 }
 \value{
 product-level (or in the case of Cournot, plant-level) producer surplus

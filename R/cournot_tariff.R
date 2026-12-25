@@ -161,15 +161,15 @@ cournot_tariff <- function(
                 ownerPost=ownerPost, quantityStart=quantityStart,labels=labels)
 
   result <- .trade_calibrate_model(result, control.slopes, control.equ)
-  result@quantityPre  <- calcQuantities(result, preMerger = TRUE,...)
+  result@quantityPre  <- calcQuantities(result, pre = TRUE,...)
   result@quantityPost <- if (...length() == 0L && .trade_same_stages(result)) {
     result@quantityPre
   } else {
-    calcQuantities(result, preMerger = FALSE, ...)
+    calcQuantities(result, pre = FALSE, ...)
   }
 
-  result@pricePre  <- calcPrices(result, preMerger = TRUE)
-  result@pricePost <- calcPrices(result,preMerger = FALSE)
+  result@pricePre  <- calcPrices(result, pre = TRUE)
+  result@pricePost <- calcPrices(result,pre = FALSE)
 
   return(result)
 
