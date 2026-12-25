@@ -8,9 +8,9 @@ trade_translation_data <- function() {
 }
 
 expect_trade_translation <- function(source, target, target_demand) {
-  source_quantities <- calcQuantities(source@model, preMerger = TRUE)
+  source_quantities <- calcQuantities(source@model, pre = TRUE)
   use_revenue <- identical(target_demand, "ces")
-  source_shares <- calcShares(source@model, preMerger = TRUE, revenue = FALSE)
+  source_shares <- calcShares(source@model, pre = TRUE, revenue = FALSE)
   if (use_revenue) {
     # The Logit outside good can be free. CES values the same purchases at
     # its positive outside price, so unconditional spending shares change.
@@ -22,12 +22,12 @@ expect_trade_translation <- function(source, target, target_demand) {
     expect_equal(target@model@shareInside, sum(source_shares), tolerance = 1e-7)
     expect_equal(unname(target@model@shares), unname(source_shares), tolerance = 1e-7)
   }
-  target_shares <- calcShares(target@model, preMerger = TRUE,
+  target_shares <- calcShares(target@model, pre = TRUE,
                               revenue = use_revenue)
   expect_equal(unname(target@model@pricePre),
                unname(source@model@pricePre), tolerance = 1e-7)
   expect_equal(unname(target_shares), unname(source_shares), tolerance = 1e-7)
-  expect_equal(unname(calcQuantities(target@model, preMerger = TRUE)),
+  expect_equal(unname(calcQuantities(target@model, pre = TRUE)),
                unname(source_quantities), tolerance = 1e-6)
   expect_lte(target@diagnostics$translation$baseline_share_discrepancy,
              1e-8)

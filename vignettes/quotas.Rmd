@@ -48,8 +48,8 @@ unconstrained benchmark alongside the capped market.
 limits <- ifelse(imports, .8, Inf)
 loose <- simulate(quota_fit, quotaPost = rep(Inf, nrow(b)))
 tight <- simulate(quota_fit, quotaPost = limits)
-q0 <- antitrust::calcQuantities(loose, preMerger = FALSE)
-q1 <- antitrust::calcQuantities(tight, preMerger = FALSE)
+q0 <- antitrust::calcQuantities(loose, pre = FALSE)
+q1 <- antitrust::calcQuantities(tight, pre = FALSE)
 ceiling <- limits * q0
 slack <- ceiling - q1
 tol <- 1e-6 * pmax(1, q0)

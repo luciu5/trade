@@ -83,6 +83,13 @@ test_that("A: entry, two mergers, heterogeneous tariff and exit retain multiprod
   original <- serialize(fit, NULL)
   path <- suppressWarnings(simulate(fit, .path_definition()))
   for (result in path@results) .path_expect_foc(result)
+  # The exit is evaluated at the newly imposed tariffs, including the entrant.
+  tariff <- result_at(path, 4L)
+  exit <- final_result(path)
+  expect_equal(calcPrices(exit, pre = TRUE), calcPrices(tariff, pre = FALSE))
+  expect_equal(tariff_accounts(exit, pre = TRUE)$tau, tariff_accounts(tariff, pre = FALSE)$tau)
+  expect_true(is.finite(calcPrices(exit, pre = TRUE)[2]))
+  expect_true(is.na(calcPrices(exit, pre = FALSE)[2]))
   expect_identical(final_result(path)@tariff_state$labels, c("a", "b", "c", "d", "e"))
   expect_identical(final_result(path)@tariff_state$subsetPost,
                    c(TRUE, FALSE, TRUE, FALSE, TRUE))

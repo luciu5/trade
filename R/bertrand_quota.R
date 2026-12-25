@@ -47,7 +47,7 @@
 #' result <- with(b, bertrand_quota(prices = prices, quantities = 100 * shares,
 #'   margins = margins, owner = ownerPre, quotaPost = limit, labels = product))
 #' cbind(ceiling = limit * 100 * b$shares,
-#'       sales = antitrust::calcQuantities(result, preMerger = FALSE))
+#'       sales = antitrust::calcQuantities(result, pre = FALSE))
 #' @include ps-methods.R summary-methods.R
 #' @export
 

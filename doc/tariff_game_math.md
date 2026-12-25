@@ -1200,8 +1200,8 @@ result.logit.cournot.alm <- logit_cournot_tariff(
 
 summary(result.logit.cournot.alm, market = TRUE)
 CV(result.logit.cournot.alm)
-elast(result.logit.cournot.alm, preMerger = TRUE)
-diversion(result.logit.cournot.alm, preMerger = TRUE)
+elast(result.logit.cournot.alm, pre = TRUE)
+diversion(result.logit.cournot.alm, pre = TRUE)
 ```
 
 The `calibration = "auto"` default uses the ALM path when `mktElast` is supplied and diversion data are missing; otherwise it uses the diversion-ratio calibration. In either case, the reported price and welfare results are tariff simulations, not ownership-change merger simulations.

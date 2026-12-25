@@ -88,7 +88,7 @@ limit <- ifelse(b$product \%in\% c("OTHER-LITE", "OTHER-REG"), .8, Inf)
 result <- with(b, bertrand_quota(prices = prices, quantities = 100 * shares,
   margins = margins, owner = ownerPre, quotaPost = limit, labels = product))
 cbind(ceiling = limit * 100 * b$shares,
-      sales = antitrust::calcQuantities(result, preMerger = FALSE))
+      sales = antitrust::calcQuantities(result, pre = FALSE))
 }
 \references{
 \insertRef{Froeb2003}{trade}

@@ -136,11 +136,11 @@ NULL
 
   output <- function(pre) {
     if (levels) {
-      q <- calcQuantities(object, preMerger = pre)
+      q <- calcQuantities(object, pre = pre)
       if (!revenue) return(q)
       return(q * (if (pre) object@pricePre else object@pricePost))
     }
-    shares <- calcShares(object, preMerger = pre, revenue = revenue)
+    shares <- calcShares(object, pre = pre, revenue = revenue)
     if (insideOnly) shares <- shares / sum(shares)
     100 * shares
   }
@@ -218,8 +218,8 @@ setMethod(
       )
     } else {
       output <- function(pre) {
-        if (!levels) return(100 * calcShares(object, preMerger = pre, revenue = revenue))
-        if (revenue) return(calcRevenues(object, preMerger = pre))
+        if (!levels) return(100 * calcShares(object, pre = pre, revenue = revenue))
+        if (revenue) return(calcRevenues(object, pre = pre))
         if (pre) object@quantityPre else object@quantityPost
       }
       # expand.grid varies the plant index first, as does as.vector(matrix).

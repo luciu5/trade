@@ -39,13 +39,13 @@ skip_if_not_installed("antitrust")
 test_that("standard output Logit auction promotion preserves a positive outside share", {
   source <- .auction_policy_source()
   fit <- .auction_policy_fit()
-  shares <- antitrust::calcShares(source@model, preMerger = TRUE)
+  shares <- antitrust::calcShares(source@model, pre = TRUE)
   expect_true(sum(shares) < 1)
   expect_s4_class(fit, "TariffGameFit")
-  .auction_expect_numeric(antitrust::calcShares(fit@model, preMerger = TRUE), shares,
+  .auction_expect_numeric(antitrust::calcShares(fit@model, pre = TRUE), shares,
                tolerance = 1e-10)
   .auction_expect_numeric(fit@tariff_state$kappaPre,
-               antitrust::calcMC(source@model, preMerger = TRUE),
+               antitrust::calcMC(source@model, pre = TRUE),
                tolerance = 1e-10)
   expect_identical(fit@tariff_state$source_model@slopes$meanval,
                    source@model@slopes$meanval)
@@ -77,11 +77,11 @@ test_that("auction zero tariff is a no-op and retains immutable baseline state",
   source_mc <- fit@tariff_state$source_model@mcPre
   source_state <- fit@tariff_state[c("kappaPre", "cPre", "ownerPre")]
   result <- trade::simulate(fit, tariffPost = 0)
-  .auction_expect_numeric(as.numeric(antitrust::calcPrices(result@model, preMerger = FALSE)),
-               as.numeric(antitrust::calcPrices(fit@model, preMerger = TRUE)),
+  .auction_expect_numeric(as.numeric(antitrust::calcPrices(result@model, pre = FALSE)),
+               as.numeric(antitrust::calcPrices(fit@model, pre = TRUE)),
                tolerance = 1e-10)
-  .auction_expect_numeric(as.numeric(antitrust::calcShares(result@model, preMerger = FALSE)),
-               as.numeric(antitrust::calcShares(fit@model, preMerger = TRUE)),
+  .auction_expect_numeric(as.numeric(antitrust::calcShares(result@model, pre = FALSE)),
+               as.numeric(antitrust::calcShares(fit@model, pre = TRUE)),
                tolerance = 1e-10)
   expect_equal(fit@tariff_state[c("kappaPre", "cPre", "ownerPre")],
                source_state)
@@ -103,15 +103,15 @@ test_that("auction 25 and 50 percent statutory tariffs use consumer fractions an
                tolerance = 1e-10)
   .auction_expect_numeric(result25@tariff_state$cPost, cpre, tolerance = 1e-10)
   .auction_expect_numeric(result50@tariff_state$cPost, cpre, tolerance = 1e-10)
-  .auction_expect_numeric(antitrust::calcMC(result25@model, preMerger = FALSE),
+  .auction_expect_numeric(antitrust::calcMC(result25@model, pre = FALSE),
                result25@tariff_state$kappaPost, tolerance = 1e-10)
-  .auction_expect_numeric(antitrust::calcMC(result50@model, preMerger = FALSE),
+  .auction_expect_numeric(antitrust::calcMC(result50@model, pre = FALSE),
                result50@tariff_state$kappaPost, tolerance = 1e-10)
   .auction_expect_numeric(result25@model@pricePost - result25@tariff_state$kappaPost,
-               antitrust::calcMargins(result25@model, preMerger = FALSE,
+               antitrust::calcMargins(result25@model, pre = FALSE,
                                       level = TRUE), tolerance = 1e-8)
   .auction_expect_numeric(result50@model@pricePost - result50@tariff_state$kappaPost,
-               antitrust::calcMargins(result50@model, preMerger = FALSE,
+               antitrust::calcMargins(result50@model, pre = FALSE,
                                       level = TRUE), tolerance = 1e-8)
 })
 
@@ -129,7 +129,7 @@ test_that("legacy TradeFit auction recalc stores the converted level cost before
                as.numeric(model@mcPre / .8), tolerance = 1e-10)
   expect_identical(names(model@mcPost), names(model@mcPre))
   actual_margin <- model@pricePost - model@mcPost
-  expected_margin <- antitrust::calcMargins(model, preMerger = FALSE,
+  expected_margin <- antitrust::calcMargins(model, pre = FALSE,
                                             level = TRUE)
   .auction_expect_numeric(as.numeric(actual_margin), as.numeric(expected_margin),
                tolerance = 1e-8)
@@ -151,13 +151,13 @@ test_that("auction merger, cost, and combined counterfactuals use original physi
   .auction_expect_numeric(combined@tariff_state$cPost, cpre * 1.1, tolerance = 1e-10)
   .auction_expect_numeric(combined@tariff_state$kappaPost, cpre * 1.1 / .8,
                tolerance = 1e-10)
-  actual_quantity <- trade::calcQuantities(combined, preMerger = FALSE)
-  expected_quantity <- antitrust::calcQuantities(combined@model, preMerger = FALSE)
+  actual_quantity <- trade::calcQuantities(combined, pre = FALSE)
+  expected_quantity <- antitrust::calcQuantities(combined@model, pre = FALSE)
   .auction_expect_numeric(as.numeric(actual_quantity), as.numeric(expected_quantity),
                tolerance = 1e-8)
   expect_identical(names(expected_quantity), as.character(combined@model@labels))
   expect_identical(trade::tariff_accounts(combined, FALSE)$product, as.character(combined@model@labels))
-  actual_margin <- trade::calcMargins(combined, preMerger = FALSE, level = FALSE)
+  actual_margin <- trade::calcMargins(combined, pre = FALSE, level = FALSE)
   expected_margin <- trade::tariff_accounts(combined, FALSE)$net_margin
   .auction_expect_numeric(as.numeric(actual_margin), as.numeric(expected_margin),
                tolerance = 1e-10)
@@ -194,9 +194,9 @@ test_that("auction CV equals the established native oracle", {
     (model@mcPost - model@mcPre - model@priceOutside)
   v_pre <- 1 + sum(exp(eta_pre))
   v_post <- 1 + sum(exp(eta_post))
-  markup_pre <- antitrust::calcMargins(model, preMerger = TRUE,
+  markup_pre <- antitrust::calcMargins(model, pre = TRUE,
                                        exAnte = TRUE, level = TRUE)
-  markup_post <- antitrust::calcMargins(model, preMerger = FALSE,
+  markup_post <- antitrust::calcMargins(model, pre = FALSE,
                                         exAnte = TRUE, level = TRUE)
   oracle <- (sum(markup_post) - sum(markup_pre) -
              log(v_post / v_pre) / a) * model@mktSize

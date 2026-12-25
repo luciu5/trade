@@ -1,7 +1,7 @@
 Package: trade
 Type: Package
 Title: Counterfactual Analysis of Tariffs, Quotas, Subsidies, and Mergers
-Version: 0.9.1.9006
+Version: 0.9.1.9007
 Authors@R: c(person("Charles", "Taragin", email = "ctaragin+trader@gmail.com",
                   role = c("aut", "cre"))
                   )
@@ -10,7 +10,7 @@ Maintainer: Charles Taragin <ctaragin+trader@gmail.com>
 URL: https://oligopod.github.io/trade/, https://github.com/oligopod/trade
 BugReports: https://github.com/oligopod/trade/issues
 RdMacros: Rdpack
-Imports: Rdpack, antitrust (>= 1.0.1.9014), coordination (>= 0.1.1.9001), methods, stats
+Imports: Rdpack, antitrust (>= 1.0.1.9020), coordination (>= 0.1.1.9006), methods, stats
 Suggests: MASS, BB, rmarkdown, knitr, testthat, numDeriv
 Config/testthat/edition: 3
 VignetteBuilder: knitr

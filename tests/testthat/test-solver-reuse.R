@@ -1,9 +1,9 @@
 test_that("calibration and specification solve only one unchanged price stage", {
   solves <- logical()
   solver <- trade::calcPrices
-  local_mocked_bindings(calcPrices = function(object, preMerger = TRUE, ...) {
-    solves <<- c(solves, preMerger)
-    solver(object, preMerger = preMerger, ...)
+  local_mocked_bindings(calcPrices = function(object, pre = TRUE, ...) {
+    solves <<- c(solves, pre)
+    solver(object, pre = pre, ...)
   }, .package = "trade")
   b <- antitrust::beer
   fit <- with(b, calibrate("logit", "bertrand", prices = prices,

@@ -98,7 +98,7 @@
             tariffPre = tariff
         )
         probe_markup <- as.numeric(calcMargins(
-            probe@model, preMerger = TRUE, level = TRUE
+            probe@model, pre = TRUE, level = TRUE
         ))
         if (length(probe_markup) != n || !all(is.finite(probe_markup))) {
             stop("the native TariffLogit method produced non-finite probe markups")
@@ -398,9 +398,9 @@
     model@normIndex <- n
     model@priceOutside <- reference_price
     model@pricePre <- prices
-    model@mcPre <- calcMC(model, preMerger = TRUE)
-    model@mcPost <- calcMC(model, preMerger = FALSE)
-    model@pricePost <- calcPrices(model, preMerger = FALSE,
+    model@mcPre <- calcMC(model, pre = TRUE)
+    model@mcPost <- calcMC(model, pre = FALSE)
+    model@pricePost <- calcPrices(model, pre = FALSE,
                                   subset = rep(TRUE, n))
     arguments <- c(
         list(prices = prices, quantities = shares, margins = margins,
@@ -572,7 +572,7 @@
     model <- fit@model
     n <- length(market$shares)
     implied_markup <- tryCatch(
-        as.numeric(calcMargins(model, preMerger = TRUE, level = TRUE)),
+        as.numeric(calcMargins(model, pre = TRUE, level = TRUE)),
         error = function(e) rep(NA_real_, n)
     )
     foc <- rep(NA_real_, n)
@@ -586,8 +586,8 @@
         alpha <- model@slopes$alpha
         if (length(alpha) == 1L && is.finite(alpha) &&
             nrow(model@ownerPre) == n && length(implied_markup) == n) {
-            revenue <- calcShares(model, preMerger = TRUE, revenue = TRUE)
-            elasticity <- elast(model, preMerger = TRUE)
+            revenue <- calcShares(model, pre = TRUE, revenue = TRUE)
+            elasticity <- elast(model, pre = TRUE)
             # Check actual effective costs rather than substituting the
             # solved markup back into the equation that defines it.
             margin_prop <- 1 - model@mcPre / model@pricePre

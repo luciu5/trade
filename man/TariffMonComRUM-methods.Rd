@@ -14,19 +14,19 @@
 
 \S4method{calcSlopes}{TariffMonComCES}(object)
 
-\S4method{calcMargins}{TariffMonComLogit}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{TariffMonComLogit}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcMargins}{TariffMonComCES}(object, preMerger = TRUE, level = FALSE)
+\S4method{calcMargins}{TariffMonComCES}(object, pre = TRUE, level = FALSE)
 
-\S4method{calcPrices}{TariffMonComLogit}(object, preMerger = TRUE, ...)
+\S4method{calcPrices}{TariffMonComLogit}(object, pre = TRUE, ...)
 
-\S4method{calcPrices}{TariffMonComCES}(object, preMerger = TRUE, ...)
+\S4method{calcPrices}{TariffMonComCES}(object, pre = TRUE, ...)
 }
 \arguments{
 \item{object}{an instance of class \code{TariffMonComLogit} or class  \code{TariffMonComCES}}
 
-\item{preMerger}{when TRUE, computes the result under the existing tariff regime. When FALSE, calculates
-prices or margins under the new tariff regime. Default is TRUE.}
+\item{pre}{Use \code{TRUE} for the state immediately before the current step
+and \code{FALSE} for its outcome.}
 
 \item{level}{when TRUE, computes margins in dollars. When FALSE, calculates
 margins as a proportion of prices. Default is FALSE.}

@@ -7,7 +7,7 @@ setMethod("comparison_data", "TariffGameFit", function(object, request) {
     if (!object@diagnostics$route %in% c("tariff_reuse_unchanged", "tariff_reuse_simulate"))
         stop("Run simulate() on the promoted tariff fit first")
     state <- function(pre) {
-        a <- tariff_accounts(object, preMerger = pre)
+        a <- tariff_accounts(object, pre = pre)
         s <- object@tariff_state
         antitrust::comparison_state(a$product, a$price, a$q, a$producer_profit,
             a$government_revenue, active = if (pre) s$subsetPre else s$subsetPost,

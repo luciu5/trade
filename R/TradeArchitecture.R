@@ -335,17 +335,17 @@ specify <- function(demand, conduct = NULL, prices, parameters,
       c(list(object = model, isMax = isMax, subset = subset), arguments)
     )
   }
-  model@mcPost <- calcMC(model, preMerger = FALSE)
+  model@mcPost <- calcMC(model, pre = FALSE)
   if (!is.null(bargpowerPost) &&
       (is(model, "TariffBargainingLogit") || is(model, "TariffBargainingCES"))) {
     model@bargpowerPost <- bargpowerPost
   }
   if (!is.null(priceStart)) model@priceStart <- priceStart
   if (is(model, "Tariff2ndLogit")) {
-    model@pricePost <- calcPrices(model, preMerger = FALSE)
+    model@pricePost <- calcPrices(model, pre = FALSE)
   } else {
     price_arguments <- c(
-      list(object = model, preMerger = FALSE, subset = subset, isMax = isMax),
+      list(object = model, pre = FALSE, subset = subset, isMax = isMax),
       arguments
     )
     model@pricePost <- do.call(calcPrices, price_arguments)
@@ -367,9 +367,9 @@ specify <- function(demand, conduct = NULL, prices, parameters,
   }
   model@subset <- subset
   if (!is.null(priceStart)) model@priceStart <- priceStart
-  model@mcPost <- calcMC(model, preMerger = FALSE)
+  model@mcPost <- calcMC(model, pre = FALSE)
   price_arguments <- c(
-    list(object = model, preMerger = FALSE, subset = subset, isMax = isMax),
+    list(object = model, pre = FALSE, subset = subset, isMax = isMax),
     arguments
   )
   model@pricePost <- do.call(calcPrices, price_arguments)
@@ -400,12 +400,12 @@ specify <- function(demand, conduct = NULL, prices, parameters,
       all(model@mcDelta == 0)) {
     model@quantityPost <- model@quantityPre
     model@pricePost <- model@pricePre
-    model@mcPost <- calcMC(model, preMerger = FALSE)
+    model@mcPost <- calcMC(model, pre = FALSE)
     return(model)
   }
-  model@quantityPost <- calcQuantities(model, preMerger = FALSE)
-  model@mcPost <- calcMC(model, preMerger = FALSE)
-  model@pricePost <- calcPrices(model, preMerger = FALSE)
+  model@quantityPost <- calcQuantities(model, pre = FALSE)
+  model@mcPost <- calcMC(model, pre = FALSE)
+  model@pricePost <- calcPrices(model, pre = FALSE)
   model
 }
 
@@ -939,8 +939,8 @@ setMethod("respecify", "TradeFit", function(object, demand = NULL,
 
 .trade_baseline_reader <- function(reader, stored = NULL) {
   force(reader)
-  function(object, preMerger = TRUE, ...) {
-    if (!identical(preMerger, TRUE)) {
+  function(object, pre = TRUE, ...) {
+    if (!identical(pre, TRUE)) {
       stop("TradeFit represents a baseline. Use simulate(fit, counterfactual(...)) to inspect a policy scenario.", call. = FALSE)
     }
     model <- object@model
@@ -951,7 +951,7 @@ setMethod("respecify", "TradeFit", function(object, demand = NULL,
       value <- .trade_slot(model, stored)
       if (length(value)) return(value)
     }
-    reader(model, preMerger = TRUE, ...)
+    reader(model, pre = TRUE, ...)
   }
 }
 setMethod("calcPrices", "TradeFit", .trade_baseline_reader(calcPrices, "pricePre"))

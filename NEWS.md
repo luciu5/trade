@@ -1,3 +1,8 @@
+# trade 0.9.1.9007
+
+- Use `pre = TRUE` for the state immediately before a counterfactual step and
+  `pre = FALSE` for its outcome. Existing defaults are unchanged.
+
 # trade 0.9.1.9005
 
 - Require antitrust 1.0.1.9009 for CES Cournot simulations. Check the

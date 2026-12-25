@@ -22,7 +22,7 @@ NULL
 }
 
 .trade_game_source_costs <- function(model) {
-  value <- try(antitrust::calcMC(model, preMerger = TRUE), silent = TRUE)
+  value <- try(antitrust::calcMC(model, pre = TRUE), silent = TRUE)
   if (inherits(value, "try-error")) {
     .trade_game_error("trade_tariff_invalid_cost_state",
                       "the fitted game does not expose effective baseline costs through calcMC()")

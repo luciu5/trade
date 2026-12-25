@@ -41,7 +41,7 @@ test_that("master tariff Bertrand Logit oracle is stable", {
     tolerance = 1e-8
   )
   expect_equal(
-    unname(calcShares(result, preMerger = FALSE)),
+    unname(calcShares(result, pre = FALSE)),
     c(.0412771548613128, .107290169975875, .156610989012866,
       .115755948400814, .0538852518788971, .115806181157681),
     tolerance = 1e-8
@@ -72,7 +72,7 @@ test_that("master quota Logit oracle is stable", {
       .0175167564869581, .0214606851442789, .0309664375875976),
     tolerance = 1e-8
   )
-  expect_equal(unname(calcMargins(result, preMerger = FALSE)),
+  expect_equal(unname(calcMargins(result, pre = FALSE)),
     c(.38331221320101, .552894605187181, .543243461008386,
       .560944688389038, .4453, .3769),
     tolerance = 1e-8

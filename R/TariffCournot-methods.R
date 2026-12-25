@@ -2,8 +2,8 @@
 #'@description Calibrate inverse demand and compute Cournot output and physical marginal costs under tariffs.
 #' @name TariffCournot-methods
 #' @param object an instance of class \code{TariffCournot}
-#' @param preMerger Use TRUE for the baseline tariff regime and FALSE for
-#' the new tariff regime.
+#' @param pre Use \code{TRUE} for the state immediately before the current step
+#'   and \code{FALSE} for its outcome.
 #' @param market Use TRUE for total output across plants and products or FALSE for
 #' quantities by plant and product.
 #' @return \code{calcSlopes} returns a calibrated \code{TariffCournot} object. \code{calcQuantities} returns
@@ -14,14 +14,14 @@
 NULL
 #' @rdname TariffCournot-methods
 #' @export
-setMethod("calcMC", "TariffCournot", function(object, preMerger = TRUE) {
-  quantity <- if (preMerger) object@quantityPre else object@quantityPost
-  mcfun <- if (preMerger) object@mcfunPre else object@mcfunPost
+setMethod("calcMC", "TariffCournot", function(object, pre = TRUE) {
+  quantity <- if (pre) object@quantityPre else object@quantityPost
+  mcfun <- if (pre) object@mcfunPre else object@mcfunPost
   ## Capacity and nonnegativity are constraints in calcQuantities, not
   ## artificial additions to physical production cost (especially at q=0).
   mc <- vapply(seq_len(nrow(quantity)), function(i) mcfun[[i]](quantity[i, ]),
                numeric(1))
-  if (!preMerger) mc <- mc * (1 + object@mcDelta)
+  if (!pre) mc <- mc * (1 + object@mcDelta)
   stats::setNames(mc, object@labels[[1L]])
 })
 
@@ -180,10 +180,10 @@ setMethod("calcSlopes", "TariffCournot", function(object) {
 setMethod(
   f= "calcQuantities",
   signature= "TariffCournot",
-  definition=function(object,preMerger=TRUE,market=FALSE){
+  definition=function(object,pre=TRUE,market=FALSE){
 
     promotion <- attr(object, "trade_promotion", exact = TRUE)
-    if (preMerger && !is.null(promotion)) {
+    if (pre && !is.null(promotion)) {
       if (market) return(sum(object@quantityPre, na.rm = TRUE))
       return(object@quantityPre)
     }
@@ -192,7 +192,7 @@ setMethod(
     intercepts <- object@intercepts
     quantityStart <- object@quantityStart
 
-    if(preMerger){
+    if(pre){
       if(market) return(sum(object@quantityPre, na.rm=TRUE))
       owner <- object@ownerPre
       productMask <- object@productsPre
@@ -256,7 +256,7 @@ setMethod(
         t(netPrice)
       gradient <- t(marginalRevenue)
       mc <- marginal_cost(quantity)
-      if (!preMerger) mc <- mc * (1 + object@mcDelta)
+      if (!pre) mc <- mc * (1 + object@mcDelta)
       gradient <- sweep(gradient, 1L, mc, "-")
 
       ## A log-linear inverse demand curve has unbounded marginal revenue at

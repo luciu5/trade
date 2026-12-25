@@ -237,7 +237,7 @@ setGeneric(
   quantities <- NULL
   ## This reads the source model's stored pre-policy output.  For Logit it is
   ## algebraic; it does not run a policy or equilibrium solve.
-  calculated <- try(antitrust::calcQuantities(model, preMerger = TRUE),
+  calculated <- try(antitrust::calcQuantities(model, pre = TRUE),
                     silent = TRUE)
   if (!inherits(calculated, "try-error") && is.numeric(calculated) &&
       !is.matrix(calculated) && all(is.finite(calculated))) {
@@ -246,7 +246,7 @@ setGeneric(
   if (is.null(quantities) || !is.numeric(quantities) ||
       length(quantities) != length(model@shares) ||
       any(!is.finite(quantities))) {
-    stop("quota promotion requires finite quantities from antitrust::calcQuantities(model, preMerger = TRUE)")
+    stop("quota promotion requires finite quantities from antitrust::calcQuantities(model, pre = TRUE)")
   }
   ## Keep labels attached to fitted quantities so derived quota capacities
   ## retain the source model's product identity.

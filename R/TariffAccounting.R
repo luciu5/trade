@@ -25,24 +25,24 @@
   receipts
 }
 
-.legacy_tariff_accounts <- function(object, preMerger) {
-  price <- if (preMerger) object@pricePre else object@pricePost
-  tau <- if (preMerger) object@tariffPre else object@tariffPost
+.legacy_tariff_accounts <- function(object, pre) {
+  price <- if (pre) object@pricePre else object@pricePost
+  tau <- if (pre) object@tariffPre else object@tariffPost
   if (is(object, "TariffCournot")) {
-    q <- if (preMerger) object@quantityPre else object@quantityPost
+    q <- if (pre) object@quantityPre else object@quantityPost
     accounts <- .tariff_receipts(price, q, tau)
     # Costs are incurred jointly by all products of the plant.
     accounts$producer_profit <- rowSums(accounts$net_revenue, na.rm = TRUE) -
-      calcVC(object, preMerger = preMerger)
+      calcVC(object, pre = pre)
     names(accounts$producer_profit) <- object@labels[[1L]]
   } else {
-    kappa <- if (preMerger) object@mcPre else object@mcPost
-    q <- calcQuantities(object, preMerger)
+    kappa <- if (pre) object@mcPre else object@mcPost
+    q <- calcQuantities(object, pre)
     if (all(is.na(q))) {
       warning("'calcQuantities' yielded all NAs. Using 'calcShares' instead")
-      q <- calcShares(object, preMerger, revenue = FALSE)
+      q <- calcShares(object, pre, revenue = FALSE)
     }
-    if (!preMerger) q[!object@subset] <- 0
+    if (!pre) q[!object@subset] <- 0
     accounts <- .tariff_product_accounts(price, q, tau, .tariff_physical_cost(kappa, tau))
     names(accounts$producer_profit) <- object@labels
   }

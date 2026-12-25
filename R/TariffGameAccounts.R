@@ -1,12 +1,12 @@
 #' @include TariffGameFit.R
 NULL
 
-.trade_game_account_quantities <- function(object, preMerger = TRUE) {
-  if (preMerger && !is.null(object@tariff_state$baseline_quantities)) {
+.trade_game_account_quantities <- function(object, pre = TRUE) {
+  if (pre && !is.null(object@tariff_state$baseline_quantities)) {
     return(object@tariff_state$baseline_quantities)
   }
   quantities <- try(antitrust::calcQuantities(object@model,
-                                               preMerger = preMerger),
+                                               pre = pre),
                     silent = TRUE)
   if (inherits(quantities, "try-error") || is.matrix(quantities)) {
     .trade_game_error(
@@ -20,7 +20,7 @@ NULL
     .trade_game_error("trade_tariff_invalid_output",
                       "the stored game returned the wrong number of product quantities")
   }
-  active_name <- if (preMerger) "subsetPre" else "subsetPost"
+  active_name <- if (pre) "subsetPre" else "subsetPost"
   active <- object@tariff_state[[active_name]]
   quantities[!active] <- 0
   if (any(!is.finite(quantities[active])) || any(quantities[active] < 0)) {
@@ -70,8 +70,8 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
   if (length(digits) != 1L || !is.finite(digits)) {
     .trade_game_error("trade_tariff_invalid_summary", "'digits' must be finite")
   }
-  pre <- tariff_accounts(object, preMerger = TRUE)
-  post <- tariff_accounts(object, preMerger = FALSE)
+  pre <- tariff_accounts(object, pre = TRUE)
+  post <- tariff_accounts(object, pre = FALSE)
   if (!isTRUE(market)) {
     print(pre)
     cat("\nPost-policy tariff accounts:\n")
@@ -106,8 +106,8 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
 #' revenue \eqn{\tau pq} sum to \eqn{(p-c)q}, including for subsidies.
 #'
 #' @param object A `TariffGameFit`.
-#' @param preMerger If `TRUE`, report the stored baseline; otherwise report the
-#'   current post-policy state.
+#' @param pre Use \code{TRUE} for the state immediately before the current step
+#'   and \code{FALSE} for its outcome.
 #' @return A data frame with columns \code{product}, \code{firm}, \code{price},
 #'   \code{q} (quantity), \code{tau} (tariff fraction), \code{gross_revenue},
 #'   \code{net_revenue}, \code{effective_cost}, \code{physical_cost},
@@ -125,20 +125,20 @@ setMethod("summary", "TariffGameFit", function(object, market = FALSE,
 #' accounts <- tariff_accounts(taxed)
 #' accounts[, c("product", "q", "producer_profit", "government_revenue")]
 #' @export
-tariff_accounts <- function(object, preMerger = FALSE) {
+tariff_accounts <- function(object, pre = FALSE) {
   if (!methods::is(object, "TariffGameFit")) {
     .trade_game_error("trade_tariff_invalid_object", "object must be a TariffGameFit. For a supported tariff model, use as_trade_fit(source_fit, route = 'accounting') before simulation. Nonzero baseline tariffs also require cost_basis = 'effective' and margin_basis = 'net_revenue'.")
   }
   state <- object@tariff_state
-  prices <- calcPrices(object, preMerger = preMerger)
-  quantities <- .trade_game_account_quantities(object, preMerger)
-  tau <- if (preMerger) state$tariffPre else state$tariffPost
-  kappa <- if (preMerger) state$kappaPre else state$kappaPost
-  costs <- if (preMerger) state$cPre else state$cPost
+  prices <- calcPrices(object, pre = pre)
+  quantities <- .trade_game_account_quantities(object, pre)
+  tau <- if (pre) state$tariffPre else state$tariffPost
+  kappa <- if (pre) state$kappaPre else state$kappaPost
+  costs <- if (pre) state$cPre else state$cPost
   accounts <- .tariff_product_accounts(prices, quantities, tau, costs)
   data.frame(
     product = state$labels,
-    firm = if (preMerger) state$ownerPre else state$ownerPost,
+    firm = if (pre) state$ownerPre else state$ownerPost,
     price = prices,
     q = quantities,
     tau = as.numeric(tau),

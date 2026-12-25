@@ -199,17 +199,17 @@ NULL
   model <- .set_tariff_retention(model)
   ## Physical costs stay fixed; calcMC applies the retention ratio once.
   model@mcDelta <- rep(0, n)
-  model@mcPost <- calcMC(model, preMerger = FALSE)
+  model@mcPost <- calcMC(model, pre = FALSE)
   if (!is.null(bargpowerPost) && fit@spec$conduct == "bargaining") {
     model@bargpowerPost <- bargpowerPost
   }
   if (!is.null(priceStart)) model@priceStart <- priceStart
 
   if (fit@spec$conduct == "auction2nd") {
-    model@pricePost <- calcPrices(model, preMerger = FALSE)
+    model@pricePost <- calcPrices(model, pre = FALSE)
   } else {
     price_arguments <- c(
-      list(object = model, preMerger = FALSE, isMax = isMax),
+      list(object = model, pre = FALSE, isMax = isMax),
       arguments
     )
     model@pricePost <- do.call(calcPrices, price_arguments)
